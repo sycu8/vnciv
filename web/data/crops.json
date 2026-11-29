@@ -1,0 +1,21 @@
+{
+  "year": 2025,
+  "preliminary": true,
+  "unit": "thousand tonnes",
+  "source": {
+    "label": "NSO Statistical Yearbook 2025, tables 190 and 221",
+    "url": "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf"
+  },
+  "items": [
+    {"label": "Rice", "value": 43351.1},
+    {"label": "Maize", "value": 4414.2},
+    {"label": "Sugar cane", "value": 13409.0},
+    {"label": "Cassava", "value": 10122.2},
+    {"label": "Coffee (beans)", "value": 2116.0},
+    {"label": "Pepper", "value": 274.6},
+    {"label": "Cashew nuts", "value": 309.3},
+    {"label": "Rubber (dry latex)", "value": 1347.9},
+    {"label": "Tea (fresh buds)", "value": 1158.1},
+    {"label": "Bananas", "value": 3119.4}
+  ]
+}

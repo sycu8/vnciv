@@ -85,6 +85,11 @@ One entry per world `states` entry, same order: `fips`, `abbr`, `name`, `type`, 
 emoji, label, color, unit ("vnd" | "usd" | "t" | "workers"), banner (false: not drawn on town banners),
 description}], industries: {}}`. Yields: Gold = GRDP, Rice = rice production in tonnes.
 
+## crops.json
+
+`{year, preliminary, unit, source: {label, url}, items: [{label, value}]}`. National quantities in thousand tonnes
+from yearbook tables 190 and 221. The provincial rice layer and rankings use appendix table 79.
+
 ## lenses.json
 
 ```jsonc

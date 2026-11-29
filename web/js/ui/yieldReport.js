@@ -1,8 +1,7 @@
 // Top-bar reports: click a national stat (population, a yield, unemployment) for a Civ-style dropdown with its
 // definition, what makes it up, and state / metro leaderboards.
 //
-// The first half is pure data (statDefs, buildReport): plain objects from nation.json, states.json, cities.json and
-// lenses.json, no DOM, so it is easy to check from the console (`window.__app.reports`). The second half renders.
+// statDefs and buildReport use plain data objects with no DOM. The second half renders.
 import { compact, dollars, esc, int, money, usd, pct } from "../format.js";
 import { t, num, date, LANG } from "../i18n.js";
 import { hasIcon } from "../icons.js";
@@ -15,7 +14,7 @@ const TOP = 8;
 const GDP_ROWS = 8; // industries shown before "Show all"
 // A related map lens for some reports (shown only when lenses.json has it). These are related measures, not the
 // report's own total, and the button says so.
-const LENS_FOR = { population: "density", gold: "income", food: "farmland", unemployment: "poverty" };
+const LENS_FOR = { population: "density", gold: "income", food: "rice", unemployment: "poverty" };
 // The advisor dashboard (ext/advisors) that explores each report further; `industry` preselects the Economy
 // advisor's specialisation ranking. Buttons show only when the advisors extension is installed.
 const ADVISOR_FOR = {
@@ -53,20 +52,25 @@ export function fmtStat(def, v) {
 }
 
 // Every top-bar stat in display order: population, the yields from nation.json, unemployment.
-export function statDefs(nation) {
+export function statDefs(nation, crops) {
   const n = nation?.nation || {};
   // Labels, descriptions and vintages are data text (nation.json), shown in the page language.
-  const yields = (nation?.yields || []).map((y) => ({
-    key: y.key,
-    label: y.key === "gold" ? t("Total GRDP") : t(y.label),
-    name: y.key === "gold" ? t("Total GRDP") : t(y.label),
-    color: y.color,
-    yield: y,
-    unit: y.unit,
-    description: y.description ? t(y.description) : "",
-    source: t(y.key === "gold" ? nation.gdp_vintage || nation.vintage || "" : nation.vintage || ""),
-    value: y.key === "gold" ? n.gdp ?? n.yields?.gold ?? null : n.yields?.[y.key] ?? null,
-  }));
+  const yields = (nation?.yields || []).map((y) => {
+    const cropReport = y.key === "food" && crops?.items?.length;
+    const label = cropReport ? t("Crop production") : y.key === "gold" ? t("Total GRDP") : t(y.label);
+    return {
+      key: y.key,
+      label,
+      name: label,
+      color: y.color,
+      yield: y,
+      unit: y.unit,
+      displayValue: cropReport ? t("{n} crop groups", { n: crops.items.length }) : null,
+      description: cropReport ? t("Harvested crop production across Vietnam.") : t(y.description || ""),
+      source: t(y.key === "gold" ? nation.gdp_vintage || nation.vintage || "" : nation.vintage || ""),
+      value: y.key === "gold" ? n.gdp ?? n.yields?.gold ?? null : n.yields?.[y.key] ?? null,
+    };
+  });
   return [
     {
       key: "population", label: t("Population"), name: t("Population"), color: "#e8dcc0", iconId: "pop", emoji: "\u{1f465}", unit: "people",
@@ -144,8 +148,8 @@ function sorted(list, valueOf, min = 0) {
  *  boards: {note, modes: [{id, label, hint, states: [row], metros: [row]}]},   row: {rank, kind, ref, name, sub, value, text}
  *  lens: {id, name} | null}
  */
-export function buildReport(key, { nation, states, cities, lenses, lensVintage } = {}) {
-  const def = statDefs(nation).find((d) => d.key === key);
+export function buildReport(key, { nation, states, cities, crops, lenses, lensVintage } = {}) {
+  const def = statDefs(nation, crops).find((d) => d.key === key);
   if (!def) return null;
   const n = nation.nation || {};
   const { st, metros } = areas(states, cities);
@@ -164,9 +168,40 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
 
   if (key === "population") reportPopulation(rep, n, st, metros);
   else if (key === "unemployment") reportUnemployment(rep, n, st, metros);
+  else if (key === "food") reportCrops(rep, crops, st, nation.years?.rice ?? nation.year);
   else if (def.unit === "pln" || def.unit === "usd") reportGold(rep, nation, n, st, metros);
   else reportJobs(rep, def, nation, n, st, metros);
   return rep;
+}
+
+function reportCrops(rep, crops, st, riceYear) {
+  const harvest = (v) => t("{value} tonnes", { value: count3(v) });
+  if (crops?.items?.length) {
+    rep.crops = crops;
+    rep.total = null;
+    rep.totalText = String(crops.year);
+    if (crops.preliminary) rep.context.push(t("Preliminary figures"));
+    rep.source = t(crops.source.label);
+    rep.sourceUrl = crops.source.url;
+  } else if (fin(rep.total)) {
+    rep.totalText = harvest(rep.total);
+  }
+
+  const states = rank(st, (o) => o.yields?.food, {
+    fmt: harvest,
+    exact: (v) => t("{value} tonnes", { value: int(v) }),
+  });
+  rep.boards.statesNote = "";
+  rep.boards.title = t("Top rice-producing provinces");
+  if (states.length) {
+    rep.boards.modes = [{
+      id: "abs",
+      label: t("Rice production"),
+      hint: riceYear ? t("Rice production in {year}, appendix table 79.", { year: riceYear }) : t("Rice production"),
+      states,
+      metros: [],
+    }];
+  }
 }
 
 function reportPopulation(rep, n, st, metros) {
@@ -325,6 +360,16 @@ function reportJobs(rep, def, nation, n, st, metros) {
 
 const defIcon = (def, size) => (def.yield ? glyph(def.yield, size) : icon(def.iconId, def.emoji, { size }));
 
+function cropTable(crops) {
+  const unit = t("Production ({unit})", { unit: t(crops.unit) });
+  return `<section class="yr-sec"><table class="yr-crop-table">
+    <thead><tr><th scope="col">${esc(t("Crop"))}</th><th scope="col">${esc(unit)}</th></tr></thead>
+    <tbody>${crops.items.map(({ label, value }) => `<tr>
+      <th scope="row">${esc(t(label))}</th><td>${esc(num(value, 1))}</td>
+    </tr>`).join("")}</tbody>
+  </table></section>`;
+}
+
 function barsHtml(bd, expanded) {
   const all = bd.groups.flatMap((g) => g.rows);
   const max = Math.max(0, ...all.map((r) => Math.abs(r.value)));
@@ -371,14 +416,14 @@ function boardHtml(rows) {
 
 /**
  * Wire the top-bar buttons (rendered by topbar.js with data-report="<key>") to the dropdown #yield-report.
- * opts: {nation, states, cities, lenses (array), lensVintage, onState(index), onCity(city), onLens(lensId)}
+ * opts: {nation, states, cities, crops, lenses (array), lensVintage, onState(index), onCity(city), onLens(lensId)}
  */
 export function initYieldReports(opts) {
   const bar = document.getElementById("yields");
   const pop = document.getElementById("yield-report");
   const none = { open() {}, close() {}, toggle() {}, get isOpen() { return false; }, build: () => null };
   if (!bar || !pop) return none;
-  const data = { nation: opts.nation, states: opts.states, cities: opts.cities, lenses: opts.lenses, lensVintage: opts.lensVintage };
+  const data = { nation: opts.nation, states: opts.states, cities: opts.cities, crops: opts.crops, lenses: opts.lenses, lensVintage: opts.lensVintage };
   const cityById = new Map((opts.cities || []).map((c) => [String(c.id), c]));
   const cache = new Map();
   const build = (key) => {
@@ -415,6 +460,8 @@ export function initYieldReports(opts) {
     const m = modes.find((x) => x.id === mode);
     const hasStates = modes.some((x) => x.states.length), hasMetros = modes.some((x) => x.metros.length);
     if (tab === "states" && !hasStates && hasMetros) tab = "metros";
+    if (tab === "metros" && !hasMetros && hasStates) tab = "states";
+    const source = rep.source ? esc(t("Source: {source}", { source: rep.source })) : "";
     pop.innerHTML = `
       <div class="yr-head">
         <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 26)}</span>
@@ -424,11 +471,12 @@ export function initYieldReports(opts) {
       <div class="yr-total"><b>${esc(rep.totalText)}</b>
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
-      ${rep.source ? `<div class="yr-src">${esc(t("Source: {source}", { source: rep.source }))}</div>` : ""}
+      ${source ? `<div class="yr-src">${rep.sourceUrl ? `<a href="${esc(rep.sourceUrl)}" target="_blank" rel="noopener">${source}</a>` : source}</div>` : ""}
+      ${rep.crops ? cropTable(rep.crops) : ""}
       ${rep.breakdown ? `<section class="yr-sec"><h3>${esc(rep.breakdown.title)}</h3>
         ${rep.breakdown.note ? `<p class="yr-note">${esc(rep.breakdown.note)}</p>` : ""}
         <div class="yr-bars">${barsHtml(rep.breakdown, expanded)}</div></section>` : ""}
-      ${modes.length ? `<section class="yr-sec"><h3>${esc(t("Leaderboards"))}</h3>
+      ${modes.length ? `<section class="yr-sec"><h3>${esc(rep.boards.title || t("Leaderboards"))}</h3>
         <div class="yr-controls">
           ${hasStates && hasMetros ? `<div class="yr-tabs" role="tablist" aria-label="${esc(t("Areas"))}">
             <button role="tab" id="yr-tab-states" data-tab="states" aria-controls="yr-board" aria-selected="${tab === "states"}" tabindex="${tab === "states" ? 0 : -1}">${esc(t("Provinces"))}</button>
@@ -438,9 +486,10 @@ export function initYieldReports(opts) {
             .map((x) => `<button data-mode="${x.id}" aria-pressed="${x.id === mode}">${esc(x.label)}</button>`).join("")}</div>` : ""}
         </div>
         <p class="yr-note yr-hint">${esc(hintText(m))}</p>
-        <div id="yr-board" role="tabpanel" aria-labelledby="yr-tab-${tab}">${boardHtml(m?.[tab])}</div></section>` : ""}
-      ${rep.lens ? `<div class="yr-foot"><p class="yr-note yr-lens-note">${esc(t("Related measure, not this total: {measure}.", { measure: (rep.lens.unit || rep.lens.name) + (rep.lens.vintage ? ` (${rep.lens.vintage})` : "") }))}</p>
-        <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "\u{1f5fa}\ufe0f", { size: 14 })}${esc(t("Related map: {lens} lens", { lens: rep.lens.name }))}</button></div>` : ""}
+        <div id="yr-board"${hasStates && hasMetros ? ` role="tabpanel" aria-labelledby="yr-tab-${tab}"` : ""}>${boardHtml(m?.[tab])}</div></section>` : ""}
+      ${rep.lens ? `<div class="yr-foot">
+        ${rep.key === "food" ? "" : `<p class="yr-note yr-lens-note">${esc(t("Related measure, not this total: {measure}.", { measure: (rep.lens.unit || rep.lens.name) + (rep.lens.vintage ? ` (${rep.lens.vintage})` : "") }))}</p>`}
+        <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "\u{1f5fa}\ufe0f", { size: 14 })}${esc(rep.key === "food" ? t("Open rice production map") : t("Related map: {lens} lens", { lens: rep.lens.name }))}</button></div>` : ""}
       ${advisorButtons(rep.key)}`;
   }
 
@@ -472,7 +521,7 @@ export function initYieldReports(opts) {
     if (hint) hint.textContent = hintText(m);
     const board = pop.querySelector("#yr-board");
     if (board) {
-      board.setAttribute("aria-labelledby", `yr-tab-${tab}`);
+      if (board.hasAttribute("aria-labelledby")) board.setAttribute("aria-labelledby", `yr-tab-${tab}`);
       board.innerHTML = boardHtml(m?.[tab]);
     }
   }

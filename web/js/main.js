@@ -62,9 +62,10 @@ const isMobile = () => matchMedia("(max-width: 768px)").matches;
 
 async function main() {
   initLangSwitch(); // before the data loads, so the EN | PL links keep the view from the first click
-  const [world, cities, nation, lenses, resources, statesData] = await Promise.all([
+  const [world, cities, nation, lenses, resources, statesData, crops] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
-    loadJSON("lenses", true), loadJSON("resources", true), loadJSON("states", true), readyFonts(),
+    loadJSON("lenses", true), loadJSON("resources", true), loadJSON("states", true),
+    loadJSON("crops", true), readyFonts(),
   ]);
   const metros = null, powiaty = null; // no metro areas or second-level units in this build
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
@@ -896,7 +897,7 @@ async function main() {
 
   // National reports under the top-bar stats.
   const reports = initYieldReports({
-    nation, states, cities, lenses: lensFile.lenses, lensVintage: lensFile.vintage,
+    nation, states, cities, crops, lenses: lensFile.lenses, lensVintage: lensFile.vintage,
     // A row picked from a report opens the place's panel; keyboard focus follows it there.
     onState: (idx) => { selectState(idx, { fly: true }); focusPanel(); },
     onCity: (city) => { openCityLink(city); focusPanel(); },
@@ -1357,7 +1358,7 @@ async function main() {
   });
 
   // --- go --------------------------------------------------------------------------------------------------------
-  renderTopbar(nation);
+  renderTopbar(nation, crops);
   resize();
   setLens(null);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it

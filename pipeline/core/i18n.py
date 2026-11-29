@@ -301,6 +301,7 @@ DATA_TEXT: dict[str, list[str]] = {
     "world.json": ["tables.water[].name", "tables.relief[].name", "tables.cover[].name", "tables.water[].rule",
                    "tables.relief[].rule", "tables.cover[].rule", "tables.notes[]"],
     "nation.json": ["yields[].label", "yields[].description", "industries.*"],
+    "crops.json": ["unit", "source.label", "items[].label"],
     "counties.json": ["fields[].label", "fields[].description", "fields[].unit"],
     "infrastructure.json": ["rules.*", "road_classes[].name", "rail_tiers[].name", "airports[].name"],
     "resources.json": ["types[].name", "types[].description", "types[].unit", "rules.*", "summary.note"],

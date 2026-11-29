@@ -2,12 +2,14 @@
 
 import csv
 import json
+import re
 import unittest
 from pathlib import Path
 
 from pipeline.mvp_lenses import ADDITIVE, province_values
 from pipeline.sources import vn_admin_units as U
-from pipeline.sources.yearbook_text import last, load
+from pipeline.sources import vn_nso_yearbook
+from pipeline.sources.yearbook_text import last, load, to_float
 from pipeline.sources._xlsx import read_xlsx
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +46,37 @@ class YearbookTest(unittest.TestCase):
             self.assertIsNotNone(national, num)
             # Rounding: each province is already rounded, so the sum may drift by about half a unit per province.
             self.assertAlmostEqual(total, national, delta=max(1.0, abs(national) * 0.001), msg=num)
+
+    def test_shipped_crop_report_matches_production_tables(self):
+        pages = (FIX / "nso" / "NG2025.txt").read_text(encoding="utf-8").split("\f")
+        annual = next(p for p in pages if re.search(r"^190 +Production of main annual crops$", p, re.M))
+        prelim = re.search(r"^Sơ bộ - Prel\. 2025 +(.+)$", annual, re.M)
+        labels = ("Rice", "Maize", "Sugar cane", "Cassava")
+        values = prelim.group(1).split()
+        self.assertEqual(len(values), 6)
+        expected = dict(zip(labels, map(to_float, values[:4]), strict=True))
+
+        perennial = next(p for p in pages if re.search(r"^221 +Production of main perennial crops$", p, re.M))
+        production = perennial.split("Index (Previous year = 100)")[0]
+        for label, row in {
+            "Coffee (beans)": "Cà phê (Nhân) - Coffee (Seed)",
+            "Pepper": "Hồ tiêu - Pepper",
+            "Cashew nuts": "Điều - Cashew",
+            "Rubber (dry latex)": "Cao su (Mủ khô) - Rubber (Dry latex)",
+            "Tea (fresh buds)": "Chè (Búp tươi) - Tea (Fresh bud)",
+            "Bananas": "Chuối - Banana",
+        }.items():
+            values = re.search(r"^ +" + re.escape(row) + r" +(.+)$", production, re.M)
+            expected[label] = to_float(values.group(1).split()[-1])
+
+        report = json.loads((ROOT / "web" / "data" / "crops.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(report["items"]), 10)
+        self.assertEqual({item["label"]: item["value"] for item in report["items"]}, expected)
+        self.assertEqual(report["year"], 2025)
+        self.assertTrue(report["preliminary"])
+        self.assertEqual(report["unit"], "thousand tonnes")
+        self.assertEqual(report["source"]["url"], vn_nso_yearbook.URL)
+        self.assertEqual(expected["Rice"], last(self.tables[79]["national"], -1))
 
 
 class PciTest(unittest.TestCase):

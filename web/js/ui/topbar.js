@@ -4,10 +4,10 @@ import { statDefs, fmtStat } from "./yieldReport.js";
 import { t, langHref } from "../i18n.js";
 
 // The national stats are buttons: each opens its report (ui/yieldReport.js, wired in main.js).
-export function renderTopbar(nation) {
-  const items = statDefs(nation).map((d) => {
+export function renderTopbar(nation, crops) {
+  const items = statDefs(nation, crops).map((d) => {
     const ic = d.yield ? glyph(d.yield, 17) : icon(d.iconId, d.emoji, { size: 17 });
-    const value = fmtStat(d, d.value);
+    const value = d.displayValue ?? fmtStat(d, d.value);
     const tip = t("{name}: {description} Click for the report.", { name: d.name, description: d.description });
     return `<button type="button" class="kpi" data-report="${esc(d.key)}" aria-expanded="false" aria-haspopup="dialog" aria-controls="yield-report"
       title="${esc(tip)}" aria-label="${esc(t("{name}: {value}. Open the report", { name: d.name, value }))}">
