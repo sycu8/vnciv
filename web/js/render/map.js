@@ -14,13 +14,14 @@ import { OCEAN_DEEP_CSS } from "../terrain.js";
 import { stateIndex, stateOutline } from "../world.js";
 import { UI_FONT, provinceLabelSizes } from "../typography.js";
 import { drawIcon, hasIcon } from "../icons.js";
-import { drawTerrainGlyphs, GLYPHS_MIN_RPX } from "./art/terrain.js";
+import { drawTerrainGlyphs } from "./art/terrain.js";
 import { drawCityTile, cityTileVisible, cityIsDot, metroSpill } from "./art/city.js";
 import { drawWater, drawRivers, strokeSegs } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
 
 export const OCEAN_BG = "#d5e4e6"; // flat sea, beyond the map window
 export { cityIsDot } from "./art/city.js";
+const TERRAIN_DETAIL_MIN_RPX = 16;
 
 /**
  * z order of the built-in steps of drawStatic(). A registered static layer (app.registerStaticLayer, passed here as
@@ -100,6 +101,7 @@ export function drawStatic(ctx, vp, w, opts) {
   const R = grid.R;
   const Rpx = R * s;
   const lod = lodFor(Rpx);
+  const terrainDetail = !opts.lens && Rpx >= TERRAIN_DETAIL_MIN_RPX;
   const W = w.raw.width, H = w.raw.height;
   const { r0, r1, c0, c1 } = grid.range(vp.x0, vp.y0, vp.x1, vp.y1);
   const worldT = () => ctx.setTransform(dpr * s, 0, 0, dpr * s, -vp.x0 * dpr * s, -vp.y0 * dpr * s);
@@ -186,7 +188,7 @@ export function drawStatic(ctx, vp, w, opts) {
   // 4. Biome + relief glyphs (terrain view only, readable sizes only).
   lap("grid");
   upTo(Z.GLYPHS);
-  // Terrain glyphs (trees, paddies, relief marks) stay off: the hex is a flat colour, not a texture.
+  if (terrainDetail) drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod });
   lap("glyphs");
 
   // 5. Rivers and borders, clipped to the world rectangle.
@@ -199,9 +201,10 @@ export function drawStatic(ctx, vp, w, opts) {
   drawBorders(ctx, w, s, Rpx, !!opts.lens);
   ctx.restore();
 
-  // 6. No modelled city tiles. Province names and a few town labels carry the places.
+  // 6. Modelled neighbourhoods above the transport lines in the terrain view.
   lap("rivers+borders");
   upTo(Z.CITIES);
+  if (terrainDetail) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   lap("cities");
 
   // 7. Sea mist around the edges of the known world.
@@ -226,8 +229,7 @@ export function drawStatic(ctx, vp, w, opts) {
 function drawCityTiles(ctx, w, Rpx, s, lod, selectedCity, vp) {
   const { grid } = w;
   const R = grid.R;
-  // Only cities near the viewport: every tile is a cached sprite, and painting sprites for the whole country at a
-  // new zoom is what made the first render at each zoom slow. 3R covers the tallest skyline and the capital dome.
+  // Only cities near the viewport. 3R of padding covers tall buildings extending beyond their hex.
   const m = 3 * R;
   for (const [cell, city] of w.cityByCell) {
     if (!cityTileVisible(city, Rpx)) continue;
@@ -265,13 +267,13 @@ export function warmSprites(ctx, vp, w, opts = {}) {
   const Rpx = grid.R * s;
   const lod = lodFor(Rpx);
   ctx.setTransform(dpr * s, 0, 0, dpr * s, -vp.x0 * dpr * s, -vp.y0 * dpr * s);
-  if (!opts.lens && Rpx > GLYPHS_MIN_RPX) {
+  if (!opts.lens && Rpx >= TERRAIN_DETAIL_MIN_RPX) {
     const { r0, r1, c0, c1 } = grid.range(vp.x0, vp.y0, vp.x1, vp.y1);
     const cells = [];
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) cells.push(r * grid.cols + c);
     drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod });
+    drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   }
-  drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   const layers = (opts.layers || []).filter((l) => typeof l.warm === "function" && layerActive(l, Rpx));
   if (layers.length) {
     const { r0, r1, c0, c1 } = grid.range(vp.x0, vp.y0, vp.x1, vp.y1);

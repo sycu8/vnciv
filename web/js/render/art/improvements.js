@@ -320,13 +320,13 @@ function paintPort(g, upx, tier, river) {
   g.moveTo(-0.8, 0.72); g.quadraticCurveTo(-0.65, 0.64, -0.5, 0.72);
   g.moveTo(0.1, 0.84); g.quadraticCurveTo(0.25, 0.76, 0.4, 0.84);
   g.stroke();
-  // timber quay
-  g.fillStyle = "#8a6238";
+  // Concrete quay.
+  g.fillStyle = "#b5aa98";
   g.beginPath();
   g.rect(-1.0, 0.28, 2.0, 0.2);
   g.fill();
   inkStroke(g, upx, 1);
-  g.strokeStyle = "rgba(40,24,10,.6)";
+  g.strokeStyle = "rgba(46,46,42,.6)";
   g.lineWidth = 0.8 / upx;
   g.beginPath();
   for (let k = -0.8; k <= 0.85; k += 0.27) { g.moveTo(k, 0.48); g.lineTo(k, 0.6); }
@@ -343,6 +343,17 @@ function paintPort(g, upx, tier, river) {
     g.ellipse(-0.6, 0.57, 0.18, 0.12, 0, Math.PI, 0); g.ellipse(-0.22, 0.57, 0.18, 0.12, 0, Math.PI, 0);
     g.fill();
   } else {
+    // A short cargo vessel parallel to the quay.
+    g.fillStyle = "#23435d";
+    g.beginPath();
+    g.moveTo(-0.94, 0.55); g.lineTo(0.4, 0.55); g.lineTo(0.62, 0.65);
+    g.lineTo(0.38, 0.82); g.lineTo(-0.88, 0.82); g.closePath();
+    g.fill();
+    inkStroke(g, upx, 0.9);
+    g.fillStyle = "#efe8d5";
+    g.fillRect(-0.84, 0.56, 0.2, 0.2);
+    g.fillStyle = "#c96839";
+    g.fillRect(-0.56, 0.6, 0.86, 0.14);
     // stacked containers on the quay
     const box = (bx, by, c) => {
       g.fillStyle = c;

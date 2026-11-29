@@ -1,4 +1,5 @@
 import { UI_FONT } from "../../typography.js";
+import { drawPort } from "../../render/art/improvements.js";
 // The coast as it is today, at close zoom: OpenStreetMap land (coast.json) filled over the sea hexes, so reclaimed
 // land, port terminals and small islands keep their real shape, and the coastline stroked over everything. Airports
 // and seaports as areas (hubs.json): the aerodrome outline with its runways, and the port areas.
@@ -38,6 +39,20 @@ function prepRings(list) {
 }
 
 const seen = (it, vp) => !(it.box[2] < vp.x0 || it.box[0] > vp.x1 || it.box[3] < vp.y0 || it.box[1] > vp.y1);
+
+// Keep every outline and use one illustration per occupied hex so neighbouring terminals remain readable.
+function portMarkers(ports, grid) {
+  const byCell = new Map();
+  for (const { box } of ports) {
+    const [x0, y0, x1, y1] = box;
+    const x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+    const cell = grid.cellAt(x, y);
+    if (cell < 0) continue;
+    const area = (x1 - x0) * (y1 - y0);
+    if (!byCell.has(cell) || area > byCell.get(cell).area) byCell.set(cell, { box, x, y, area });
+  }
+  return [...byCell.values()];
+}
 
 // The Hoang Sa and Truong Sa archipelagos (world.json archipelagos): the Vietnamese name in italic over the sea, with
 // the province it belongs to on a second line. Drawn per frame in screen space, so a label that would run past the
@@ -115,7 +130,8 @@ export function install(app) {
   app.loadData("hubs").then((d) => {
     if (!d) return;
     const runways = (d.runways || []).map((r) => ({ ...prepRings([r.line])[0], width: r.width_m || 45 }));
-    hubs = { aerodromes: prepRings((d.aerodromes || []).flatMap((a) => a.rings)), ports: prepRings((d.ports || []).flatMap((a) => a.rings)), runways };
+    const ports = prepRings((d.ports || []).flatMap((a) => a.rings));
+    hubs = { aerodromes: prepRings((d.aerodromes || []).flatMap((a) => a.rings)), ports, markers: portMarkers(ports, w.grid), runways };
     app.requestDraw();
   }, () => {});
 
@@ -159,7 +175,7 @@ export function install(app) {
   });
   app.registerStaticLayer({
     id: "hub-areas", z: 62, minRpx: HUBS_MIN_RPX, // above the town tiles: an airport sits beside its city
-    visible: () => !!hubs,
+    visible: () => !!hubs && (app.mapArt?.on?.hubs ?? true),
     sig: () => (hubs ? 1 : 0),
     draw(ctx, vp, _w, o) {
       const px = 1 / vp.s;
@@ -181,6 +197,10 @@ export function install(app) {
         ctx.lineWidth = Math.max(0.6 * px, r.width / 12000);
         ctx.stroke(r.P);
         ctx.setLineDash([]);
+      }
+      if (!o.lens && o.Rpx >= COAST_MIN_RPX && !app.mapArt?.model?.ports?.length) {
+        const size = Math.min(54, Math.max(22, o.Rpx * 0.8)) * px;
+        for (const r of hubs.markers) if (seen(r, vp)) drawPort(ctx, r.x, r.y, size);
       }
     },
   });

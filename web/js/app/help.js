@@ -7,7 +7,7 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent |
 const MOD = isMac ? "Cmd" : "Ctrl";
 
 const GUIDE = [
-  [t("Move around the map"), t("Drag to move. Scroll or pinch to zoom. On a phone, swipe the bottom toolbar to see more tools.")],
+  [t("Move around the map"), t("Drag to move. Scroll or pinch to zoom. Zoom in on Terrain to see forests, fields, buildings and ports. On a phone, swipe the bottom toolbar to see more tools.")],
   [t("Find a place"), t("Type a name such as Hà Nội in Search, or click a place name on the map. The map zooms in and opens its information panel.")],
   [t("Compare province and national figures"), t("Open a province panel and look for VN next to an indicator. The displayed year applies to both the province and the national figure.")],
   [t("Change the map layers"), t("Open the lens picker to compare income, population density or forest cover. In Map layers, turn on Cross-border rivers to trace the Red and Mekong rivers.")],
