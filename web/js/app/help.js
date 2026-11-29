@@ -2,6 +2,7 @@
 import { icon } from "../ui/icon.js";
 import { t } from "../i18n.js";
 import { esc } from "../format.js";
+import { FIELD_STYLES, FOREST_STYLES, LOWLAND_STYLES } from "../terrain.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const MOD = isMac ? "Cmd" : "Ctrl";
@@ -37,7 +38,26 @@ const ROWS = [
   ]],
 ];
 
-export function initHelp() {
+function terrainKey(w) {
+  const covers = new Set(w.cover.filter((_, i) => w.raw.owner[i] >= 0));
+  const forests = Object.entries(FOREST_STYLES).filter(([id]) => covers.has(Number(id))).map(([, style]) => style);
+  const groups = [
+    [t("Forests and wetlands"), forests],
+    [t("Lowland regions"), Object.values(LOWLAND_STYLES)],
+    [t("Field patterns"), Object.values(FIELD_STYLES)],
+  ];
+  return `<details class="help-shortcuts">
+    <summary>${esc(t("Terrain legend"))}</summary>
+    <div class="terrain-guide">${groups.map(([title, styles]) => `<section>
+      <h3>${esc(title)}</h3>
+      <ul>${styles.map(({ name, color }) => `<li><span aria-hidden="true" style="background:${esc(color)}"></span>${esc(t(name))}</li>`).join("")}</ul>
+    </section>`).join("")}</div>
+    <p class="help-foot">${esc(t("Lowland regions use elevation and former province boundaries. Field patterns illustrate the landscape by region."))}
+      ${esc(t("The land cover data groups all crops together."))}</p>
+  </details>`;
+}
+
+export function initHelp(w) {
   const modal = document.getElementById("help");
   if (!modal) return { open() {}, close() {}, get isOpen() { return false; } };
   const card = modal.querySelector(".help-card");
@@ -47,6 +67,7 @@ export function initHelp() {
     <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>${esc(t("How to use the map"))}</span></h2>
     <ol class="map-guide">${GUIDE.map(([title, text]) =>
       `<li><strong>${esc(title)}</strong><p>${esc(text)}</p></li>`).join("")}</ol>
+    ${terrainKey(w)}
     <details class="help-shortcuts">
       <summary>${esc(t("Keyboard shortcuts"))}</summary>
       <div class="help-cols">${ROWS.map(([title, rows]) => `

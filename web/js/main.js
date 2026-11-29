@@ -132,7 +132,7 @@ async function main() {
     url.schedule();
   });
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: null, w, resources, states, metros, app });
-  const help = initHelp();
+  const help = initHelp(w);
 
   // --- static layer cache ----------------------------------------------------------------------------------------
   // Tiles, glyphs, rivers, borders, labels and resources are rendered into an offscreen canvas covering the view

@@ -1173,5 +1173,20 @@
  "{value} tonnes": "{value} tấn",
  "Preliminary figures for {year}": "Số liệu sơ bộ năm {year}",
  "Statistical Yearbook {year}, appendix tables {tables}": "Niên giám thống kê {year}, bảng phụ lục {tables}",
- "The yearbook lists only selected provinces for cassava and tea.": "Bảng sắn và chè trong Niên giám chỉ liệt kê một số địa phương."
+ "The yearbook lists only selected provinces for cassava and tea.": "Bảng sắn và chè trong Niên giám chỉ liệt kê một số địa phương.",
+ "Terrain legend": "Chú giải địa hình",
+ "Forests and wetlands": "Rừng và đất ngập nước",
+ "Lowland regions": "Vùng đồng bằng",
+ "Field patterns": "Họa tiết ruộng và đất trồng",
+ "Red River Delta lowlands": "Đất thấp đồng bằng sông Hồng",
+ "Mekong Delta lowlands": "Đất thấp đồng bằng sông Cửu Long",
+ "Central coastal lowlands": "Đất thấp ven biển miền Trung",
+ "Mixed forest or type unknown": "Rừng hỗn giao hoặc chưa rõ loại",
+ "Narrow-strip fields": "Ruộng dải hẹp",
+ "Fields with water channels": "Ruộng có kênh nước",
+ "Coastal field plots": "Ô đất trồng ven biển",
+ "Hillside field rows": "Luống canh tác trên đồi",
+ "Field patchwork": "Ô đất canh tác xen kẽ",
+ "Lowland regions use elevation and former province boundaries. Field patterns illustrate the landscape by region.": "Các vùng đất thấp được xác định theo độ cao và địa giới tỉnh trước sáp nhập. Họa tiết ruộng minh họa cảnh quan từng vùng.",
+ "The land cover data groups all crops together.": "Dữ liệu lớp phủ gộp các loại cây trồng vào cùng một nhóm."
 }

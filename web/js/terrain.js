@@ -44,6 +44,43 @@ export const COVER = {
   BARREN: 10, ICE: 11,
 };
 
+export const LOWLAND_STYLES = {
+  red: { name: "Red River Delta lowlands", color: "#b5bf7e" },
+  mekong: { name: "Mekong Delta lowlands", color: "#8ebca1" },
+  coast: { name: "Central coastal lowlands", color: "#c5b58b" },
+};
+export const FIELD_STYLES = {
+  red: { name: "Narrow-strip fields", color: "#a9b956" },
+  mekong: { name: "Fields with water channels", color: "#5e9c85" },
+  coast: { name: "Coastal field plots", color: "#beab67" },
+  slope: { name: "Hillside field rows", color: "#a18b59" },
+  fields: { name: "Field patchwork", color: "#b5a258" },
+};
+export const FOREST_STYLES = {
+  [COVER.DECIDUOUS]: { name: "Broadleaf forest", color: "#386444" },
+  [COVER.EVERGREEN]: { name: "Pine forest", color: "#315970" },
+  [COVER.MIXED]: { name: "Mixed forest or type unknown", color: "#536969" },
+  [COVER.WETLAND]: { name: "Wetland and mangroves", color: "#4b937e" },
+};
+
+// Former province codes keep the rendering regions from spreading into the uplands added by mergers.
+const LOWLAND_COUNTIES = new Map([
+  ...["01", "22", "24", "26", "27", "30", "31", "33", "34", "35", "36", "37"].map(code => [code, "red"]),
+  ...["80", "82", "83", "84", "86", "87", "89", "91", "92", "93", "94", "95", "96"].map(code => [code, "mekong"]),
+  ...["38", "40", "42", "44", "45", "46", "48", "49", "51", "52", "54", "56", "58", "60"].map(code => [code, "coast"]),
+]);
+
+export function lowlandStyle(w, i) {
+  if (w.water[i] || w.relief[i] !== 0 || !(w.raw.elev[i] <= 55)) return null;
+  const former = w.raw.county?.[i];
+  return LOWLAND_COUNTIES.get(w.raw.counties?.[former]?.geoid) ?? null;
+}
+
+export function fieldStyle(w, i) {
+  if (w.water[i] || w.cover[i] !== COVER.CROP || w.relief[i] > 1) return null;
+  return w.relief[i] === 1 ? "slope" : lowlandStyle(w, i) ?? "fields";
+}
+
 // Merge the file's tables over the defaults (by id), so a missing colour or name never breaks rendering.
 export function resolveTables(tables) {
   const out = {};

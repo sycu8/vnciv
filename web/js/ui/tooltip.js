@@ -3,6 +3,7 @@ import { formatLensValue } from "./lenses.js";
 import { glyph } from "./icon.js";
 import { FOREIGN } from "../world.js";
 import { t, placeName } from "../i18n.js";
+import { FIELD_STYLES, FOREST_STYLES, LOWLAND_STYLES, fieldStyle, lowlandStyle } from "../terrain.js";
 
 const el = () => document.getElementById("tooltip");
 
@@ -25,10 +26,16 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true) {
     const depth = raw.elev[i] < 0 ? ` <span class="muted">\u00b7 ${esc(t("{depth} m deep", { depth: int(-raw.elev[i]) }))}</span>` : "";
     lines.push(`<b>${esc(nameOf(w.tables.water, wt) || t("Water"))}</b>${depth}`);
   } else {
-    const cover = w.cover[i] > 0 ? nameOf(w.tables.cover, w.cover[i]) : null;
+    const forest = FOREST_STYLES[w.cover[i]];
+    const cover = forest ? t(forest.name) : w.cover[i] > 0 ? nameOf(w.tables.cover, w.cover[i]) : null;
     const relief = w.relief[i] > 0 ? nameOf(w.tables.relief, w.relief[i]) : null;
     const terrain = [cover, relief].filter(Boolean).join(" \u00b7 ") || (relief ?? t("Land"));
     lines.push(`<b>${esc(terrain)}</b> <span class="muted">\u00b7 ${int(raw.elev[i])} m</span>`);
+    if (!lens && raw.owner[i] >= 0) {
+      const plain = LOWLAND_STYLES[lowlandStyle(w, i)], fields = FIELD_STYLES[fieldStyle(w, i)];
+      const detail = [plain?.name, fields?.name].filter(Boolean).map(name => t(name)).join(" · ");
+      if (detail) lines.push(`<span class="muted">${esc(detail)}</span>`);
+    }
   }
   const o = raw.owner[i];
   if (o >= 0) {

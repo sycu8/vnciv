@@ -1042,5 +1042,20 @@
  "{value} tonnes": "{value} tonnes",
  "Preliminary figures for {year}": "Preliminary figures for {year}",
  "Statistical Yearbook {year}, appendix tables {tables}": "Statistical Yearbook {year}, appendix tables {tables}",
- "The yearbook lists only selected provinces for cassava and tea.": "The yearbook lists only selected provinces for cassava and tea."
+ "The yearbook lists only selected provinces for cassava and tea.": "The yearbook lists only selected provinces for cassava and tea.",
+ "Terrain legend": "Terrain legend",
+ "Forests and wetlands": "Forests and wetlands",
+ "Lowland regions": "Lowland regions",
+ "Field patterns": "Field patterns",
+ "Red River Delta lowlands": "Red River Delta lowlands",
+ "Mekong Delta lowlands": "Mekong Delta lowlands",
+ "Central coastal lowlands": "Central coastal lowlands",
+ "Mixed forest or type unknown": "Mixed forest or type unknown",
+ "Narrow-strip fields": "Narrow-strip fields",
+ "Fields with water channels": "Fields with water channels",
+ "Coastal field plots": "Coastal field plots",
+ "Hillside field rows": "Hillside field rows",
+ "Field patchwork": "Field patchwork",
+ "Lowland regions use elevation and former province boundaries. Field patterns illustrate the landscape by region.": "Lowland regions use elevation and former province boundaries. Field patterns illustrate the landscape by region.",
+ "The land cover data groups all crops together.": "The land cover data groups all crops together."
 }

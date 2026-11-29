@@ -45,7 +45,7 @@
 // Geography: the strip-field region comes from the voivodeship that owns the cell (world.json states); worlds
 // without states (the dev gallery) get the plain patchwork.
 import { hash01 } from "../../hex.js";
-import { COVER } from "../../terrain.js";
+import { COVER, FIELD_STYLES, FOREST_STYLES, LOWLAND_STYLES, fieldStyle, lowlandStyle } from "../../terrain.js";
 import { FOREIGN } from "../../world.js";
 import { css, mix, shade, parseHex } from "../../color.js";
 import { cityIsDot, metroSpill, SUBURB_ART } from "./city.js";
@@ -75,6 +75,7 @@ export function drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod, bridges } = {}) 
   const dpr = dev / s || 1;
   const upx = bucketPx(R * dev, { min: 6, max: 256 });
   ctx.save();
+  drawLandTints(ctx, cells, w);
   drawTextures(ctx, cells, w, s, dpr, lod, Rpx);
   drawFields(ctx, cells, w, s, dpr, lod, Rpx);
   const ground = [], upright = [];
@@ -144,6 +145,25 @@ function visibleBounds(ctx) {
 
 const TEX_SIZE = 200; // css px per pattern tile
 const TEX_ALPHA = { far: 0.55, mid: 0.8, near: 1, close: 1 };
+
+function drawLandTints(ctx, cells, w) {
+  const groups = new Map();
+  for (const i of cells) {
+    if (w.water[i]) continue;
+    const cover = w.cover[i];
+    const plain = cover === COVER.GRASS || cover === COVER.PASTURE || cover === COVER.NONE;
+    const color = FOREST_STYLES[cover]?.color ?? (plain ? LOWLAND_STYLES[lowlandStyle(w, i)]?.color : null);
+    if (!color) continue;
+    if (!groups.has(color)) groups.set(color, []);
+    groups.get(color).push(i);
+  }
+  ctx.globalAlpha = 0.36;
+  for (const [color, list] of groups) {
+    ctx.fillStyle = color;
+    ctx.fill(hexRunsPath(w.grid, list));
+  }
+  ctx.globalAlpha = 1;
+}
 
 function texFamily(w, i) {
   const cv = w.cover[i], rel = w.relief[i];
@@ -377,16 +397,6 @@ const onPlateau = () => false;
 const inGreatBasin = () => false;
 const pivotCountry = () => false;
 
-/** Strip-field country: the small rice paddies of the Red River delta (Ha Noi 01, Bac Ninh 24, Hai Phong 31, Hung Yen
- *  33, Ninh Binh 37) and the Mekong delta (Tay Ninh 80, Dong Thap 82, Vinh Long 86, An Giang 91, Can Tho 92, Ca Mau
- *  96), by the province that owns the cell. */
-const STRIP_VOIVODESHIPS = new Set(["01", "24", "31", "33", "37", "80", "82", "86", "91", "92", "96"]);
-function stripCountry(w, i) {
-  const o = w.raw.owner[i];
-  const st = o >= 0 && w.raw.states ? w.raw.states[o] : null;
-  return !!st && STRIP_VOIVODESHIPS.has(st.fips);
-}
-
 // --- 2. cropland patchwork ----------------------------------------------------------------------------------------
 
 // The field tile is painted in "field units" (25 per hex radius, the scale the patchwork was designed at) and drawn
@@ -410,8 +420,8 @@ function fieldRegion(w, i) {
   const bx = Math.floor(w.grid.cx(i) / span), by = Math.floor(w.grid.cy(i) / span);
   const id = bx * 7919 + by * 104729;
   const ang = [-0.42, -0.2, 0.12, 0.3, 0.52, -0.08][Math.floor(hash01(id, 5) * 6)];
-  const strips = stripCountry(w, i);
-  return { key: `${strips ? "s" : "e"}${bx},${by}`, ang, strips, ox: hash01(id, 6) * FIELD_T, oy: hash01(id, 7) * FIELD_T };
+  const style = fieldStyle(w, i);
+  return { key: `${style}:${bx},${by}`, ang, style, ox: hash01(id, 6) * FIELD_T, oy: hash01(id, 7) * FIELD_T };
 }
 
 function drawFields(ctx, cells, w, s, dpr, lod, Rpx) {
@@ -433,13 +443,16 @@ function drawFields(ctx, cells, w, s, dpr, lod, Rpx) {
   const dpx = sb * dpr;
   const base = FIELD_ALPHA[lod] ?? 1;
   const pats = {};
-  const pattern = (strips) => (pats[strips] ??= makePattern(ctx, `terrain-fields${strips ? "-strips" : ""}@${base}`,
+  const pattern = (style) => (pats[style] ??= makePattern(ctx, `terrain-fields:${style}@${base}`,
     FIELD_T * sb, dpr, bakedAlpha(base, (g, size) => {
       g.scale(size / FIELD_T, size / FIELD_T);
-      (strips ? paintStripTile : paintFieldTile)(g, dpx);
+      if (style === "red") paintStripTile(g, dpx);
+      else if (style === "mekong") paintCanalFields(g, dpx);
+      else if (style === "slope") paintHillsideFields(g, dpx);
+      else paintFieldTile(g, dpx, style === "coast");
     })));
   for (const { reg, foreign, cells: list } of groups.values()) {
-    const pat = pattern(!!reg.strips);
+    const pat = pattern(reg.style);
     pat.setTransform(new DOMMatrix().translateSelf(reg.ox * fs, reg.oy * fs).rotateSelf(reg.ang / RAD).scaleSelf(fs / dpx));
     ctx.globalAlpha = foreign ? FOREIGN_ALPHA : 1;
     ctx.fillStyle = pat;
@@ -456,10 +469,10 @@ const CROPS = [
 const CROP_W = CROPS.map((c) => c[1]);
 
 /** One seamless tile of fields, painted in km (dpx = device px per km): lanes between fields, furrows, windbreaks. */
-function paintFieldTile(g, dpx) {
+function paintFieldTile(g, dpx, coastal) {
   const r = rng(4021);
   const T = FIELD_T, px = 1 / dpx;
-  g.fillStyle = "#a18f5d"; // lanes and field margins
+  g.fillStyle = coastal ? "#c4ae86" : "#a18f5d";
   g.fillRect(0, 0, T, T);
   const lane = Math.max(0.35, px * 0.9);
   const furrows = dpx >= 1.6;
@@ -476,7 +489,7 @@ function paintFieldTile(g, dpx) {
         const vert = cw > rh;
         const fx = vert ? x + (cw / split) * k : x, fy = vert ? y : y + (rh / split) * k;
         const fw = vert ? cw / split : cw, fh = vert ? rh : rh / split;
-        paintField(g, r, fx + lane / 2, fy + lane / 2, fw - lane, fh - lane, px, furrows);
+        paintField(g, r, fx + lane / 2, fy + lane / 2, fw - lane, fh - lane, px, furrows, false, coastal);
       }
       if (r() < 0.07) breaks.push([x, y + rh, cw, true]);
       y += rh;
@@ -497,8 +510,7 @@ function paintFieldTile(g, dpx) {
   }
 }
 
-/** Strip fields: long, narrow strips side by side (the fragmented smallholdings of south-eastern Poland), in blocks
- *  whose strips run alternately across and along, with a few balks of grass and a tree line. */
+/** Narrow field strips and grassy banks, grouped into blocks. */
 function paintStripTile(g, dpx) {
   const r = rng(7331);
   const T = FIELD_T, px = 1 / dpx;
@@ -533,8 +545,47 @@ function paintStripTile(g, dpx) {
   }
 }
 
-function paintField(g, r, x, y, fw, fh, px, furrows, thin = false) {
-  const c = CROPS[pickWeighted(r, CROP_W)][0];
+/** Rectangular lowland parcels divided by broad water channels. */
+function paintCanalFields(g, dpx) {
+  const r = rng(72103);
+  const px = 1 / dpx;
+  const strip = FIELD_T / 4;
+  g.fillStyle = FIELD_STYLES.mekong.color;
+  g.fillRect(0, 0, FIELD_T, FIELD_T);
+  for (let x = 0; x < FIELD_T; x += strip) {
+    for (let y = 0; y < FIELD_T; y += strip) {
+      g.fillStyle = "#a5b16c";
+      g.fillRect(x + 3, y + 2, strip - 6, strip - 4);
+      for (let col = 0; col < 2; col++) {
+        for (let row = 0; row < 3; row++) {
+          paintField(g, r, x + 4 + 28 * col, y + 3 + 20 * row, 26, 18, px, dpx >= 1.6);
+        }
+      }
+    }
+  }
+}
+
+/** Curved field rows for cropland on the hills. */
+function paintHillsideFields(g, dpx) {
+  g.fillStyle = FIELD_STYLES.slope.color;
+  g.fillRect(0, 0, FIELD_T, FIELD_T);
+  const rows = ["#c6b07b", "#839151", "#a9a462", "#73864a"];
+  g.lineWidth = Math.max(4, 1.6 / dpx);
+  // Wrap the lines so the edge at the pattern repeat has no seam.
+  for (let y = -10; y <= FIELD_T + 10; y += 8) {
+    g.strokeStyle = rows[((Math.floor((y + 10) / 8)) % rows.length)];
+    g.beginPath();
+    g.moveTo(0, y);
+    for (let x = 4; x <= FIELD_T; x += 4) {
+      g.lineTo(x, y + 5 * Math.sin(TAU * x / FIELD_T));
+    }
+    g.stroke();
+  }
+}
+
+function paintField(g, r, x, y, fw, fh, px, furrows, thin = false, coastal = false) {
+  const crop = CROPS[pickWeighted(r, CROP_W)][0];
+  const c = coastal ? mix(crop, C(FIELD_STYLES.coast.color), 0.5) : crop;
   g.fillStyle = css(c);
   g.fillRect(x, y, fw, fh);
   // A soft within-field variation (wetter / drier ground), lit from the upper left.

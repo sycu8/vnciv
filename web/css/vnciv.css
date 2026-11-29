@@ -530,6 +530,10 @@ body.vnciv .ml-row.on .ml-switch { background: var(--brand-dark-accent); }
 .map-guide p { margin: 4px 0 0; color: var(--ink-dim); font-size: var(--fs-2); }
 .help-shortcuts { border-top: 1px solid var(--line); }
 .help-shortcuts summary { min-height: var(--target); padding: 10px 0; cursor: pointer; font-weight: 700; }
+.terrain-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 12px; }
+.terrain-guide ul { list-style: none; margin: 0; padding: 0; }
+.terrain-guide li { display: flex; align-items: center; gap: 7px; min-height: 26px; font-size: var(--fs-2); }
+.terrain-guide li span { flex: none; width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 560px) {
   .map-guide { grid-template-columns: 1fr; }
 }
