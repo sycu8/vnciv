@@ -78,6 +78,26 @@ class YearbookTest(unittest.TestCase):
         self.assertEqual(report["source"]["url"], vn_nso_yearbook.URL)
         self.assertEqual(expected["Rice"], last(self.tables[79]["national"], -1))
 
+    def test_shipped_province_crops_match_the_appendix(self):
+        numbers = {"Rice": 79, "Maize": 91, "Sugar cane": 97, "Cassava": 95, "Tea (fresh buds)": 100}
+        appendix = load(FIX / "nso" / "NG2025.txt", list(numbers.values()))
+        report = json.loads((ROOT / "web" / "data" / "crops.json").read_text(encoding="utf-8"))
+        for item in report["items"]:
+            table_no = numbers.get(item["label"])
+            self.assertEqual(item.get("provinceTable"), table_no)
+            if table_no is None:
+                self.assertNotIn("provinces", item)
+                continue
+            table = appendix[table_no]
+            column = table["years"].index(str(report["year"]))
+            expected = {code: values[column] for code, values in table["provinces"].items()}
+            self.assertEqual(item["provinces"], expected, item["label"])
+            self.assertEqual(table["national"][column], item["value"], item["label"])
+        self.assertEqual(
+            {num: len(table["provinces"]) for num, table in appendix.items()},
+            {79: 34, 91: 34, 95: 27, 97: 34, 100: 9},
+        )
+
 
 class PciTest(unittest.TestCase):
     def test_samples_and_no_total_score(self):

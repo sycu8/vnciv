@@ -1039,5 +1039,8 @@
  "Top rice-producing provinces": "Top rice-producing provinces",
  "Rice production in {year}, appendix table 79.": "Rice production in {year}, appendix table 79.",
  "Open rice production map": "Open rice production map",
- "{value} tonnes": "{value} tonnes"
+ "{value} tonnes": "{value} tonnes",
+ "Preliminary figures for {year}": "Preliminary figures for {year}",
+ "Statistical Yearbook {year}, appendix tables {tables}": "Statistical Yearbook {year}, appendix tables {tables}",
+ "The yearbook lists only selected provinces for cassava and tea.": "The yearbook lists only selected provinces for cassava and tea."
 }

@@ -3,6 +3,7 @@ import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
 import { t, LANG, placeName } from "../i18n.js";
 import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { cropTable } from "./cropTable.js";
 
 // The administrative centre of a province.
 function capitalsText(capitals) {
@@ -13,10 +14,10 @@ function capitalsText(capitals) {
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
- * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city)}
+ * ctx: {w, nation, states (states.json or null), cities, crops, onClose, onPedia, onCity(city)}
  */
 export function openStatePanel(idx, ctx) {
-  const { w, nation } = ctx;
+  const { w, nation, crops } = ctx;
   const n = nation.nation;
   const year = Number.isInteger(nation.year) ? nation.year : null;
   const geo = w.raw.states[idx] || {};
@@ -42,6 +43,18 @@ export function openStatePanel(idx, ctx) {
     : `<p class="muted">${esc(t("No towns in this province's data."))}</p>`;
 
   const hasEcon = st.population != null || st.yields;
+  const code = geo.fips || st.fips;
+  let cropSection;
+  if (crops?.items?.length && code) {
+    const tables = crops.items.map((item) => item.provinceTable).filter(Number.isInteger).sort((a, b) => a - b);
+    const source = t("Statistical Yearbook {year}, appendix tables {tables}", { year: crops.year, tables: tables.join(", ") });
+    cropSection = {
+      title: t("Crop production"),
+      html: `${cropTable(crops, code)}
+        <p class="muted">${esc(t("The yearbook lists only selected provinces for cassava and tea."))}</p>
+        <p class="crop-source"><a href="${esc(crops.source.url)}" target="_blank" rel="noopener">${esc(source)}</a></p>`,
+    };
+  }
   showPanel({
     kind: "state",
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
@@ -52,6 +65,7 @@ export function openStatePanel(idx, ctx) {
     sections: [
       st.yields && { title: t("Output \u00b7 rank among provinces"), html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: year ? t("Compared with Viet Nam in {year}", { year }) : t("Prosperity"), html: amenities(st, n, year) + gdpRow(st) },
+      cropSection,
       st.jobs && Object.keys(st.jobs).length && { title: t("Top industries \u00b7 workers by sector"), html: industries(st, nation, 8) },
       { title: t("Biggest towns"), html: cityRows },
     ],

@@ -1170,5 +1170,8 @@
  "Top rice-producing provinces": "Tỉnh, thành có sản lượng lúa cao nhất",
  "Rice production in {year}, appendix table 79.": "Sản lượng lúa năm {year}, bảng phụ lục 79.",
  "Open rice production map": "Mở bản đồ sản lượng lúa",
- "{value} tonnes": "{value} tấn"
+ "{value} tonnes": "{value} tấn",
+ "Preliminary figures for {year}": "Số liệu sơ bộ năm {year}",
+ "Statistical Yearbook {year}, appendix tables {tables}": "Niên giám thống kê {year}, bảng phụ lục {tables}",
+ "The yearbook lists only selected provinces for cassava and tea.": "Bảng sắn và chè trong Niên giám chỉ liệt kê một số địa phương."
 }

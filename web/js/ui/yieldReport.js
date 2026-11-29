@@ -7,6 +7,7 @@ import { t, num, date, LANG } from "../i18n.js";
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
+import { cropTable } from "./cropTable.js";
 
 export const METRO_MIN = 50000; // towns in growth / specialisation / per-person rankings
 export const BIG_METRO_MIN = 100000; // towns in the unemployment rankings
@@ -360,16 +361,6 @@ function reportJobs(rep, def, nation, n, st, metros) {
 
 const defIcon = (def, size) => (def.yield ? glyph(def.yield, size) : icon(def.iconId, def.emoji, { size }));
 
-function cropTable(crops) {
-  const unit = t("Production ({unit})", { unit: t(crops.unit) });
-  return `<section class="yr-sec"><table class="yr-crop-table">
-    <thead><tr><th scope="col">${esc(t("Crop"))}</th><th scope="col">${esc(unit)}</th></tr></thead>
-    <tbody>${crops.items.map(({ label, value }) => `<tr>
-      <th scope="row">${esc(t(label))}</th><td>${esc(num(value, 1))}</td>
-    </tr>`).join("")}</tbody>
-  </table></section>`;
-}
-
 function barsHtml(bd, expanded) {
   const all = bd.groups.flatMap((g) => g.rows);
   const max = Math.max(0, ...all.map((r) => Math.abs(r.value)));
@@ -472,7 +463,7 @@ export function initYieldReports(opts) {
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
       ${source ? `<div class="yr-src">${rep.sourceUrl ? `<a href="${esc(rep.sourceUrl)}" target="_blank" rel="noopener">${source}</a>` : source}</div>` : ""}
-      ${rep.crops ? cropTable(rep.crops) : ""}
+      ${rep.crops ? `<section class="yr-sec">${cropTable(rep.crops)}</section>` : ""}
       ${rep.breakdown ? `<section class="yr-sec"><h3>${esc(rep.breakdown.title)}</h3>
         ${rep.breakdown.note ? `<p class="yr-note">${esc(rep.breakdown.note)}</p>` : ""}
         <div class="yr-bars">${barsHtml(rep.breakdown, expanded)}</div></section>` : ""}

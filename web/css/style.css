@@ -169,12 +169,16 @@ kbd {
 .yr-src { margin: 2px 16px 0; font-size: var(--fs-1); color: var(--ink-dim); }
 .yr-src a { color: var(--brand-dark-accent); text-decoration: underline; }
 .yr-sec { padding: 10px 16px 0; }
-.yr-crop-table { width: 100%; border-collapse: collapse; color: var(--ink); font-size: var(--fs-2); }
-.yr-crop-table th, .yr-crop-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); line-height: 1.3; }
-.yr-crop-table th { text-align: left; }
-.yr-crop-table thead { background: #e8eff4; }
-.yr-crop-table tr > :last-child { text-align: right; }
-.yr-crop-table td { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crop-table { width: 100%; border-collapse: collapse; color: var(--ink); font-size: var(--fs-2); }
+.crop-table caption { padding-bottom: 6px; text-align: left; color: var(--ink-dim); font-size: var(--fs-1); }
+.crop-table th, .crop-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); line-height: 1.3; }
+.crop-table th { text-align: left; }
+.crop-table thead { background: #e8eff4; }
+.crop-table tr > :last-child { text-align: right; }
+.crop-table td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.crop-table .crop-missing { color: var(--ink-dim); font-size: var(--fs-1); font-weight: 400; }
+.crop-source { margin: 6px 0 0; font-size: var(--fs-1); }
+.crop-source a { color: var(--brand-dark-accent); text-decoration: underline; }
 .yr-sec h3 {
   margin: 4px 0 8px; font-family: var(--serif); font-weight: 700; font-size: var(--fs-2); letter-spacing: normal;
   color: var(--ink); display: flex; align-items: center; gap: 8px;
