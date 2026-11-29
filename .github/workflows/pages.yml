@@ -1,8 +1,7 @@
 name: Deploy to GitHub Pages
 
+# Production uses Cloudflare Workers. Pages remains available for a manual run.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # Read-only by default; only the deploy job may write to Pages. Actions are pinned to commit SHAs (tag in the comment).
