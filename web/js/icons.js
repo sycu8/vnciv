@@ -216,6 +216,14 @@ const RAW = {
     ],
   },
 
+  'advisor-grid': {
+    paths: [F(rrect(2.8, 2.8, 7.6, 7.6, 1.3) + rrect(13.6, 2.8, 7.6, 7.6, 1.3)
+      + rrect(2.8, 13.6, 7.6, 7.6, 1.3) + rrect(13.6, 13.6, 7.6, 7.6, 1.3))],
+  },
+  'advisor-data': {
+    paths: [S('M3 3v18h18', 2), F('M7 13h2.8v5.8H7ZM12 6h2.8v12.8H12ZM17 9.5h2.8v9.3H17Z')],
+  },
+
   // ---- lens groups
   'g-people': {
     bg: '#2f4a6b',

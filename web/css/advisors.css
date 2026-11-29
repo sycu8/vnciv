@@ -13,20 +13,33 @@
   background: linear-gradient(180deg, #1f2e3f, #16222f); border-bottom: 1px solid var(--line);
   box-shadow: 0 3px 8px rgba(0,0,0,.35);
 }
-.adv-council-btn {
-  display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 4px 8px; cursor: pointer; border-radius: 4px;
-  background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.45); color: var(--ink-dim); font-family: var(--serif); font-size: var(--fs-1);
+.adv-council-btn, .adv-head .adv-close {
+  display: inline-grid; place-items: center; flex: none;
+  min-width: var(--target); min-height: var(--target); padding: 4px 7px;
+  border: 1px solid var(--brand-mist); border-radius: 9px;
+  background: var(--brand-steel); color: var(--brand-paper); cursor: pointer; box-shadow: none;
 }
-.adv-council-btn:hover, .adv-council-btn[aria-pressed="true"] { color: var(--gold-bright); border-color: var(--gold); }
-.adv-tabs { display: flex; gap: 3px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-.adv-tabs::-webkit-scrollbar { display: none; }
+.adv-council-btn[aria-pressed="true"] { background: var(--brand-signal); color: var(--brand-midnight); }
+.adv-tabs {
+  display: flex; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; padding: 2px;
+  scrollbar-width: thin; scrollbar-color: var(--brand-mist) transparent;
+}
 .adv-tabs button {
-  flex: none; padding: 0; width: 34px; height: 34px; border-radius: 50%; border: none; background: none; cursor: pointer;
-  display: grid; place-items: center; opacity: .62; filter: saturate(.6); transition: opacity .15s, transform .15s, filter .15s;
+  display: grid; justify-items: center; align-content: start; grid-template-rows: 28px 1fr; gap: 4px;
+  flex: 0 0 68px; padding: 5px 3px; min-height: 68px;
+  border: 1px solid var(--brand-line); border-radius: 9px; cursor: pointer;
+  background: var(--brand-steel); color: var(--brand-paper);
 }
-.adv-tabs button:hover { opacity: 1; filter: none; transform: translateY(-1px); }
-.adv-tabs button[aria-selected="true"] { opacity: 1; filter: none; box-shadow: 0 0 0 2px var(--adv), 0 0 10px var(--adv); }
-.adv-head .adv-close { flex: none; }
+.adv-tab-label {
+  font-size: var(--fs-1); line-height: 1.17; text-align: center; overflow-wrap: anywhere;
+}
+.adv-tabs button[aria-selected="true"] { background: var(--brand-signal); color: var(--brand-midnight); font-weight: 700; }
+.adv-head button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.adv-emblem {
+  display: inline-grid; place-items: center; flex: none; inline-size: var(--emblem-size); block-size: var(--emblem-size);
+  border-radius: 24%; background: var(--brand-midnight); color: var(--emblem-color);
+}
+.adv-emblem > svg { inline-size: 69%; block-size: 69%; }
 
 /* ---------- title ---------- */
 .adv-title {
@@ -367,16 +380,10 @@ body.adv-tip-on #tooltip { display: none !important; }
   .adv-mappick .adv-seg button { padding: 4px 8px; }
 }
 
-/* ---------- ten advisors, detail cards, caveats ---------- */
-/* Ten medallions fit the header: smaller tabs, and the Council label hides when the dock is narrow. */
+/* ---------- advisor list, detail cards, caveats ---------- */
 .adv-root { container-type: inline-size; }
-.adv-tabs button { width: 31px; height: 31px; }
-.adv-tabs button .adv-emblem { width: 27px; height: 27px; }
 @container (max-width: 470px) {
   .adv-council-btn span { display: none; }
-  .adv-tabs { gap: 1px; }
-  .adv-tabs button { width: 28px; height: 28px; }
-  .adv-tabs button .adv-emblem { width: 24px; height: 24px; }
   .adv-head { gap: 4px; padding-left: 8px; padding-right: 8px; }
 }
 .adv-council-h {

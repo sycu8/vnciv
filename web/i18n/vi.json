@@ -248,7 +248,7 @@
  "Global Integrated Power Tracker": "Công cụ theo dõi điện tích hợp toàn cầu",
  "Global Power Plant Database v1.3": "Cơ sở dữ liệu nhà máy điện toàn cầu v1.3",
  "Global Power Plant Database v1.3 (2021-06)": "Cơ sở dữ liệu nhà máy điện toàn cầu v1.3 (2021-06)",
- "Gold": "Vàng",
+ "Gold": "GRDP",
  "Good": "Khá",
  "Governance": "Quản trị",
  "Governance lenses (PCI sub-indices, ranking group, BPI)": "Lớp bản đồ quản trị (chỉ số thành phần PCI, nhóm xếp hạng, BPI)",
@@ -1141,5 +1141,14 @@
  "Share a view or check its sources": "Chia sẻ góc nhìn hoặc tra nguồn",
  "Use Share to copy the current view or save an image. Open the Almanac for definitions, years and sources.": "Dùng Chia sẻ để sao chép góc nhìn hiện tại hoặc lưu ảnh. Mở Niên giám để tra định nghĩa, năm dữ liệu và nguồn.",
  "VN {year}": "VN {year}",
- "Compared with Viet Nam in {year}": "Đối chiếu với cả nước năm {year}"
+ "Compared with Viet Nam in {year}": "Đối chiếu với cả nước năm {year}",
+ "Total GRDP": "Tổng GRDP",
+ "{gdpYear} GRDP ÷ {popYear} residents": "GRDP năm {gdpYear} ÷ dân số năm {popYear}",
+ "GRDP ÷ residents": "GRDP ÷ dân số",
+ "GRDP by industry": "GRDP theo ngành",
+ "Largest GRDP": "GRDP cao nhất",
+ "Compared with {year}": "So với {year}",
+ "Transport": "Giao thông",
+ "PCI": "PCI",
+ "Data": "Dữ liệu"
 }

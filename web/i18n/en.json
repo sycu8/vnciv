@@ -696,7 +696,7 @@
  "Built-up land (WorldCover 50) is 28% or more of the hex's land, whatever else is there.": "Built-up land (WorldCover 50) is 28% or more of the hex's land, whatever else is there.",
  "Bare or sparse vegetation (60: rock, dunes, quarries) is the largest group.": "Bare or sparse vegetation (60: rock, dunes, quarries) is the largest group.",
  "Permanent snow and ice (70) is the largest group.": "Permanent snow and ice (70) is the largest group.",
- "Gold": "Gold",
+ "Gold": "GRDP",
  "GRDP: the value of everything produced in the year, 2025 estimate, current prices.": "GRDP: the value of everything produced in the year, 2025 estimate, current prices.",
  "Rice harvested in the year, tonnes of paddy (2025, preliminary).": "Rice harvested in the year, tonnes of paddy (2025, preliminary).",
  "NSO Statistical Yearbook 2025 (published 2026-07; 2025 preliminary)": "NSO Statistical Yearbook 2025 (published 2026-07; 2025 preliminary)",
@@ -1010,5 +1010,14 @@
  "Share a view or check its sources": "Share a view or check its sources",
  "Use Share to copy the current view or save an image. Open the Almanac for definitions, years and sources.": "Use Share to copy the current view or save an image. Open the Almanac for definitions, years and sources.",
  "VN {year}": "VN {year}",
- "Compared with Viet Nam in {year}": "Compared with Viet Nam in {year}"
+ "Compared with Viet Nam in {year}": "Compared with Viet Nam in {year}",
+ "Total GRDP": "Total GRDP",
+ "{gdpYear} GRDP ÷ {popYear} residents": "{gdpYear} GRDP ÷ {popYear} residents",
+ "GRDP ÷ residents": "GRDP ÷ residents",
+ "GRDP by industry": "GRDP by industry",
+ "Largest GRDP": "Largest GRDP",
+ "Compared with {year}": "Compared with {year}",
+ "Transport": "Transport",
+ "PCI": "PCI",
+ "Data": "Data"
 }

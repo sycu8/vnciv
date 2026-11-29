@@ -3,7 +3,7 @@ import { UI_FONT } from "../typography.js";
 // Share popover: copy a link to the current view, or download a 1600x900 PNG of it with a caption strip.
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
-import { t, LANG } from "../i18n.js";
+import { t, LANG, ROOT } from "../i18n.js";
 import { esc } from "../format.js";
 
 // The published site: the one place it is set. index.html's canonical and social-card tags repeat it as literals
@@ -178,9 +178,12 @@ export function initShare(opts) {
   const pop = document.getElementById("share-pop");
   if (!btn || !pop) return { close() {}, get isOpen() { return false; } };
   let restore = null;
+  const banner = LANG === "en" ? "brand/social-en.jpg" : "og-image.jpg";
 
   pop.innerHTML = `
     <div class="sp-title">${esc(t("Share this view"))}</div>
+    <img class="sp-banner" src="${ROOT}${banner}" width="1200" height="630" loading="lazy"
+      decoding="async" alt="${esc(t("VNciv strategy atlas with a hex map of Vietnam"))}">
     <button class="sp-item" data-act="copy">${icon("share", "\u{1f517}", { size: 16 })}<span>${esc(t("Copy link"))}</span></button>
     <button class="sp-item" data-act="image">${icon("terrain", "\u{1f5bc}\ufe0f", { size: 16 })}<span>${esc(t("Download image"))}</span></button>
     <div class="sp-status" role="status" aria-live="polite"></div>
@@ -190,9 +193,12 @@ export function initShare(opts) {
 
   function position() {
     const r = btn.getBoundingClientRect();
-    const w = pop.offsetWidth || 250;
-    pop.style.top = r.bottom + 8 + "px";
-    pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + "px";
+    const { offsetWidth: width, offsetHeight: height } = pop;
+    const gap = 8;
+    const below = r.bottom + gap;
+    const top = below + height <= innerHeight - gap ? below : r.top - height - gap;
+    pop.style.top = Math.max(gap, top) + "px";
+    pop.style.left = Math.max(gap, Math.min(innerWidth - width - gap, r.right - width)) + "px";
   }
   function open() {
     restore = document.activeElement;
@@ -201,7 +207,7 @@ export function initShare(opts) {
     pop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
     position();
-    pop.querySelector(".sp-item")?.focus();
+    pop.querySelector(".sp-item")?.focus({ preventScroll: true });
   }
   function close(restoreFocus = true) {
     if (pop.hidden) return;
@@ -223,11 +229,13 @@ export function initShare(opts) {
       const link = location.href;
       if (await copyText(link)) {
         status.textContent = t("Link copied to the clipboard");
+        position();
         opts.onToast?.(t("Link copied"));
       } else {
         status.textContent = t("Copy this link:");
         urlBox.hidden = false;
         urlBox.value = link;
+        position();
         urlBox.focus();
         urlBox.select();
       }

@@ -52,7 +52,7 @@ export function initPedia(data) {
     Yields: () => `
       ${h2("y-gold", "\u{1f4b0}", t("Output"))}
       <p>${esc(t("The figures in the top bar and the province panels are real national and provincial statistics. Nothing is scored or simulated."))}</p>
-      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.key === "gold" ? t("{yield} (GDP)", { yield: t(y.label) }) : t(y.label))}</b><br>${esc(y.description ? t(y.description) : "")}</td></tr>`).join("")}</table>
+      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b>${esc(y.key === "gold" ? t("Total GRDP") : t(y.label))}</b><br>${esc(y.description ? t(y.description) : "")}</td></tr>`).join("")}</table>
       <h4>${esc(t("Work"))}</h4>
       <p>${esc(t("Unemployment is the share of the labour force at working age that has no work and is looking for it (Labour Force Survey)."))}</p>`,
     Provinces: () => `

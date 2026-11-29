@@ -58,8 +58,8 @@ export function statDefs(nation) {
   // Labels, descriptions and vintages are data text (nation.json), shown in the page language.
   const yields = (nation?.yields || []).map((y) => ({
     key: y.key,
-    label: t(y.label),
-    name: y.key === "gold" ? t("{yield} (GDP)", { yield: t(y.label) }) : t(y.label),
+    label: y.key === "gold" ? t("Total GRDP") : t(y.label),
+    name: y.key === "gold" ? t("Total GRDP") : t(y.label),
     color: y.color,
     yield: y,
     unit: y.unit,
@@ -241,10 +241,10 @@ function reportUnemployment(rep, n, st, metros) {
 function reportGold(rep, nation, n, st, metros) {
   const gdp = (o) => o.gdp ?? o.yields?.gold ?? null;
   const pp = ratio(rep.total, n.population);
-  // GDP and population can come from different years (GDP 2025 vs population in mid-2026): say which.
+  // If GRDP and population come from different years, show both.
   const popYear = fin(nation.year) ? nation.year : null;
   const years = n.gdp_year && popYear && n.gdp_year !== popYear
-    ? t("{gdpYear} GDP \u00f7 {popYear} residents", { gdpYear: String(n.gdp_year), popYear: String(popYear) }) : t("GDP \u00f7 residents");
+    ? t("{gdpYear} GRDP ÷ {popYear} residents", { gdpYear: String(n.gdp_year), popYear: String(popYear) }) : t("GRDP ÷ residents");
   if (pp != null) rep.context.push(t("{value} per person ({years})", { value: money(pp), years }));
   if (n.gdp_year) rep.context.push(t("Year {year}, current prices", { year: String(n.gdp_year) }));
 
@@ -256,11 +256,11 @@ function reportGold(rep, nation, n, st, metros) {
       const s = ratio(v, rep.total);
       return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "\u2022", value: v, text: money(v), sub: s != null ? pct(s) : "" };
     });
-  if (rows.length) rep.breakdown = { title: t("GDP by industry"), groups: [{ rows }], collapseAfter: GDP_ROWS };
+  if (rows.length) rep.breakdown = { title: t("GRDP by industry"), groups: [{ rows }], collapseAfter: GDP_ROWS };
 
   const perPerson = (o) => ratio(gdp(o), o.population);
   rep.boards.modes = [
-    { id: "abs", label: t("Largest GDP"), states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }) },
+    { id: "abs", label: t("Largest GRDP"), states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }) },
     {
       id: "rel", label: t("Per person"),
       hint: t("{years}.", { years }),
@@ -338,10 +338,10 @@ function barsHtml(bd, expanded) {
           const w = max > 0 ? (Math.abs(r.value) / max) * 100 : 0;
           const ic = r.iconId || r.emoji ? `<span class="yr-bic" aria-hidden="true">${icon(r.iconId, r.emoji, { size: 15 })}</span>` : "";
           const tip = [r.full || r.label, r.sub, r.text].filter(Boolean).join(" \u00b7 ");
-          return `<div class="yr-bar${r.strong ? " strong" : ""}${ic ? "" : " noic"}" title="${esc(tip)}">
+          return `<div class="yr-bar${r.strong ? " strong" : ""}${ic ? "" : " noic"}" data-tone="${esc(r.tone || "")}" title="${esc(tip)}">
             ${ic}<span class="yr-bl">${esc(r.label)}${r.sub ? ` <span class="muted">${esc(r.sub)}</span>` : ""}</span>
-            <span class="yr-bv${r.tone ? " " + r.tone : ""}">${esc(r.text)}</span>
-            <span class="yr-track"><i class="${r.tone || ""}" style="width:${w.toFixed(1)}%"></i></span></div>`;
+            <span class="yr-bv">${esc(r.text)}</span>
+            <span class="yr-track"><i style="width:${w.toFixed(1)}%"></i></span></div>`;
         })
         .join("");
       if (!rows) return "";
@@ -415,14 +415,13 @@ export function initYieldReports(opts) {
     const m = modes.find((x) => x.id === mode);
     const hasStates = modes.some((x) => x.states.length), hasMetros = modes.some((x) => x.metros.length);
     if (tab === "states" && !hasStates && hasMetros) tab = "metros";
-    pop.style.setProperty("--yc", def.color || "var(--gold-bright)");
     pop.innerHTML = `
       <div class="yr-head">
         <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 26)}</span>
         <div class="yr-titles"><div class="yr-kind">${esc(t("National report"))}</div><h2 id="yr-title">${esc(def.name)}</h2></div>
         <button class="icon-btn yr-close" aria-label="${esc(t("Close report (Esc)"))}" title="${esc(t("Close (Esc)"))}">${icon("close", "\u2715", { size: 12 })}</button>
       </div>
-      <div class="yr-total"><b style="color:${esc(def.color)}">${esc(rep.totalText)}</b>
+      <div class="yr-total"><b>${esc(rep.totalText)}</b>
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
       ${rep.source ? `<div class="yr-src">${esc(t("Source: {source}", { source: rep.source }))}</div>` : ""}

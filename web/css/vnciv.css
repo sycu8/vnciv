@@ -163,7 +163,7 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext):focus-visible {
   min-height: 72px; display: grid; place-items: center; text-align: center;
   background: var(--panel); border: none; border-radius: 12px; color: var(--ink);
 }
-.yield-tile .val { font-size: var(--fs-3); font-weight: var(--fw-3); }
+.yield-tile .val { color: var(--ink); font-size: var(--fs-3); font-weight: var(--fw-3); }
 .yield-tile .lbl, .yield-tile .rank { font-size: var(--fs-1); font-weight: var(--fw-1); color: var(--ink-dim); }
 .stat-row {
   display: grid; grid-template-columns: 1fr auto; gap: 4px var(--gap); align-items: center;
@@ -317,7 +317,6 @@ body.vnciv .adv-head {
   box-shadow: none;
   min-height: 56px;
 }
-body.vnciv .adv-tabs button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 body.vnciv .adv-title,
 body.vnciv .adv-title h2,
 body.vnciv .adv-sec h3,
@@ -480,7 +479,7 @@ body.vnciv :is(.help-card, .share-pop, .yield-report, .modal-card) {
 body.vnciv :is(.help-card, .share-pop, .yield-report, .river-key) a { color: var(--brand-dark-accent); }
 body.vnciv .kpi:focus-visible,
 body.vnciv .kpi:hover { outline: 2px solid var(--brand-dark-accent); outline-offset: -2px; }
-body.vnciv :is(.cp-close, .lg-close, .lp-close, .help-close, .modal-card .close) {
+body.vnciv :is(.cp-close, .lg-close, .lp-close, .help-close, .yr-close, .modal-card .close) {
   background: var(--panel);
   color: var(--brand-ink);
   border: 1px solid var(--line);

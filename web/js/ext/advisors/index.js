@@ -86,18 +86,18 @@ const SPECS = {
 };
 const brief = (id) => () => import("./views/brief.js").then((m) => m.makeBrief(id));
 export const ADVISORS = [
-  { id: "economy", name: t("Economy & Investment"), role: t("Economy"), color: "#3dd6c6", dark: "#06332e", blurb: t("What each province produces and earns, and where poverty is highest."), load: rank(SPECS.economy) },
-  { id: "people", name: t("Population & Labour"), role: t("Population"), color: "#7eb6ff", dark: "#10243f", blurb: t("Where people live, where they move and how long they live."), load: rank(SPECS.people) },
-  { id: "energy", name: t("Energy & Resources"), role: t("Energy"), color: "#f0c14a", dark: "#3a2c08", blurb: t("Power plants on the map. Provincial energy totals are not in this edition."), load: brief("energy") },
-  { id: "infrastructure", name: t("Infrastructure & Transport"), role: t("Infrastructure"), color: "#8fd0ff", dark: "#0c2a3d", blurb: t("Roads, railways, ports and airports drawn on the map."), load: brief("infrastructure") },
-  { id: "education", name: t("Education & Science"), role: t("Education"), color: "#b9a0ff", dark: "#241848", blurb: t("Pupils per teacher, and workers who hold a certificate."), load: rank(SPECS.education) },
-  { id: "health", name: t("Health"), role: t("Health"), color: "#ff8fbf", dark: "#3a1028", blurb: t("Doctors, health insurance and hygienic water."), load: rank(SPECS.health) },
-  { id: "culture", name: t("Culture & Tourism"), role: t("Culture"), color: "#ffb086", dark: "#3a2010", blurb: t("National heritages and travel-agency revenue."), load: rank(SPECS.culture) },
-  { id: "environment", name: t("Environment & Climate"), role: t("Environment"), color: "#8dce6a", dark: "#16300c", blurb: t("Forest, rice, fishery and the typhoons that have crossed the map."), load: rank(SPECS.environment) },
-  { id: "trade", name: t("Trade & Exports"), role: t("Trade"), color: "#5fd0c8", dark: "#08302e", blurb: t("Foreign investment in effect, active firms and travel-agency revenue."), load: rank(SPECS.trade) },
-  { id: "business", name: t("Business climate (PCI)"), role: t("Business climate"), color: "#6aa7ff", dark: "#102848", blurb: t("Nine PCI 2025 sub-indices and the published ranking group. There is no overall score."), load: rank(SPECS.business) },
-  { id: "defense", name: t("Defence & Maritime Security"), role: t("Defence"), color: "#9bb0c9", dark: "#1a2433", blurb: t("National defence spending, personnel and the 2019 defence white paper. Not a province layer."), load: () => import("./views/defense.js") },
-  { id: "explorer", name: t("Data Analyst"), role: t("Data analyst"), color: "#c4b5fd", dark: "#241848", blurb: t("Slice and dice every published number: any column, any chart."), load: () => import("./views/explorer.js") },
+  { id: "economy", icon: "g-prosperity", name: t("Economy & Investment"), role: t("Economy"), color: "#3dd6c6", dark: "#06332e", blurb: t("What each province produces and earns, and where poverty is highest."), load: rank(SPECS.economy) },
+  { id: "people", icon: "g-people", name: t("Population & Labour"), role: t("Population"), color: "#7eb6ff", dark: "#10243f", blurb: t("Where people live, where they move and how long they live."), load: rank(SPECS.people) },
+  { id: "energy", icon: "i-utilities", name: t("Energy & Resources"), role: t("Energy"), color: "#f0c14a", dark: "#3a2c08", blurb: t("Power plants on the map. Provincial energy totals are not in this edition."), load: brief("energy") },
+  { id: "infrastructure", icon: "t-road", tabLabel: t("Transport"), name: t("Infrastructure & Transport"), role: t("Infrastructure"), color: "#8fd0ff", dark: "#0c2a3d", blurb: t("Roads, railways, ports and airports drawn on the map."), load: brief("infrastructure") },
+  { id: "education", icon: "l-degrees", name: t("Education & Science"), role: t("Education"), color: "#b9a0ff", dark: "#241848", blurb: t("Pupils per teacher, and workers who hold a certificate."), load: rank(SPECS.education) },
+  { id: "health", icon: "i-health", name: t("Health"), role: t("Health"), color: "#ff8fbf", dark: "#3a1028", blurb: t("Doctors, health insurance and hygienic water."), load: rank(SPECS.health) },
+  { id: "culture", icon: "y-culture", name: t("Culture & Tourism"), role: t("Culture"), color: "#ffb086", dark: "#3a2010", blurb: t("National heritages and travel-agency revenue."), load: rank(SPECS.culture) },
+  { id: "environment", icon: "l-forest", name: t("Environment & Climate"), role: t("Environment"), color: "#8dce6a", dark: "#16300c", blurb: t("Forest, rice, fishery and the typhoons that have crossed the map."), load: rank(SPECS.environment) },
+  { id: "trade", icon: "i-wholesale", name: t("Trade & Exports"), role: t("Trade"), color: "#5fd0c8", dark: "#08302e", blurb: t("Foreign investment in effect, active firms and travel-agency revenue."), load: rank(SPECS.trade) },
+  { id: "business", icon: "i-admin", tabLabel: t("PCI"), name: t("Business climate (PCI)"), role: t("Business climate"), color: "#6aa7ff", dark: "#102848", blurb: t("Nine PCI 2025 sub-indices and the published ranking group. There is no overall score."), load: rank(SPECS.business) },
+  { id: "defense", icon: "m-guard", name: t("Defence & Maritime Security"), role: t("Defence"), color: "#9bb0c9", dark: "#1a2433", blurb: t("National defence spending, personnel and the 2019 defence white paper. Not a province layer."), load: () => import("./views/defense.js") },
+  { id: "explorer", icon: "advisor-data", tabLabel: t("Data"), name: t("Data Analyst"), role: t("Data analyst"), color: "#c4b5fd", dark: "#241848", blurb: t("Slice and dice every published number: any column, any chart."), load: () => import("./views/explorer.js") },
 ];
 const byId = new Map(ADVISORS.map((a) => [a.id, a]));
 // The council picker groups its advisors (any advisor not listed here is added to the last group).
@@ -162,8 +162,11 @@ export function install(app) {
     root.innerHTML = `
       <div class="adv-grip" aria-hidden="true"></div>
       <header class="adv-head">
-        <button type="button" class="adv-council-btn" data-adv="council" title="${esc(t("All advisors"))}">${icon("pop", "\u{1f465}", { size: 14 })}<span>${esc(t("Council"))}</span></button>
-        <nav class="adv-tabs" role="tablist" aria-label="${esc(t("Advisors"))}">${ADVISORS.map((a) => `<button type="button" role="tab" data-adv="${a.id}" aria-selected="false" title="${esc(`${a.name}: ${a.role}`)}" style="--adv:${a.color}">${emblem(a, 30)}<span class="sr-only">${esc(a.name)}</span></button>`).join("")}</nav>
+        <button type="button" class="adv-council-btn" data-adv="council" aria-label="${esc(t("All advisors"))}" title="${esc(t("All advisors"))}">${icon("advisor-grid", "", { size: 20 })}<span>${esc(t("Council"))}</span></button>
+        <nav class="adv-tabs" role="tablist" aria-label="${esc(t("Advisors"))}">${ADVISORS.map((a) => `
+          <button type="button" role="tab" data-adv="${a.id}" aria-selected="false" aria-label="${esc(a.name)}" title="${esc(a.name)}">
+            ${emblem(a, 28)}<span class="adv-tab-label" aria-hidden="true">${esc(a.tabLabel || a.role)}</span>
+          </button>`).join("")}</nav>
         <button type="button" class="icon-btn adv-close" aria-label="${esc(t("Close the advisors (Esc)"))}" title="${esc(t("Close (Esc)"))}">${icon("close", "\u2715", { size: 12 })}</button>
       </header>
       <div class="adv-main" tabindex="-1"></div>`;
@@ -217,10 +220,12 @@ export function install(app) {
     current = adv ? adv.id : "council";
     if (adv) lastId = adv.id;
     root.style.setProperty("--adv", adv?.color || "#c9a45c");
-    root.querySelectorAll(".adv-tabs [role=tab]").forEach((b) => {
-      const on = b.dataset.adv === current;
-      b.setAttribute("aria-selected", String(on));
-      b.tabIndex = on || (!adv && b === root.querySelector(".adv-tabs [role=tab]")) ? 0 : -1;
+    const tabs = root.querySelectorAll(".adv-tabs [role=tab]");
+    tabs.forEach((tab, i) => {
+      const on = tab.dataset.adv === current;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on || (!adv && i === 0) ? 0 : -1;
+      if (on) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
     root.querySelector(".adv-council-btn").setAttribute("aria-pressed", String(!adv));
     teardownView();
