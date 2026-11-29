@@ -9,9 +9,11 @@ export function renderTopbar(nation) {
     const ic = d.yield ? glyph(d.yield, 17) : icon(d.iconId, d.emoji, { size: 17 });
     const value = fmtStat(d, d.value);
     const tip = t("{name}: {description} Click for the report.", { name: d.name, description: d.description });
-    return `<button type="button" class="yield" data-report="${esc(d.key)}" aria-expanded="false" aria-haspopup="dialog" aria-controls="yield-report"
+    return `<button type="button" class="kpi" data-report="${esc(d.key)}" aria-expanded="false" aria-haspopup="dialog" aria-controls="yield-report"
       title="${esc(tip)}" aria-label="${esc(t("{name}: {value}. Open the report", { name: d.name, value }))}">
-      <span class="ico" style="color:${esc(d.color)}">${ic}</span><span style="color:${esc(d.color)}">${esc(value)}</span><span class="caret" aria-hidden="true"></span></button>`;
+      <span class="kpi-label">${esc(d.label)}</span>
+      <span class="kpi-value">${esc(value)}</span>
+    </button>`;
   });
   const el = document.getElementById("yields");
   el.innerHTML = items.join("");
@@ -60,6 +62,9 @@ export function initLangSwitch(nav = document.getElementById("lang-switch")) {
   };
   for (const a of links) {
     for (const ev of ["pointerdown", "focus", "mouseenter"]) a.addEventListener(ev, sync);
+    a.addEventListener("click", () => {
+      try { localStorage.setItem("vnciv.lang", a.dataset.lang || ""); } catch { /* private mode */ }
+    });
   }
   addEventListener("hashchange", sync);
   sync();

@@ -18,7 +18,7 @@ import { drawCityTile, cityTileVisible, cityIsDot, metroSpill } from "./art/city
 import { drawWater, drawRivers, strokeSegs } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
 
-export const OCEAN_BG = "#1b232c"; // beyond the map window (see drawEdgeFog)
+export const OCEAN_BG = "#d5e4e6"; // flat sea, beyond the map window
 export { cityIsDot } from "./art/city.js";
 
 /**
@@ -154,9 +154,8 @@ export function drawStatic(ctx, vp, w, opts) {
     ctx.fill();
   };
 
-  // 1. Water tiles, then the water art (texture, per-cell decoration, coast foam).
+  // 1. Flat water tiles. The textured shore and wave pass is left off so the map reads as a flat atlas.
   for (const i of cells) if (w.water[i]) tile(i);
-  drawWater(ctx, vp, w, cells, { Rpx, s, lod });
   lap("water");
 
   // 2. Land tiles.
@@ -186,7 +185,7 @@ export function drawStatic(ctx, vp, w, opts) {
   // 4. Biome + relief glyphs (terrain view only, readable sizes only).
   lap("grid");
   upTo(Z.GLYPHS);
-  if (!opts.lens && Rpx > GLYPHS_MIN_RPX) drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod });
+  // Terrain glyphs (trees, paddies, relief marks) stay off: the hex is a flat colour, not a texture.
   lap("glyphs");
 
   // 5. Rivers and borders, clipped to the world rectangle.
@@ -199,10 +198,9 @@ export function drawStatic(ctx, vp, w, opts) {
   drawBorders(ctx, w, s, Rpx, !!opts.lens);
   ctx.restore();
 
-  // 6. City tiles.
+  // 6. No modelled city tiles. Province names and a few town labels carry the places.
   lap("rivers+borders");
   upTo(Z.CITIES);
-  drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   lap("cities");
 
   // 7. Sea mist around the edges of the known world.
@@ -299,7 +297,7 @@ function drawEdgeFog(ctx, vp, W, H) {
   if (v.x0 > band && v.y0 > band && v.x1 < W - band && v.y1 < H - band) return;
   // Beyond the map: a neutral dark slate that reads as unexplored country next to the fogged neighbours and as
   // night sea next to the East Sea.
-  const fog = (a) => `rgba(27,35,44,${a})`;
+  const fog = (a) => `rgba(213,228,230,${a})`;
   // Outside the rectangle: solid sea mist.
   ctx.fillStyle = fog(0.92);
   const big = 1e5;
@@ -360,9 +358,9 @@ function drawBorders(ctx, w, s, Rpx, lens) {
   }
   // The smoothed shore (render/art/water.js drawShore) draws the waterline; a stroke along the hex edges here would
   // bring the hex staircase back, so it is only drawn when hexes are too small for the shore pass's lobes.
-  if (Rpx < 4) strokeSegs(ctx, w.coastLines, "rgba(240,226,180,.5)", 1.1 / s);
-  strokeSegs(ctx, w.stateLines, "rgba(15,10,5,.55)", Math.max(0.8, Math.min(2, Rpx * 0.08)) / s);
-  strokeSegs(ctx, w.nationLines, "rgba(255,232,160,.85)", Math.max(1.2, Math.min(3, Rpx * 0.12)) / s);
+  if (Rpx < 4) strokeSegs(ctx, w.coastLines, "rgba(16,42,48,.35)", 1.2 / s);
+  strokeSegs(ctx, w.stateLines, "rgba(255,255,255,.92)", Math.max(1.6, Math.min(3.2, Rpx * 0.16)) / s);
+  strokeSegs(ctx, w.nationLines, "rgba(18,40,48,.88)", Math.max(2.2, Math.min(4.2, Rpx * 0.2)) / s);
 }
 
 
@@ -519,12 +517,12 @@ function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
     ctx.globalAlpha = 1;
   }
 
-  ctx.font = "700 9px -apple-system, system-ui, sans-serif";
+  ctx.font = "700 12px \"Be Vietnam Pro\", sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const [[sx, sy, size], n] of extras) {
     const text = `+${n}`;
-    const bw = Math.max(14, ctx.measureText(text).width + 7), bh = 12;
+    const bw = Math.max(18, ctx.measureText(text).width + 8), bh = 16;
     const bx = sx + size * 0.32, by = sy - size * 0.5 - 1;
     pill(ctx, bx, by, bw, bh);
     ctx.fillStyle = "rgba(18,14,8,.92)";
@@ -611,7 +609,7 @@ export function drawStateLabels(ctx, vp, w, Rpx, fit = null) {
   for (const lbl of order) {
     let a = stateLabelAlpha(lbl, Rpx, s);
     if (a < 0.02) continue;
-    let px = Math.min(lbl.size * s, 110);
+    let px = Math.min(lbl.size * s * 1.18, 128);
     const abbr = lbl.text.length <= 3;
     if (abbr) {
       // Small states (DE, RI, CT, NJ, MD, DC...): a modest postal code that must fit the state on screen.
@@ -634,9 +632,9 @@ export function drawStateLabels(ctx, vp, w, Rpx, fit = null) {
     ctx.translate(sx, sy);
     ctx.rotate(lbl.angle);
     ctx.font = `${abbr ? "bold " : ""}${px.toFixed(1)}px ${LABEL_FONT}`;
-    ctx.lineWidth = Math.max(abbr ? 2.5 : 1.5, px * 0.07);
-    ctx.strokeStyle = `rgba(25,18,10,${(abbr ? 0.6 : 0.45) * a})`;
-    ctx.fillStyle = `rgba(255,246,222,${(abbr ? 0.8 : 0.72) * a})`;
+    ctx.lineWidth = Math.max(3.2, px * 0.16);
+    ctx.strokeStyle = `rgba(255,255,255,${0.92 * a})`;
+    ctx.fillStyle = `rgba(16,36,44,${0.94 * a})`;
     const gap = px * (abbr ? 0.12 : LABEL_SPACING);
     if (spaced) {
       ctx.letterSpacing = `${gap.toFixed(1)}px`;
