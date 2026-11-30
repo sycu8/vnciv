@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: bee8cf30021099a361527ec99888a9669a0e0ad4
+  RELEASE_SHA: 0b531d723f0d5339cc8938495226d67ca6ca05b5
 
 jobs:
   verify:
