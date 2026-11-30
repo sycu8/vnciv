@@ -12,6 +12,7 @@ apart from that optional browser.
 from __future__ import annotations
 
 import json
+import os
 import re
 import ssl
 import sys
@@ -146,6 +147,12 @@ def main() -> int:
             print(("PASS " if row["ok"] else "FAIL ") + row["url"] + "  " + row.get("method", ""), flush=True)
     rows.sort(key=lambda r: r["url"])
     (ROOT / "linkcheck_report.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for row in rows:
+            if not row["ok"]:
+                attempts = ", ".join(value for method, value in row.items() if method[:2] in ("A_", "B_", "C_", "D_"))
+                message = f"{row['url']} ({attempts})".replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                print(f"::error title=Unreachable public link::{message}", flush=True)
     print(f"{len(rows) - bad} pass, {bad} fail", flush=True)
     return 1 if bad else 0
 
