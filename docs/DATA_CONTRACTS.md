@@ -93,6 +93,15 @@ and `provinces` (map from current province code to thousand tonnes). Rice, maize
 provinces. Cassava and fresh bud tea cover the provinces listed in their appendix tables. Missing entries mean
 unavailable values. The provincial rice layer and rankings use appendix table 79.
 
+## landmarks.json
+
+`{items: [{id, province, city, name, category, lat, lon, x, y, aliases, description, source, art}]}`.
+The stable `id` matches the share-link parameter and the file name in `web/landmarks/`.
+`province` is the current province code, and `city` is a related entry in `cities.json`.
+Approximate geographic coordinates use WGS 84. The map uses the corresponding projected `x, y` in kilometres.
+`art` holds `anchorX, anchorY` as fractions from the top left of the transparent square and a relative display
+`scale`. Each record has an HTTPS information source and translated `name`, `category` and `description`.
+
 ## lenses.json
 
 ```jsonc

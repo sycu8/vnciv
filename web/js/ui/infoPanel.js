@@ -114,7 +114,7 @@ export const popLine = (o, extra = "") => (o.population == null ? (extra ? `<div
 
 /**
  * Fill and show the panel.
- * spec: {kind: "city"|"state", stripe, title, sub, headExtra, sections: [{title, html}], foot, onClose, onPedia, wire(panel)}
+ * spec: {kind, stripe, title, sub, headExtra, sections: [{title, html}], foot, onClose, onPedia, wire(panel)}
  */
 export function showPanel(spec) {
   const panel = panelEl();
@@ -132,16 +132,17 @@ export function showPanel(spec) {
       ${spec.headExtra || ""}
     </div>
     ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section"><h3>${esc(s.title)}</h3>${s.html}</section>`).join("")}
-    <div class="cp-foot">${spec.foot || ""} <a href="#" data-pedia>${esc(t("Almanac"))}</a></div>`;
+    ${spec.foot || spec.onPedia ? `<div class="cp-foot">${spec.foot || ""}
+      ${spec.onPedia ? `<a href="#" data-pedia>${esc(t("Almanac"))}</a>` : ""}</div>` : ""}`;
   panel.hidden = false;
   panel.scrollTop = 0;
   panel.classList.remove("dragging-sheet");
   panel.style.transform = "";
   document.body.classList.add("panel-open");
   panel.querySelector(".cp-close").onclick = spec.onClose;
-  panel.querySelector("[data-pedia]").onclick = (e) => {
+  if (spec.onPedia) panel.querySelector("[data-pedia]").onclick = (e) => {
     e.preventDefault();
-    spec.onPedia?.();
+    spec.onPedia();
   };
   spec.wire?.(panel);
 }

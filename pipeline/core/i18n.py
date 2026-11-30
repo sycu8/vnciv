@@ -302,6 +302,7 @@ DATA_TEXT: dict[str, list[str]] = {
                    "tables.relief[].rule", "tables.cover[].rule", "tables.notes[]"],
     "nation.json": ["yields[].label", "yields[].description", "industries.*"],
     "crops.json": ["unit", "source.label", "items[].label"],
+    "landmarks.json": ["items[].name", "items[].category", "items[].description"],
     "counties.json": ["fields[].label", "fields[].description", "fields[].unit"],
     "infrastructure.json": ["rules.*", "road_classes[].name", "rail_tiers[].name", "airports[].name"],
     "resources.json": ["types[].name", "types[].description", "types[].unit", "rules.*", "summary.note"],

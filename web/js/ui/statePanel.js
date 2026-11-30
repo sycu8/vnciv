@@ -4,6 +4,7 @@ import { isCapital } from "../world.js";
 import { t, LANG, placeName } from "../i18n.js";
 import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
 import { cropTable } from "./cropTable.js";
+import { landmarkSection, wireLandmarks } from "./landmarks.js";
 
 // The administrative centre of a province.
 function capitalsText(capitals) {
@@ -65,6 +66,7 @@ export function openStatePanel(idx, ctx) {
     sections: [
       st.yields && { title: t("Output \u00b7 rank among provinces"), html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: year ? t("Compared with Viet Nam in {year}", { year }) : t("Prosperity"), html: amenities(st, n, year) + gdpRow(st) },
+      landmarkSection(ctx.landmarks, (site) => site.province === code),
       cropSection,
       st.jobs && Object.keys(st.jobs).length && { title: t("Top industries \u00b7 workers by sector"), html: industries(st, nation, 8) },
       { title: t("Biggest towns"), html: cityRows },
@@ -73,6 +75,7 @@ export function openStatePanel(idx, ctx) {
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      wireLandmarks(panel, ctx.onLandmark);
       panel.querySelectorAll("[data-city]").forEach((b) => {
         b.onclick = () => {
           const c = ctx.cities.find((x) => x.id === b.dataset.city);

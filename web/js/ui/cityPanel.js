@@ -3,6 +3,7 @@ import { esc } from "../format.js";
 import { t } from "../i18n.js";
 import { isCapital } from "../world.js";
 import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { landmarkSection, wireLandmarks } from "./landmarks.js";
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -31,11 +32,12 @@ export function openCityPanel(city, ctx) {
     titleHtml: `${isCapital(city) ? `<span class="cap" title="${esc(t("Capital of Vietnam"))}">\u2605</span> ` : ""}${esc(city.name)}`,
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
-    sections: [],
+    sections: [landmarkSection(ctx.landmarks, (site) => site.city === city.id)],
     foot: "",
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      wireLandmarks(panel, ctx.onLandmark);
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
     },
   });

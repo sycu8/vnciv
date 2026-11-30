@@ -565,6 +565,7 @@ function formerProvinceNames(w) {
 /**
  * Draw the banners and return the hit list: [{x, y, w, h, city, specialty}] in screen css px.
  * `nation` (nation.json) is optional; it falls back to state.nation. Without it there is no specialty icon.
+ * `reserved` contains screen-space rectangles already occupied by map features.
  *
  * State read: selectedCity (placed first whatever its size, gold frame, tiered when zoomed in), hoverCell (that
  * cell's city gets the yield tier when its banner is shown, at full opacity), and bannerFocus (optional: true for the
@@ -575,7 +576,7 @@ function formerProvinceNames(w) {
  * bannerBounds (optional {x0, x1} css px): plates of cities near or just past those edges (default: the screen) are
  * slid inside them, with the pointer still aimed at the city.
  */
-export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
+export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, reserved = []) {
   const { grid } = w;
   const Rpx = grid.R * cam.scale;
   const minPop = popFloor(Rpx);
@@ -587,7 +588,7 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
   const tierMax = Math.max(3, Math.min(TIER_MAX, Math.round((cam.w * cam.h) / TIER_AREA)));
   const t = typeof ctx.getTransform === "function" ? ctx.getTransform() : null;
   const scale = t ? Math.max(0.5, Math.round(Math.hypot(t.a, t.b) * 4) / 4) : 1;
-  const placed = [];
+  const placed = [...reserved];
   const hits = [];
   const sel = state.selectedCity || null;
   const hov = state.hoverCell >= 0 ? w.cityByCell?.get(state.hoverCell) ?? null : null;

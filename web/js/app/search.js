@@ -1,4 +1,4 @@
-// Top-bar search over towns and provinces (the "states" slot): prefix matches first, then word-prefix, then substring; ties by population.
+// Search provinces, towns and landmarks. Prefix matches come first, with ties broken by population.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 import { t, placeName } from "../i18n.js";
@@ -8,7 +8,7 @@ const norm = (s) => String(s || "").replace(/[\u0141\u0142]/g, "l").replace(/[\u
 const MAX = 8;
 
 /**
- * opts: {cities, states (list of {name, abbr, population?}), onPick({kind:'city'|'state', city?, index?})}
+ * opts: {cities, states, landmarks, onPick({kind, city?, index?, landmark?})}
  */
 export function initSearch(opts) {
   const input = document.getElementById("search-input");
@@ -36,6 +36,11 @@ export function initSearch(opts) {
     entries.push({ kind: "state", index, name: s.name, n: norm(s.name), full: norm(s.abbr), abbr: (s.abbr || "").toLowerCase(),
       pop: s.population || 0, sub: t(s.type === "city" ? "Centrally run city" : "Province"), label: placeName(s) });
   });
+  for (const landmark of opts.landmarks || []) {
+    const label = t(landmark.name);
+    entries.push({ kind: "landmark", landmark, label, n: norm(label), full: norm([landmark.name, ...landmark.aliases].join(" ")),
+      pop: 0, sub: t(landmark.category) });
+  }
 
   let results = [];
   let sel = -1;
@@ -72,7 +77,7 @@ export function initSearch(opts) {
 
   function render() {
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">${esc(t("No town or province matches \"{query}\"", { query: input.value.trim() }))}</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">${esc(t("No place matches \"{query}\"", { query: input.value.trim() }))}</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -81,7 +86,8 @@ export function initSearch(opts) {
     }
     box.innerHTML = results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "\u{1f5fa}\ufe0f", { size: 16 }) : icon("pop", "\u{1f3d9}\ufe0f", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "\u{1f5fa}\ufe0f", { size: 16 })
+          : e.kind === "landmark" ? icon("w-landmark", "◆", { size: 16 }) : icon("pop", "\u{1f3d9}\ufe0f", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
         <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
       .join("");
@@ -98,7 +104,7 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
+    opts.onPick(e);
   }
 
   function close() {

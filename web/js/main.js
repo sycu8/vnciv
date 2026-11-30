@@ -7,6 +7,7 @@ import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
+import { openLandmarkPanel } from "./ui/landmarks.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
@@ -62,10 +63,10 @@ const isMobile = () => matchMedia("(max-width: 768px)").matches;
 
 async function main() {
   initLangSwitch(); // before the data loads, so the EN | PL links keep the view from the first click
-  const [world, cities, nation, lenses, resources, statesData, crops] = await Promise.all([
+  const [world, cities, nation, lenses, resources, statesData, crops, landmarksData] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("resources", true), loadJSON("states", true),
-    loadJSON("crops", true), readyFonts(),
+    loadJSON("crops", true), loadJSON("landmarks", true), readyFonts(),
   ]);
   const metros = null, powiaty = null; // no metro areas or second-level units in this build
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
@@ -83,13 +84,15 @@ async function main() {
   const capitals = (Array.isArray(statesData) ? statesData : []).flatMap((st) => (st.capitals || []).map((c) => c.gmina));
   const w = prepareWorld(world, cities, { resources, capitals });
   const state = {
-    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
+    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, selectedLandmark: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}
   };
   const states = Array.isArray(statesData) ? statesData : null;
   const lensById = new Map(lensFile.lenses.map((l) => [l.id, l]));
   const cityById = new Map(cities.map((c) => [c.id, c]));
+  const landmarks = Array.isArray(landmarksData?.items) ? landmarksData.items : [];
+  const landmarkById = new Map(landmarks.map((site) => [site.id, site]));
   const overlays = []; // app.registerOverlay(), sorted by z
   // The province names are drawn per frame, so that a name that does not fit on the screen is skipped, not cut.
   overlays.push({
@@ -101,6 +104,8 @@ async function main() {
     },
   });
   const staticLayers = []; // app.registerStaticLayer(), sorted by z (stable): drawn inside the cached static map
+  const bannerReservations = (view) => staticLayers.flatMap((layer) =>
+    layer.bannerRects && layerActive(layer, w.grid.R * view.scale) ? layer.bannerRects(view) : []);
   const events = createEmitter();
   const panelEl = document.getElementById("city-panel");
   // The extension API object; filled in under "extension API" below, before anything can run against it.
@@ -281,7 +286,7 @@ async function main() {
     const rail = document.getElementById("rail");
     const railW = rail && !isMobile() ? rail.getBoundingClientRect().width : 0;
     state.bannerBounds = { x0: Math.max(railW, d && d.open ? d.l : 0), x1: cam.w - (d && d.open ? d.r : 0) };
-    hits = drawBanners(ctx, cam, w, state, bannerYields, nation);
+    hits = drawBanners(ctx, cam, w, state, bannerYields, nation, bannerReservations(cam));
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -509,8 +514,9 @@ async function main() {
   // screen. Bring it back to the middle of the visible area, at the same scale, when it is not inside it.
   function keepSelectedInView(instant = true) {
     const city = state.selectedCity;
-    if (!city || city.cell == null || !(cam.scale > 0)) return;
-    const x = w.grid.cx(city.cell), y = w.grid.cy(city.cell);
+    const site = state.selectedLandmark;
+    if (!(cam.scale > 0) || (!site && city?.cell == null)) return;
+    const x = site ? site.x : w.grid.cx(city.cell), y = site ? site.y : w.grid.cy(city.cell);
     const [sx, sy] = cam.toScreen(x, y);
     const a = visibleArea();
     const m = 24; // css px: a city on the very edge counts as out of view
@@ -621,17 +627,19 @@ async function main() {
 
   function describeCanvas() {
     const parts = [t("Hex map of Vietnam"), state.lens ? t("coloured by the {lens} lens", { lens: t(state.lens.name) }) : t("showing terrain")];
-    if (state.selectedCity) parts.push(t("{name} selected", { name: state.selectedCity.name }));
+    if (state.selectedLandmark) parts.push(t("{name} selected", { name: t(state.selectedLandmark.name) }));
+    else if (state.selectedCity) parts.push(t("{name} selected", { name: state.selectedCity.name }));
     else if (state.selectedState != null) parts.push(t("{name} selected", { name: stateName(state.selectedState) }));
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
   const panelCtx = () => ({
-    w, nation, states, cities, crops,
+    w, nation, states, cities, crops, landmarks,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("Yields"),
     onState: (idx) => selectState(idx, { fly: true }),
     onCity: openCityLink,
+    onLandmark: (id) => selectLandmark(landmarkById.get(id)),
   });
 
   // Banners that represent the entire centrally run city open its province-level statistics.
@@ -642,6 +650,7 @@ async function main() {
   }
 
   function selectCity(city, { fly = true } = {}) {
+    state.selectedLandmark = null;
     if (!city) return clearSelection();
     state.selectedCity = city;
     state.selectedState = null;
@@ -653,6 +662,7 @@ async function main() {
 
   function selectState(idx, { fly = false } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
+    state.selectedLandmark = null;
     state.selectedCity = null;
     state.selectedState = idx;
     app.panels.state(idx, panelCtx());
@@ -661,8 +671,25 @@ async function main() {
     afterSelect();
   }
 
+  function selectLandmark(site, { fly = true } = {}) {
+    if (!site) return;
+    const idx = stateIndex(w, site.province);
+    state.selectedCity = null;
+    state.selectedState = null;
+    state.selectedLandmark = site;
+    openLandmarkPanel(site, states?.[idx] || w.raw.states[idx], {
+      onClose: clearSelection,
+      onProvince: () => selectState(idx, { fly: true }),
+    });
+    if (fly) flyToVisible(site.x, site.y, Math.max(8, cam.scale));
+    focusPanel();
+    announce(t("{name} selected.", { name: t(site.name) }));
+    afterSelect();
+  }
+
   function clearSelection() {
-    const had = state.selectedCity || state.selectedState != null;
+    const had = state.selectedLandmark || state.selectedCity || state.selectedState != null;
+    state.selectedLandmark = null;
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
@@ -676,10 +703,12 @@ async function main() {
     describeCanvas();
     requestDraw();
     url.schedule();
-    const sig = state.selectedCity ? `c${state.selectedCity.id}` : state.selectedState != null ? `s${state.selectedState}` : "";
+    const sig = state.selectedLandmark ? `l${state.selectedLandmark.id}`
+      : state.selectedCity ? `c${state.selectedCity.id}` : state.selectedState != null ? `s${state.selectedState}` : "";
     if (sig !== lastSelSig) {
       lastSelSig = sig;
-      events.emit("select", state.selectedCity ? { kind: "city", city: state.selectedCity }
+      events.emit("select", state.selectedLandmark ? { kind: "landmark", landmark: state.selectedLandmark }
+        : state.selectedCity ? { kind: "city", city: state.selectedCity }
         : state.selectedState != null ? { kind: "state", index: state.selectedState, state: states?.[state.selectedState] ?? null, info: w.raw.states[state.selectedState] }
           : null);
     }
@@ -704,7 +733,8 @@ async function main() {
     // A flight is not "busy": read() reports its destination. Pans and wheel zooms are, until they settle.
     busy: () => cam.moving && !cam.flight && !held.size,
     read() {
-      const sel = state.selectedCity ? { city: state.selectedCity.id }
+      const sel = state.selectedLandmark ? { landmark: state.selectedLandmark.id }
+        : state.selectedCity ? { city: state.selectedCity.id }
         : state.selectedState != null ? {
           state: stateHashRef && stateHashRef.idx === state.selectedState ? stateHashRef.raw : w.raw.states[state.selectedState]?.fips,
         } : {};
@@ -721,13 +751,16 @@ async function main() {
       if (lens !== state.lens || state.band) setLens(lens);
       if (lens) dock.remember(lens.id);
       const city = p.city ? cities.find((c) => c.id === p.city) : null;
+      const site = landmarkById.get(p.landmark);
       const sIdx = p.state ? stateFromHash(p.state) : -1;
       stateHashRef = sIdx >= 0 ? { idx: sIdx, raw: p.state } : null;
-      if (city) {
+      if (site) {
+        if (site !== state.selectedLandmark) selectLandmark(site, { fly: !p.at });
+      } else if (city) {
         if (city !== state.selectedCity) selectCity(city, { fly: !p.at });
       } else if (sIdx >= 0) {
         if (sIdx !== state.selectedState) selectState(sIdx, { fly: !p.at });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedLandmark || state.selectedCity || state.selectedState != null) clearSelection();
       if (p.at) {
         const [x, y, z] = p.at;
         const s = cam.clampScale(fitScale() * 2 ** z);
@@ -738,9 +771,10 @@ async function main() {
           cam.scale = s;
           cam.clamp();
           keepSelectedInView(true); // a link shared from another screen size
-        } else cam.flyTo(x, y, s, 650);
+        } else if (site) flyToVisible(site.x, site.y, s, 650);
+        else cam.flyTo(x, y, s, 650);
         userMoved = true;
-      } else if (!initial && !city && sIdx < 0) {
+      } else if (!initial && !site && !city && sIdx < 0) {
         const h = homeView();
         cam.flyTo(h.x, h.y, h.s, 650);
         userMoved = false;
@@ -763,10 +797,11 @@ async function main() {
   if (searchIc) searchIc.innerHTML = icon("search", "\u{1f50d}", { size: 14 });
 
   const search = initSearch({
-    cities,
+    cities, landmarks,
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
-      if (r.kind === "city") openCityLink(r.city);
+      if (r.kind === "landmark") selectLandmark(r.landmark);
+      else if (r.kind === "city") openCityLink(r.city);
       else selectState(r.index, { fly: true });
     },
   });
@@ -837,7 +872,7 @@ async function main() {
     c.setTransform(1, 0, 0, 1, 0, 0);
     shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
-    drawBanners(c, snap, w, shot, bannerYields, nation);
+    drawBanners(c, snap, w, shot, bannerYields, nation, bannerReservations(snap));
     c.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
@@ -871,7 +906,8 @@ async function main() {
     renderMap: renderShareMap,
     lens: state.lens,
     formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
-    selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
+    selection: state.selectedLandmark ? { kind: "landmark", name: t(state.selectedLandmark.name) }
+      : state.selectedCity ? { kind: "city", name: state.selectedCity.name }
       : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
   });
   // Fold the letter d with a stroke first: NFD does not decompose it, so "Da Nang" would lose its first letter.
@@ -1135,7 +1171,7 @@ async function main() {
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
         if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedLandmark || state.selectedCity || state.selectedState != null) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
@@ -1191,7 +1227,7 @@ async function main() {
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
-    if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (state.selectedLandmark || state.selectedCity || state.selectedState != null) return clearSelection();
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1265,7 +1301,7 @@ async function main() {
   }
   Object.assign(app, {
     // data. Optional files arrive via loadData(name) (and the "data" event); see docs/DATA_CONTRACTS.md.
-    data: { world, cities, states, nation, lenses: lensFile, resources, sources: [], counties: null, metros, powiaty }, // sources.json: loadData("sources") (Almanac, advisors)
+    data: { world, cities, states, nation, lenses: lensFile, resources, landmarks, sources: [], counties: null, metros, powiaty }, // sources.json: loadData("sources") (Almanac, advisors)
     loadData,
     loadCounties: () => loadData("counties"),
     w, cam, state, cityById, lensById,
@@ -1311,6 +1347,7 @@ async function main() {
       return idx >= 0 ? selectState(idx, { fly }) : clearSelection();
     },
     clearSelection,
+    selectLandmark(id) { selectLandmark(landmarkById.get(id)); },
     setLens(ref) {
       const lens = ref == null ? null : typeof ref === "string" ? lensById.get(ref) || null : ref;
       if (lens !== state.lens) setLens(lens);

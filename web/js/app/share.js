@@ -141,7 +141,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   if (sel?.name) {
     ctx.font = `italic 15px ${UI_FONT}`;
     ctx.fillStyle = BRAND.mist;
-    ctx.fillText(sel.kind === "state" ? t("Province") : t("Town"), rx, cy - 30);
+    ctx.fillText(sel.kind === "landmark" ? t("Notable place") : sel.kind === "state" ? t("Province") : t("Town"), rx, cy - 30);
     ctx.font = `bold 24px ${UI_FONT}`;
     ctx.fillStyle = BRAND.paper;
     ctx.fillText(fit(ctx, sel.name, 460), rx, cy - 6);
