@@ -65,8 +65,8 @@ export function openStatePanel(idx, ctx) {
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       st.yields && { title: t("Output \u00b7 rank among provinces"), html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      hasEcon && { title: year ? t("Compared with Viet Nam in {year}", { year }) : t("Prosperity"), html: amenities(st, n, year) + gdpRow(st) },
       landmarkSection(ctx.landmarks, (site) => site.province === code),
+      hasEcon && { title: year ? t("Compared with Viet Nam in {year}", { year }) : t("Prosperity"), html: amenities(st, n, year) + gdpRow(st) },
       cropSection,
       st.jobs && Object.keys(st.jobs).length && { title: t("Top industries \u00b7 workers by sector"), html: industries(st, nation, 8) },
       { title: t("Biggest towns"), html: cityRows },

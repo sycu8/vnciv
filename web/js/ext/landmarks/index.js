@@ -3,9 +3,10 @@ import { esc } from "../../format.js";
 import { t } from "../../i18n.js";
 import { landmarkArt } from "../../ui/landmarks.js";
 
-const PIN_MIN = 6;
+const PIN_MIN = 8;
 const ART_MIN = 16;
 const PIN_OFFSETS = [[0, 0], [0, 48], [48, 0], [-48, 0], [0, -48], [64, 48], [-64, 48]];
+const PIN_AT_ORIGIN = [[0, 0]];
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 const contains = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 
@@ -20,8 +21,8 @@ function cardGeometry(site, radius, scale) {
   };
 }
 
-function pinGeometry(site, scale, placed) {
-  for (const [dx, dy] of PIN_OFFSETS) {
+function pinGeometry(site, scale, placed, pinOffsets) {
+  for (const [dx, dy] of pinOffsets) {
     const x = site.x + dx / scale, y = site.y + dy / scale;
     const r = 22 / scale;
     const pin = { site, x, y, box: { left: x - r, top: y - r, right: x + r, bottom: y + r } };
@@ -72,9 +73,10 @@ export function install(app) {
     placed = [];
     const ordered = selected ? [selected, ...sites.filter((site) => site !== selected)] : sites;
     const scale = radius / app.w.grid.R;
+    const pinOffsets = radius >= ART_MIN ? PIN_OFFSETS : PIN_AT_ORIGIN;
     for (const site of ordered) {
       const art = !lens && radius >= ART_MIN ? cardGeometry(site, radius, scale) : null;
-      const entry = art && !placed.some((other) => overlap(art.box, other.box)) ? art : pinGeometry(site, scale, placed);
+      const entry = art && !placed.some((other) => overlap(art.box, other.box)) ? art : pinGeometry(site, scale, placed, pinOffsets);
       if (entry) placed.push(entry);
     }
     return placed;
@@ -102,9 +104,10 @@ export function install(app) {
     visible: () => on,
     sig: () => `${imagesReady}|${app.state.selectedLandmark?.id ?? ""}`,
     bannerRects(cam) {
-      return layout(app.w.grid.R * cam.scale, app.state.lens).map(({ box }) => {
+      return layout(app.w.grid.R * cam.scale, app.state.lens).flatMap(({ box }) => {
         const [x, y] = cam.toScreen(box.left, box.top);
-        return { x, y, w: (box.right - box.left) * cam.scale, h: (box.bottom - box.top) * cam.scale };
+        const w = (box.right - box.left) * cam.scale, h = (box.bottom - box.top) * cam.scale;
+        return x < cam.w && y < cam.h && x + w > 0 && y + h > 0 ? [{ x, y, w, h }] : [];
       });
     },
     draw(ctx, vp, _w, o) {

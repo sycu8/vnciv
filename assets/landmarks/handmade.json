@@ -1,0 +1,141 @@
+{
+  "items": [
+    {
+      "id": "nha-tho-duc-ba",
+      "province": "79",
+      "city": "uc5239",
+      "name": "Saigon Notre-Dame Cathedral",
+      "category": "Architecture",
+      "lat": 10.77989,
+      "lon": 106.69906,
+      "x": 497.300244,
+      "y": 1426.783859,
+      "aliases": [
+        "Nhà thờ Đức Bà Sài Gòn",
+        "Nhà thờ Đức Bà",
+        "Notre Dame Saigon"
+      ],
+      "description": "The cathedral stands at Công xã Paris Square in central Hồ Chí Minh City. Its red brick façade and pair of bell towers make it easy to recognise.",
+      "source": "https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_of_Saigon",
+      "art": {
+        "anchorX": 0.5106598734855652,
+        "anchorY": 0.6661714017391205,
+        "scale": 1
+      }
+    },
+    {
+      "id": "landmark-81",
+      "province": "79",
+      "city": "uc5239",
+      "name": "Landmark 81",
+      "category": "Architecture",
+      "lat": 10.79489,
+      "lon": 106.72185,
+      "x": 499.781545,
+      "y": 1425.10618,
+      "aliases": [
+        "Landmark81",
+        "Tòa nhà Landmark 81"
+      ],
+      "description": "Landmark 81 is a high-rise beside the Sài Gòn River. The tower narrows into a series of stepped glass volumes.",
+      "source": "https://en.wikipedia.org/wiki/Landmark_81",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.728139,
+        "scale": 1.1
+      }
+    },
+    {
+      "id": "lang-chu-tich-ho-chi-minh",
+      "province": "01",
+      "city": "uc1999",
+      "name": "Ho Chi Minh Mausoleum",
+      "category": "Memorial",
+      "lat": 21.03691,
+      "lon": 105.83465,
+      "x": 403.830647,
+      "y": 283.684189,
+      "aliases": [
+        "Lăng Bác",
+        "Lăng Chủ tịch Hồ Chí Minh",
+        "Lăng Hồ Chí Minh"
+      ],
+      "description": "The mausoleum faces Ba Đình Square in Hà Nội. Its raised steps, stone columns and flat roof define the building’s silhouette.",
+      "source": "https://en.wikipedia.org/wiki/Ho_Chi_Minh_Mausoleum",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.603499,
+        "scale": 0.93
+      }
+    },
+    {
+      "id": "thap-rua",
+      "province": "01",
+      "city": "uc1999",
+      "name": "Turtle Tower",
+      "category": "Architecture",
+      "lat": 21.02776,
+      "lon": 105.85241,
+      "x": 405.676493,
+      "y": 284.701104,
+      "aliases": [
+        "Tháp Rùa",
+        "Hồ Gươm",
+        "Hoàn Kiếm"
+      ],
+      "description": "Turtle Tower stands on a small island in Hoàn Kiếm Lake. Its tiers and arched openings are recognisable from the shore.",
+      "source": "https://en.wikipedia.org/wiki/Turtle_Tower",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.674963,
+        "scale": 0.77
+      }
+    },
+    {
+      "id": "cau-ham-rong",
+      "province": "38",
+      "city": "uc2917",
+      "name": "Hàm Rồng Bridge",
+      "category": "Bridge",
+      "lat": 19.85602,
+      "lon": 105.81571,
+      "x": 401.752626,
+      "y": 414.893287,
+      "aliases": [
+        "Cầu Hàm Rồng",
+        "Thanh Hóa Bridge",
+        "Dragon’s Jaw Bridge"
+      ],
+      "description": "Hàm Rồng Bridge crosses the Mã River in Thanh Hóa. The model highlights the steel trusses above the deck.",
+      "source": "https://en.wikipedia.org/wiki/Thanh_H%C3%B3a_Bridge",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.562012,
+        "scale": 1.02
+      }
+    },
+    {
+      "id": "hon-trong-mai",
+      "province": "38",
+      "city": "uc3431",
+      "name": "Hòn Trống Mái in Sầm Sơn",
+      "category": "Natural landmark",
+      "lat": 19.7405,
+      "lon": 105.9008,
+      "x": 410.644005,
+      "y": 427.748181,
+      "aliases": [
+        "Hòn Trống Mái",
+        "Núi Trường Lệ",
+        "Hòn Trống Mái Sầm Sơn"
+      ],
+      "description": "Hòn Trống Mái is a rock formation in the Trường Lệ area of Sầm Sơn. The illustration shows the two rocks perched above a larger base.",
+      "source": "https://vi.wikipedia.org/wiki/S%E1%BA%A7m_S%C6%A1n",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.628687,
+        "scale": 0.78
+      }
+    }
+  ]
+}

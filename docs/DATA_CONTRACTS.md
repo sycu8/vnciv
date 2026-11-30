@@ -97,10 +97,12 @@ unavailable values. The provincial rice layer and rankings use appendix table 79
 
 `{items: [{id, province, city, name, category, lat, lon, x, y, aliases, description, source, art}]}`.
 The stable `id` matches the share-link parameter and the file name in `web/landmarks/`.
-`province` is the current province code, and `city` is a related entry in `cities.json`.
+`province` is the current province code, and `city` is a related entry in `cities.json` or null.
 Approximate geographic coordinates use WGS 84. The map uses the corresponding projected `x, y` in kilometres.
 `art` holds `anchorX, anchorY` as fractions from the top left of the transparent square and a relative display
-`scale`. Each record has an HTTPS information source and translated `name`, `category` and `description`.
+`scale`. Each record has translated `name`, `category` and `description`. The `source` field is an optional
+HTTPS reference. Each detail panel also links to the corresponding OpenStreetMap view. The catalog and
+editable model definitions are under `assets/landmarks/`.
 
 ## lenses.json
 

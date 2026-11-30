@@ -1,51 +1,6 @@
 {
   "items": [
     {
-      "id": "nha-tho-duc-ba",
-      "province": "79",
-      "city": "uc5239",
-      "name": "Saigon Notre-Dame Cathedral",
-      "category": "Architecture",
-      "lat": 10.77989,
-      "lon": 106.69906,
-      "x": 497.300244,
-      "y": 1426.783859,
-      "aliases": [
-        "Nhà thờ Đức Bà Sài Gòn",
-        "Nhà thờ Đức Bà",
-        "Notre Dame Saigon"
-      ],
-      "description": "The cathedral stands at Công xã Paris Square in central Hồ Chí Minh City. Its red brick façade and pair of bell towers make it easy to recognise.",
-      "source": "https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_of_Saigon",
-      "art": {
-        "anchorX": 0.5106598734855652,
-        "anchorY": 0.6661714017391205,
-        "scale": 1
-      }
-    },
-    {
-      "id": "landmark-81",
-      "province": "79",
-      "city": "uc5239",
-      "name": "Landmark 81",
-      "category": "Architecture",
-      "lat": 10.79489,
-      "lon": 106.72185,
-      "x": 499.781545,
-      "y": 1425.10618,
-      "aliases": [
-        "Landmark81",
-        "Tòa nhà Landmark 81"
-      ],
-      "description": "Landmark 81 is a high-rise beside the Sài Gòn River. The tower narrows into a series of stepped glass volumes.",
-      "source": "https://en.wikipedia.org/wiki/Landmark_81",
-      "art": {
-        "anchorX": 0.5,
-        "anchorY": 0.728139,
-        "scale": 1.1
-      }
-    },
-    {
       "id": "lang-chu-tich-ho-chi-minh",
       "province": "01",
       "city": "uc1999",
@@ -92,6 +47,1010 @@
       }
     },
     {
+      "id": "khue-van-cac",
+      "province": "01",
+      "city": "uc1999",
+      "name": "Khue Van Pavilion",
+      "category": "Architecture",
+      "lat": 21.02928,
+      "lon": 105.83567,
+      "x": 403.936071,
+      "y": 284.531167,
+      "aliases": [
+        "Khuê Văn Các"
+      ],
+      "description": "The wooden pavilion at the Temple of Literature has round windows and stands on four masonry pillars.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "cau-long-bien",
+      "province": "01",
+      "city": "uc1999",
+      "name": "Long Biên Bridge",
+      "category": "Bridge",
+      "lat": 21.044,
+      "lon": 105.8568,
+      "x": 406.134107,
+      "y": 282.898838,
+      "aliases": [
+        "Cầu Long Biên"
+      ],
+      "description": "Steel trusses and a railway run along the bridge across the Red River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-hat-lon-ha-noi",
+      "province": "01",
+      "city": "uc1999",
+      "name": "Hanoi Opera House",
+      "category": "Architecture",
+      "lat": 21.02412,
+      "lon": 105.85767,
+      "x": 406.223145,
+      "y": 285.105491,
+      "aliases": [
+        "Nhà hát Lớn Hà Nội"
+      ],
+      "description": "The opera house faces August Revolution Square. Its front has a colonnade and a curved roof.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thac-ban-gioc",
+      "province": "04",
+      "city": null,
+      "name": "Bản Giốc Waterfall",
+      "category": "Waterfall",
+      "lat": 22.8549,
+      "lon": 106.7232,
+      "x": 495.558316,
+      "y": 82.168417,
+      "aliases": [
+        "Thác Bản Giốc"
+      ],
+      "description": "The Quây Sơn River drops over several limestone steps at the border.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dong-nguom-ngao",
+      "province": "04",
+      "city": null,
+      "name": "Ngườm Ngao Cave",
+      "category": "Cave",
+      "lat": 22.8398,
+      "lon": 106.7058,
+      "x": 493.770306,
+      "y": 83.843491,
+      "aliases": [
+        "Động Ngườm Ngao"
+      ],
+      "description": "The cave lies in a limestone massif near Bản Giốc and contains prominent rock formations.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "pac-bo",
+      "province": "04",
+      "city": null,
+      "name": "Pác Bó Historic Site",
+      "category": "Cave",
+      "lat": 22.98,
+      "lon": 106.0478,
+      "x": 425.945724,
+      "y": 68.461739,
+      "aliases": [
+        "Pác Bó"
+      ],
+      "description": "The historic site sits beside Lê Nin Stream at the foot of a rocky hill.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "cot-co-lung-cu",
+      "province": "08",
+      "city": null,
+      "name": "Lũng Cú Flag Tower",
+      "category": "Architecture",
+      "lat": 23.3637,
+      "lon": 105.3143,
+      "x": 350.524462,
+      "y": 25.970811,
+      "aliases": [
+        "Cột cờ Lũng Cú"
+      ],
+      "description": "The flag tower stands on Mount Rồng above a long stone stairway.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ma-pi-leng",
+      "province": "08",
+      "city": null,
+      "name": "Mã Pí Lèng Pass",
+      "category": "Natural landmark",
+      "lat": 23.239,
+      "lon": 105.416,
+      "x": 360.944165,
+      "y": 39.77001,
+      "aliases": [
+        "Đèo Mã Pí Lèng"
+      ],
+      "description": "The mountain road follows a high rock slope above the Nho Quế gorge.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "na-hang",
+      "province": "08",
+      "city": null,
+      "name": "Na Hang Reservoir",
+      "category": "Natural landmark",
+      "lat": 22.3858,
+      "lon": 105.3951,
+      "x": 358.537345,
+      "y": 134.093149,
+      "aliases": [
+        "Hồ Na Hang"
+      ],
+      "description": "The reservoir winds around steep rocky hills in the Na Hang area.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "tan-trao",
+      "province": "08",
+      "city": null,
+      "name": "Tân Trào Banyan",
+      "category": "Natural landmark",
+      "lat": 21.8085,
+      "lon": 105.4481,
+      "x": 363.853331,
+      "y": 198.042729,
+      "aliases": [
+        "Cây đa Tân Trào"
+      ],
+      "description": "The banyan is a landmark within the Tân Trào historic site.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "doi-a1",
+      "province": "11",
+      "city": "uc175",
+      "name": "A1 Hill",
+      "category": "Memorial",
+      "lat": 21.3867,
+      "lon": 103.0242,
+      "x": 112.154897,
+      "y": 242.81072,
+      "aliases": [
+        "Đồi A1"
+      ],
+      "description": "The historic site occupies a low hill in central Điện Biên Phủ.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "bao-tang-dien-bien",
+      "province": "11",
+      "city": "uc175",
+      "name": "Điện Biên Phủ Victory Museum",
+      "category": "Architecture",
+      "lat": 21.3854,
+      "lon": 103.0219,
+      "x": 111.914255,
+      "y": 242.951703,
+      "aliases": [
+        "Bảo tàng Chiến thắng Điện Biên Phủ"
+      ],
+      "description": "The museum has a truncated-cone silhouette and a diamond-patterned façade.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "muong-phang",
+      "province": "11",
+      "city": null,
+      "name": "Mường Phăng Forest Historic Site",
+      "category": "Natural landmark",
+      "lat": 21.4518,
+      "lon": 103.1676,
+      "x": 127.130019,
+      "y": 235.785483,
+      "aliases": [
+        "Rừng Mường Phăng"
+      ],
+      "description": "Small huts sit beneath the canopy at the Mường Phăng historic site.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "o-quy-ho",
+      "province": "12",
+      "city": null,
+      "name": "Ô Quy Hồ Pass",
+      "category": "Natural landmark",
+      "lat": 22.3509,
+      "lon": 103.7705,
+      "x": 190.684479,
+      "y": 136.885449,
+      "aliases": [
+        "Đèo Ô Quy Hồ"
+      ],
+      "description": "The pass crosses the Hoàng Liên Sơn range between Lai Châu and Lào Cai. The marker is on the Lai Châu side.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "sin-suoi-ho",
+      "province": "12",
+      "city": "centre12",
+      "name": "Sin Suối Hồ Village",
+      "category": "Cultural site",
+      "lat": 22.4835,
+      "lon": 103.4258,
+      "x": 155.243743,
+      "y": 121.827024,
+      "aliases": [
+        "Bản Sin Suối Hồ"
+      ],
+      "description": "Wooden houses and gardens line the paths of the mountain village.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dong-pu-sam-cap",
+      "province": "12",
+      "city": "centre12",
+      "name": "Pu Sam Cáp Caves",
+      "category": "Cave",
+      "lat": 22.3868,
+      "lon": 103.4008,
+      "x": 152.537522,
+      "y": 132.497328,
+      "aliases": [
+        "Động Pu Sam Cáp"
+      ],
+      "description": "These caves open into the mountainside west of urban Lai Châu.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "doi-che-trai-tim",
+      "province": "14",
+      "city": null,
+      "name": "Mộc Châu Heart-Shaped Tea Hill",
+      "category": "Cultivated landscape",
+      "lat": 20.9086,
+      "lon": 104.7037,
+      "x": 286.162552,
+      "y": 297.540757,
+      "aliases": [
+        "Đồi chè trái tim Mộc Châu"
+      ],
+      "description": "Tea rows follow the hillside, with some arranged in a heart shape.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thac-dai-yem",
+      "province": "14",
+      "city": null,
+      "name": "Dải Yếm Waterfall",
+      "category": "Waterfall",
+      "lat": 20.8033,
+      "lon": 104.6358,
+      "x": 279.026935,
+      "y": 309.190011,
+      "aliases": [
+        "Thác Dải Yếm"
+      ],
+      "description": "Sheets of water spread over a low rock face amid Mộc Châu greenery.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-may-thuy-dien-son-la",
+      "province": "14",
+      "city": null,
+      "name": "Sơn La Hydropower Dam",
+      "category": "Hydropower",
+      "lat": 21.4958,
+      "lon": 104.0069,
+      "x": 214.257428,
+      "y": 231.851668,
+      "aliases": [
+        "Đập thủy điện Sơn La"
+      ],
+      "description": "The large dam spans the Đà River near Ít Ong.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "fansipan",
+      "province": "15",
+      "city": null,
+      "name": "Mount Fansipan",
+      "category": "Mountain",
+      "lat": 22.303,
+      "lon": 103.775,
+      "x": 191.096288,
+      "y": 142.191944,
+      "aliases": [
+        "Đỉnh Fansipan"
+      ],
+      "description": "A metal marker crowns this high summit in the Hoàng Liên Sơn range.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "mu-cang-chai",
+      "province": "15",
+      "city": null,
+      "name": "Mù Cang Chải Rice Terraces",
+      "category": "Cultivated landscape",
+      "lat": 21.8432,
+      "lon": 104.1439,
+      "x": 228.791164,
+      "y": 193.465573,
+      "aliases": [
+        "Ruộng bậc thang Mù Cang Chải"
+      ],
+      "description": "Rice terraces curve along the contours of the Mù Cang Chải hills.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-tho-da-sa-pa",
+      "province": "15",
+      "city": null,
+      "name": "Sa Pa Stone Church",
+      "category": "Architecture",
+      "lat": 22.3355,
+      "lon": 103.8417,
+      "x": 198.023619,
+      "y": 138.662569,
+      "aliases": [
+        "Nhà thờ đá Sa Pa"
+      ],
+      "description": "The stone church has a bell tower overlooking the central square.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-thac-ba",
+      "province": "15",
+      "city": "uc774",
+      "name": "Thác Bà Lake",
+      "category": "Natural landmark",
+      "lat": 21.7598,
+      "lon": 104.9454,
+      "x": 311.75554,
+      "y": 203.251696,
+      "aliases": [
+        "Hồ Thác Bà"
+      ],
+      "description": "Low wooded islands rise from the Thác Bà hydropower reservoir.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-nui-coc",
+      "province": "19",
+      "city": null,
+      "name": "Núi Cốc Lake",
+      "category": "Natural landmark",
+      "lat": 21.5773,
+      "lon": 105.7009,
+      "x": 390.00525,
+      "y": 223.720941,
+      "aliases": [
+        "Hồ Núi Cốc"
+      ],
+      "description": "Small islands and narrow inlets break up the reservoir among low hills.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-ba-be",
+      "province": "19",
+      "city": null,
+      "name": "Ba Bể Lake",
+      "category": "Natural landmark",
+      "lat": 22.4165,
+      "lon": 105.6075,
+      "x": 380.483781,
+      "y": 130.744772,
+      "aliases": [
+        "Hồ Ba Bể"
+      ],
+      "description": "Ba Bể's long lake lies between forested mountain ridges.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "doi-che-tan-cuong",
+      "province": "19",
+      "city": "uc1647",
+      "name": "Tân Cương Tea Hills",
+      "category": "Cultivated landscape",
+      "lat": 21.5455,
+      "lon": 105.7435,
+      "x": 394.41884,
+      "y": 227.252412,
+      "aliases": [
+        "Đồi chè Tân Cương"
+      ],
+      "description": "Low tea rows follow the slopes in the Tân Cương growing area.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dong-tam-thanh",
+      "province": "20",
+      "city": "uc3097",
+      "name": "Tam Thanh Cave",
+      "category": "Cave",
+      "lat": 21.8548,
+      "lon": 106.7477,
+      "x": 498.45583,
+      "y": 192.852711,
+      "aliases": [
+        "Động Tam Thanh"
+      ],
+      "description": "The cave opens in a limestone cliff near central Lạng Sơn.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nang-to-thi",
+      "province": "20",
+      "city": "uc3097",
+      "name": "Tô Thị Rock",
+      "category": "Mountain",
+      "lat": 21.8551,
+      "lon": 106.7435,
+      "x": 498.020758,
+      "y": 192.820928,
+      "aliases": [
+        "Núi Tô Thị"
+      ],
+      "description": "An upright rock on the summit resembles a person looking across the valley.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "mau-son",
+      "province": "20",
+      "city": null,
+      "name": "Mẫu Sơn Mountain",
+      "category": "Mountain",
+      "lat": 21.8393,
+      "lon": 106.9519,
+      "x": 519.610516,
+      "y": 194.489401,
+      "aliases": [
+        "Đỉnh Mẫu Sơn"
+      ],
+      "description": "Mẫu Sơn's high ridges overlook several layers of hills.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "vinh-ha-long",
+      "province": "22",
+      "city": "uc4129",
+      "name": "Hạ Long Bay",
+      "category": "Natural landmark",
+      "lat": 20.922,
+      "lon": 107.098,
+      "x": 535.244711,
+      "y": 296.164237,
+      "aliases": [
+        "Vịnh Hạ Long"
+      ],
+      "description": "Steep limestone islands rise out of the bay.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/672/"
+    },
+    {
+      "id": "yen-tu",
+      "province": "22",
+      "city": null,
+      "name": "Đồng Pagoda, Yên Tử",
+      "category": "Religious site",
+      "lat": 21.1621,
+      "lon": 106.7167,
+      "x": 495.493145,
+      "y": 269.676682,
+      "aliases": [
+        "Chùa Đồng Yên Tử"
+      ],
+      "description": "A small bronze pagoda sits high on the Yên Tử ridge.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "cau-bai-chay",
+      "province": "22",
+      "city": "uc4129",
+      "name": "Bãi Cháy Bridge",
+      "category": "Bridge",
+      "lat": 20.9611,
+      "lon": 107.065,
+      "x": 531.791018,
+      "y": 291.840301,
+      "aliases": [
+        "Cầu Bãi Cháy"
+      ],
+      "description": "Two cable-stayed pylons rise over the Cửa Lục strait.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dao-co-to",
+      "province": "22",
+      "city": null,
+      "name": "Cô Tô Island",
+      "category": "Lighthouse",
+      "lat": 20.9735,
+      "lon": 107.7632,
+      "x": 604.397445,
+      "y": 290.001714,
+      "aliases": [
+        "Đảo Cô Tô"
+      ],
+      "description": "Beaches and wooded hills surround the lighthouse area on the island.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-but-thap",
+      "province": "24",
+      "city": null,
+      "name": "Bút Tháp Pagoda",
+      "category": "Architecture",
+      "lat": 21.0586,
+      "lon": 106.0228,
+      "x": 423.392503,
+      "y": 281.283029,
+      "aliases": [
+        "Chùa Bút Tháp"
+      ],
+      "description": "The stone Báo Nghiêm tower tapers through a series of tiers.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "lang-tranh-dong-ho",
+      "province": "24",
+      "city": null,
+      "name": "Đông Hồ Printmaking Village",
+      "category": "Cultural site",
+      "lat": 21.0525,
+      "lon": 106.0755,
+      "x": 428.871423,
+      "y": 281.958863,
+      "aliases": [
+        "Làng tranh Đông Hồ"
+      ],
+      "description": "The village by the Đuống River is associated with woodblock printmaking.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-vinh-nghiem",
+      "province": "24",
+      "city": null,
+      "name": "Vĩnh Nghiêm Pagoda",
+      "category": "Religious site",
+      "lat": 21.2033,
+      "lon": 106.303,
+      "x": 452.500179,
+      "y": 265.203602,
+      "aliases": [
+        "Chùa Vĩnh Nghiêm"
+      ],
+      "description": "The pagoda has a series of tiled roofs and houses woodblocks.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "den-hung",
+      "province": "25",
+      "city": "uc1022",
+      "name": "Hùng Temple Complex",
+      "category": "Religious site",
+      "lat": 21.3665,
+      "lon": 105.3239,
+      "x": 350.838938,
+      "y": 247.012652,
+      "aliases": [
+        "Đền Hùng"
+      ],
+      "description": "Temples on Nghĩa Lĩnh Mountain are connected by stone stairs.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "tam-dao",
+      "province": "25",
+      "city": null,
+      "name": "Tam Đảo Stone Church",
+      "category": "Architecture",
+      "lat": 21.4556,
+      "lon": 105.6444,
+      "x": 384.124554,
+      "y": 237.207521,
+      "aliases": [
+        "Nhà thờ đá Tam Đảo"
+      ],
+      "description": "The stone bell tower and arcades stand on an elevated terrace in the mountain town.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-hoa-binh",
+      "province": "25",
+      "city": "uc1352",
+      "name": "Hòa Bình Reservoir",
+      "category": "Natural landmark",
+      "lat": 20.8059,
+      "lon": 105.2998,
+      "x": 348.141176,
+      "y": 309.222331,
+      "aliases": [
+        "Hồ Hòa Bình"
+      ],
+      "description": "The Đà River reservoir winds around hills above the dam.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-dai-lai",
+      "province": "25",
+      "city": "uc1739",
+      "name": "Đại Lải Lake",
+      "category": "Natural landmark",
+      "lat": 21.3448,
+      "lon": 105.7233,
+      "x": 392.296045,
+      "y": 249.508623,
+      "aliases": [
+        "Hồ Đại Lải"
+      ],
+      "description": "Đại Lải Lake lies below hills, with small inlets and low peninsulas.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "vuon-quoc-gia-cat-ba",
+      "province": "31",
+      "city": null,
+      "name": "Cát Bà National Park",
+      "category": "Natural landmark",
+      "lat": 20.7968,
+      "lon": 106.9965,
+      "x": 524.748304,
+      "y": 310.115083,
+      "aliases": [
+        "Vườn quốc gia Cát Bà"
+      ],
+      "description": "Wooded limestone hills form the high interior of Cát Bà Island.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/672/"
+    },
+    {
+      "id": "nha-hat-lon-hai-phong",
+      "province": "31",
+      "city": "uc3874",
+      "name": "Hải Phòng Opera House",
+      "category": "Architecture",
+      "lat": 20.8552,
+      "lon": 106.6804,
+      "x": 491.825599,
+      "y": 303.754581,
+      "aliases": [
+        "Nhà hát Lớn Hải Phòng"
+      ],
+      "description": "The theatre's symmetrical façade faces the city’s central square.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "con-son-kiep-bac",
+      "province": "31",
+      "city": null,
+      "name": "Côn Sơn–Kiếp Bạc",
+      "category": "Religious site",
+      "lat": 21.1377,
+      "lon": 106.3861,
+      "x": 461.145884,
+      "y": 272.469609,
+      "aliases": [
+        "Côn Sơn – Kiếp Bạc"
+      ],
+      "description": "Côn Sơn Pagoda sits below a hill, beyond courtyards and tiled gateways.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "pho-hien",
+      "province": "33",
+      "city": "uc2792",
+      "name": "Phố Hiến Historic Quarter",
+      "category": "Cultural site",
+      "lat": 20.6503,
+      "lon": 106.0526,
+      "x": 426.501241,
+      "y": 326.61725,
+      "aliases": [
+        "Phố Hiến"
+      ],
+      "description": "Phố Hiến's historic buildings lie within the town beside the Red River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-keo",
+      "province": "33",
+      "city": "uc3784",
+      "name": "Keo Pagoda",
+      "category": "Architecture",
+      "lat": 20.3977,
+      "lon": 106.3299,
+      "x": 455.42756,
+      "y": 354.655935,
+      "aliases": [
+        "Chùa Keo"
+      ],
+      "description": "The wooden bell tower is recognisable by its stacked tiers of roofs.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "bien-con-vanh",
+      "province": "33",
+      "city": null,
+      "name": "Cồn Vành Beach",
+      "category": "Coastal landmark",
+      "lat": 20.2546,
+      "lon": 106.5762,
+      "x": 481.155432,
+      "y": 370.507133,
+      "aliases": [
+        "Bãi biển Cồn Vành"
+      ],
+      "description": "The coastal flats include a sandy strip and areas of mangroves.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "trang-an",
+      "province": "37",
+      "city": "uc2978",
+      "name": "Tràng An Landscape Complex",
+      "category": "Natural landmark",
+      "lat": 20.2519,
+      "lon": 105.9187,
+      "x": 412.53749,
+      "y": 370.883646,
+      "aliases": [
+        "Quần thể Tràng An"
+      ],
+      "description": "Boat routes link flooded valleys between limestone peaks.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/1438/"
+    },
+    {
+      "id": "tam-coc",
+      "province": "37",
+      "city": "uc2978",
+      "name": "Tam Cốc",
+      "category": "Natural landmark",
+      "lat": 20.226,
+      "lon": 105.9341,
+      "x": 414.14383,
+      "y": 373.763028,
+      "aliases": [
+        "Tam Cốc"
+      ],
+      "description": "The Ngô Đồng River flows between rice fields and limestone cliffs.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/1438/"
+    },
+    {
+      "id": "nha-tho-phat-diem",
+      "province": "37",
+      "city": "uc3535",
+      "name": "Phát Diệm Cathedral",
+      "category": "Architecture",
+      "lat": 20.0907,
+      "lon": 106.0815,
+      "x": 429.534387,
+      "y": 388.803391,
+      "aliases": [
+        "Nhà thờ đá Phát Diệm"
+      ],
+      "description": "The cathedral complex combines stone walls, timber construction and layered tiled roofs.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-bai-dinh",
+      "province": "37",
+      "city": null,
+      "name": "Bái Đính Pagoda",
+      "category": "Architecture",
+      "lat": 20.2756,
+      "lon": 105.8613,
+      "x": 406.548689,
+      "y": 368.246475,
+      "aliases": [
+        "Chùa Bái Đính"
+      ],
+      "description": "A tall, multi-tiered stupa rises above the pagoda complex near the hills.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
       "id": "cau-ham-rong",
       "province": "38",
       "city": "uc2917",
@@ -135,6 +1094,1498 @@
         "anchorX": 0.5,
         "anchorY": 0.628687,
         "scale": 0.78
+      }
+    },
+    {
+      "id": "thanh-nha-ho",
+      "province": "38",
+      "city": null,
+      "name": "Citadel of the Ho Dynasty",
+      "category": "Historic site",
+      "lat": 20.0773,
+      "lon": 105.6049,
+      "x": 379.753838,
+      "y": 390.258081,
+      "aliases": [
+        "Thành Nhà Hồ"
+      ],
+      "description": "Its arched stone gate and large masonry blocks are defining features.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/1358/"
+    },
+    {
+      "id": "pu-luong",
+      "province": "38",
+      "city": null,
+      "name": "Pù Luông Rice Terraces",
+      "category": "Cultivated landscape",
+      "lat": 20.4378,
+      "lon": 105.1504,
+      "x": 332.434466,
+      "y": 350.056245,
+      "aliases": [
+        "Ruộng bậc thang Pù Luông"
+      ],
+      "description": "Rice terraces and stilt roofs occupy the green slopes of Pù Luông.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "lang-sen",
+      "province": "40",
+      "city": "uc3829",
+      "name": "Làng Sen Historic Village",
+      "category": "Cultural site",
+      "lat": 18.6917,
+      "lon": 105.5938,
+      "x": 378.312562,
+      "y": 544.462398,
+      "aliases": [
+        "Làng Sen"
+      ],
+      "description": "Thatched houses and planted fences define the Làng Sen historic site.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "bien-cua-lo",
+      "province": "40",
+      "city": null,
+      "name": "Cửa Lò Beach",
+      "category": "Coastal landmark",
+      "lat": 18.8103,
+      "lon": 105.7323,
+      "x": 392.890966,
+      "y": 531.274346,
+      "aliases": [
+        "Bãi biển Cửa Lò"
+      ],
+      "description": "The broad sandy beach faces the sea in eastern Nghệ An.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thac-khe-kem",
+      "province": "40",
+      "city": null,
+      "name": "Khe Kèm Waterfall",
+      "category": "Waterfall",
+      "lat": 19.0488,
+      "lon": 104.7738,
+      "x": 292.314183,
+      "y": 504.376737,
+      "aliases": [
+        "Thác Khe Kèm"
+      ],
+      "description": "A ribbon of water drops down a tall rock face in the Pù Mát forest area.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-huong-tich-ha-tinh",
+      "province": "42",
+      "city": null,
+      "name": "Hương Tích Pagoda, Hà Tĩnh",
+      "category": "Religious site",
+      "lat": 18.5305,
+      "lon": 105.7563,
+      "x": 395.378823,
+      "y": 562.445319,
+      "aliases": [
+        "Chùa Hương Tích"
+      ],
+      "description": "The pagoda's roofs stand on a high slope of the Hồng Lĩnh range.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nga-ba-dong-loc",
+      "province": "42",
+      "city": null,
+      "name": "Đồng Lộc Memorial",
+      "category": "Memorial",
+      "lat": 18.4143,
+      "lon": 105.7518,
+      "x": 394.890849,
+      "y": 575.391618,
+      "aliases": [
+        "Ngã ba Đồng Lộc"
+      ],
+      "description": "The memorial grounds lie in a valley at the Đồng Lộc junction.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "bien-thien-cam",
+      "province": "42",
+      "city": null,
+      "name": "Thiên Cầm Beach",
+      "category": "Coastal landmark",
+      "lat": 18.263,
+      "lon": 106.1118,
+      "x": 432.801397,
+      "y": 592.263223,
+      "aliases": [
+        "Bãi biển Thiên Cầm"
+      ],
+      "description": "A curved stretch of sand below a headland shapes the Thiên Cầm coast.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "phong-nha",
+      "province": "44",
+      "city": null,
+      "name": "Phong Nha Cave",
+      "category": "Cave",
+      "lat": 17.5841,
+      "lon": 106.2839,
+      "x": 451.030431,
+      "y": 667.929251,
+      "aliases": [
+        "Động Phong Nha"
+      ],
+      "description": "The Son River leads into a broad limestone cave entrance at the foot of a hill.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/951/"
+    },
+    {
+      "id": "cau-hien-luong",
+      "province": "44",
+      "city": null,
+      "name": "Hiền Lương Bridge",
+      "category": "Bridge",
+      "lat": 17.0056,
+      "lon": 107.0534,
+      "x": 532.67201,
+      "y": 732.205879,
+      "aliases": [
+        "Cầu Hiền Lương"
+      ],
+      "description": "The bridge crosses the Bến Hải River. The illustration uses two colours along its deck.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thanh-co-quang-tri",
+      "province": "44",
+      "city": null,
+      "name": "Quảng Trị Citadel",
+      "category": "Historic site",
+      "lat": 16.7515,
+      "lon": 107.195,
+      "x": 547.832492,
+      "y": 760.477688,
+      "aliases": [
+        "Thành cổ Quảng Trị"
+      ],
+      "description": "The site has brick-arched gateways and low sections of wall.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dong-thien-duong",
+      "province": "44",
+      "city": null,
+      "name": "Paradise Cave",
+      "category": "Cave",
+      "lat": 17.5221,
+      "lon": 106.2218,
+      "x": 444.473368,
+      "y": 674.85051,
+      "aliases": [
+        "Động Thiên Đường"
+      ],
+      "description": "Large rock formations line Paradise Cave's interior.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/951/"
+    },
+    {
+      "id": "ngo-mon-hue",
+      "province": "46",
+      "city": "uc4905",
+      "name": "Ngọ Môn Gate",
+      "category": "Historic site",
+      "lat": 16.468,
+      "lon": 107.5789,
+      "x": 588.795105,
+      "y": 791.855135,
+      "aliases": [
+        "Ngọ Môn"
+      ],
+      "description": "A tiled pavilion stands above the multi-passage masonry gate in Huế.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/678/"
+    },
+    {
+      "id": "chua-thien-mu",
+      "province": "46",
+      "city": "uc4905",
+      "name": "Thiên Mụ Pagoda",
+      "category": "Architecture",
+      "lat": 16.4533,
+      "lon": 107.5449,
+      "x": 585.19375,
+      "y": 793.520806,
+      "aliases": [
+        "Chùa Thiên Mụ"
+      ],
+      "description": "The octagonal brick tower stands above a terrace facing the Hương River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/678/"
+    },
+    {
+      "id": "cau-truong-tien",
+      "province": "46",
+      "city": "uc4905",
+      "name": "Trường Tiền Bridge",
+      "category": "Bridge",
+      "lat": 16.4674,
+      "lon": 107.5901,
+      "x": 589.985669,
+      "y": 791.913599,
+      "aliases": [
+        "Cầu Trường Tiền"
+      ],
+      "description": "A series of curved steel trusses spans the Hương River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "lang-co",
+      "province": "46",
+      "city": null,
+      "name": "Lăng Cô Bay",
+      "category": "Coastal landmark",
+      "lat": 16.2405,
+      "lon": 108.0765,
+      "x": 641.905625,
+      "y": 816.806109,
+      "aliases": [
+        "Vịnh Lăng Cô"
+      ],
+      "description": "A narrow sand strip separates a sheltered lagoon from the coast to the east.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "cau-rong",
+      "province": "48",
+      "city": "uc5294",
+      "name": "Dragon Bridge",
+      "category": "Bridge",
+      "lat": 16.0611,
+      "lon": 108.2271,
+      "x": 658.12552,
+      "y": 836.670913,
+      "aliases": [
+        "Cầu Rồng"
+      ],
+      "description": "A gold dragon-shaped structure follows the deck across the Hàn River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-cau-hoi-an",
+      "province": "48",
+      "city": "uc5448",
+      "name": "Hoi An Covered Bridge",
+      "category": "Bridge",
+      "lat": 15.8771,
+      "lon": 108.3264,
+      "x": 668.911878,
+      "y": 857.09691,
+      "aliases": [
+        "Chùa Cầu Hội An"
+      ],
+      "description": "The tiled roof shelters a passage across a small channel in Hoi An.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/948/"
+    },
+    {
+      "id": "my-son",
+      "province": "48",
+      "city": null,
+      "name": "Mỹ Sơn Sanctuary",
+      "category": "Architecture",
+      "lat": 15.7642,
+      "lon": 108.1227,
+      "x": 647.327671,
+      "y": 869.914376,
+      "aliases": [
+        "Thánh địa Mỹ Sơn"
+      ],
+      "description": "Groups of brick towers stand in a valley ringed by hills.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      },
+      "source": "https://whc.unesco.org/en/list/949/"
+    },
+    {
+      "id": "cau-vang-ba-na",
+      "province": "48",
+      "city": null,
+      "name": "Golden Bridge, Bà Nà",
+      "category": "Bridge",
+      "lat": 15.9951,
+      "lon": 107.996,
+      "x": 633.588827,
+      "y": 844.270251,
+      "aliases": [
+        "Cầu Vàng Bà Nà"
+      ],
+      "description": "Two giant stone hands rise beneath a curved hillside walkway.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ngu-hanh-son",
+      "province": "48",
+      "city": "uc5294",
+      "name": "Marble Mountains",
+      "category": "Natural landmark",
+      "lat": 16.0044,
+      "lon": 108.2621,
+      "x": 661.916005,
+      "y": 842.960873,
+      "aliases": [
+        "Ngũ Hành Sơn"
+      ],
+      "description": "Limestone hills rise beside the city with caves and pagoda roofs on their slopes.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ly-son",
+      "province": "51",
+      "city": null,
+      "name": "Lý Sơn Island",
+      "category": "Coastal landmark",
+      "lat": 15.3856,
+      "lon": 109.1288,
+      "x": 755.179088,
+      "y": 910.900254,
+      "aliases": [
+        "Đảo Lý Sơn"
+      ],
+      "description": "Low volcanic hills and fields meet the island’s rocky coast.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nui-thien-an",
+      "province": "51",
+      "city": "uc5869",
+      "name": "Thiên Ấn Hill",
+      "category": "Religious site",
+      "lat": 15.1459,
+      "lon": 108.8254,
+      "x": 723.117875,
+      "y": 938.087281,
+      "aliases": [
+        "Núi Thiên Ấn"
+      ],
+      "description": "This low hill beside the Trà Khúc River has a pagoda above its gentle slopes.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-tho-go-kon-tum",
+      "province": "51",
+      "city": "uc5521",
+      "name": "Kon Tum Wooden Church",
+      "category": "Architecture",
+      "lat": 14.3509,
+      "lon": 108.0066,
+      "x": 636.374773,
+      "y": 1027.771249,
+      "aliases": [
+        "Nhà thờ gỗ Kon Tum"
+      ],
+      "description": "The church has a tall wooden tower and a dark timber façade.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-dak-ke",
+      "province": "51",
+      "city": null,
+      "name": "Đăk Ke Lake",
+      "category": "Natural landmark",
+      "lat": 14.5911,
+      "lon": 108.2902,
+      "x": 666.534018,
+      "y": 1000.668759,
+      "aliases": [
+        "Hồ Đăk Ke"
+      ],
+      "description": "This small lake at Măng Đen sits beside pine-covered hills.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "bien-ho-pleiku",
+      "province": "52",
+      "city": "uc5592",
+      "name": "Pleiku Crater Lake",
+      "category": "Natural landmark",
+      "lat": 14.0536,
+      "lon": 108.0098,
+      "x": 637.018285,
+      "y": 1060.947635,
+      "aliases": [
+        "Biển Hồ Pleiku"
+      ],
+      "description": "The lake fills a crater basin surrounded by wooded slopes.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thap-doi-quy-nhon",
+      "province": "52",
+      "city": "uc6038",
+      "name": "Quy Nhơn Twin Towers",
+      "category": "Architecture",
+      "lat": 13.7751,
+      "lon": 109.2142,
+      "x": 766.899059,
+      "y": 1090.502885,
+      "aliases": [
+        "Tháp Đôi Quy Nhơn"
+      ],
+      "description": "Two Cham brick towers stand side by side with tapering roofs.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "eo-gio",
+      "province": "52",
+      "city": null,
+      "name": "Eo Gió Coastal Cliffs",
+      "category": "Coastal landmark",
+      "lat": 13.8883,
+      "lon": 109.2865,
+      "x": 774.491808,
+      "y": 1077.757987,
+      "aliases": [
+        "Eo Gió"
+      ],
+      "description": "Rocky cliffs embrace a small bay on the Nhơn Lý peninsula.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ghenh-rang",
+      "province": "52",
+      "city": "uc6038",
+      "name": "Ghềnh Ráng Coast",
+      "category": "Coastal landmark",
+      "lat": 13.7412,
+      "lon": 109.2173,
+      "x": 767.287391,
+      "y": 1094.280605,
+      "aliases": [
+        "Ghềnh Ráng"
+      ],
+      "description": "Rounded stones line a narrow shore below hills south of Quy Nhơn.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thap-ba-ponagar",
+      "province": "56",
+      "city": "uc6092",
+      "name": "Po Nagar Towers",
+      "category": "Architecture",
+      "lat": 12.2654,
+      "lon": 109.1955,
+      "x": 767.308436,
+      "y": 1258.91659,
+      "aliases": [
+        "Tháp Bà Ponagar"
+      ],
+      "description": "Cham brick towers stand on a hill by the mouth of the Cái River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thap-tram-huong",
+      "province": "56",
+      "city": "uc6092",
+      "name": "Trầm Hương Tower",
+      "category": "Architecture",
+      "lat": 12.2386,
+      "lon": 109.1965,
+      "x": 767.459773,
+      "y": 1261.902591,
+      "aliases": [
+        "Tháp Trầm Hương"
+      ],
+      "description": "The orange tower has petal-shaped volumes and stands by Nha Trang beach.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "vinh-vinh-hy",
+      "province": "56",
+      "city": null,
+      "name": "Vĩnh Hy Bay",
+      "category": "Coastal landmark",
+      "lat": 11.7228,
+      "lon": 109.194,
+      "x": 768.015147,
+      "y": 1319.391993,
+      "aliases": [
+        "Vịnh Vĩnh Hy"
+      ],
+      "description": "Two ridges shelter a small bay where boats moor.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "mui-dinh",
+      "province": "56",
+      "city": null,
+      "name": "Mũi Dinh Lighthouse",
+      "category": "Lighthouse",
+      "lat": 11.3423,
+      "lon": 109.0066,
+      "x": 748.231024,
+      "y": 1362.064322,
+      "aliases": [
+        "Hải đăng Mũi Dinh"
+      ],
+      "description": "A white lighthouse stands on a rocky point near coastal dunes.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thac-dray-nur",
+      "province": "66",
+      "city": null,
+      "name": "Dray Nur Waterfall",
+      "category": "Waterfall",
+      "lat": 12.5203,
+      "lon": 107.8897,
+      "x": 625.565927,
+      "y": 1232.115257,
+      "aliases": [
+        "Thác Dray Nur"
+      ],
+      "description": "A broad curtain of water drops over a rock ledge on the Sêrêpốk River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-lak",
+      "province": "66",
+      "city": null,
+      "name": "Lắk Lake",
+      "category": "Natural landmark",
+      "lat": 12.4217,
+      "lon": 108.1808,
+      "x": 657.181941,
+      "y": 1242.820771,
+      "aliases": [
+        "Hồ Lắk"
+      ],
+      "description": "Longhouse villages sit beside the open water of Lắk Lake.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ganh-da-dia",
+      "province": "66",
+      "city": null,
+      "name": "Gành Đá Đĩa Basalt Rocks",
+      "category": "Coastal landmark",
+      "lat": 13.3556,
+      "lon": 109.2928,
+      "x": 776.050089,
+      "y": 1137.182536,
+      "aliases": [
+        "Gành Đá Đĩa"
+      ],
+      "description": "Tightly packed polygonal basalt columns meet the waves.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "mui-dien",
+      "province": "66",
+      "city": null,
+      "name": "Mũi Điện Lighthouse",
+      "category": "Lighthouse",
+      "lat": 12.8948,
+      "lon": 109.4501,
+      "x": 793.806824,
+      "y": 1188.324291,
+      "aliases": [
+        "Hải đăng Mũi Điện"
+      ],
+      "description": "The lighthouse stands on a headland above the sea near Môn Beach.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-xuan-huong",
+      "province": "68",
+      "city": "uc6002",
+      "name": "Xuân Hương Lake",
+      "category": "Natural landmark",
+      "lat": 11.9407,
+      "lon": 108.4422,
+      "x": 686.077273,
+      "y": 1296.145279,
+      "aliases": [
+        "Hồ Xuân Hương"
+      ],
+      "description": "The lake sits in central Đà Lạt, with paths following its curving shore.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ga-da-lat",
+      "province": "68",
+      "city": "uc6002",
+      "name": "Đà Lạt Railway Station",
+      "category": "Architecture",
+      "lat": 11.9415,
+      "lon": 108.4556,
+      "x": 687.530548,
+      "y": 1296.040092,
+      "aliases": [
+        "Ga Đà Lạt"
+      ],
+      "description": "Three steep adjoining gables mark the station's front.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "doi-cat-mui-ne",
+      "province": "68",
+      "city": null,
+      "name": "Mũi Né Sand Dunes",
+      "category": "Natural landmark",
+      "lat": 10.9462,
+      "lon": 108.2978,
+      "x": 671.551481,
+      "y": 1407.093866,
+      "aliases": [
+        "Đồi cát Mũi Né"
+      ],
+      "description": "Red sand forms low curving ridges near Mũi Né.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "langbiang",
+      "province": "68",
+      "city": "uc6002",
+      "name": "Langbiang Mountain",
+      "category": "Mountain",
+      "lat": 12.044,
+      "lon": 108.4382,
+      "x": 685.516836,
+      "y": 1284.636687,
+      "aliases": [
+        "Núi Langbiang"
+      ],
+      "description": "Two summits and a saddle rise to the north of Đà Lạt.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "thac-dambri",
+      "province": "68",
+      "city": "uc5908",
+      "name": "Đambri Waterfall",
+      "category": "Waterfall",
+      "lat": 11.6219,
+      "lon": 107.7622,
+      "x": 612.559585,
+      "y": 1332.369363,
+      "aliases": [
+        "Thác Đambri"
+      ],
+      "description": "The tall waterfall drops between rock and forest near Bảo Lộc.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "vuon-quoc-gia-cat-tien",
+      "province": "75",
+      "city": null,
+      "name": "Cát Tiên National Park",
+      "category": "Natural landmark",
+      "lat": 11.4242,
+      "lon": 107.4295,
+      "x": 576.539939,
+      "y": 1354.654512,
+      "aliases": [
+        "Vườn quốc gia Cát Tiên"
+      ],
+      "description": "Lowland forest in this area borders the Đồng Nai River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ho-tri-an",
+      "province": "75",
+      "city": "uc5569",
+      "name": "Trị An Reservoir",
+      "category": "Hydropower",
+      "lat": 11.1304,
+      "lon": 107.1236,
+      "x": 543.426342,
+      "y": 1387.568987,
+      "aliases": [
+        "Hồ Trị An"
+      ],
+      "description": "The broad reservoir lies above Trị An Dam on the Đồng Nai River.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nui-ba-ra",
+      "province": "75",
+      "city": "uc5397",
+      "name": "Bà Rá Mountain",
+      "category": "Mountain",
+      "lat": 11.8316,
+      "lon": 106.9893,
+      "x": 528.448136,
+      "y": 1309.521981,
+      "aliases": [
+        "Núi Bà Rá"
+      ],
+      "description": "This isolated mountain rises beside urban Phước Long.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-tho-duc-ba",
+      "province": "79",
+      "city": "uc5239",
+      "name": "Saigon Notre-Dame Cathedral",
+      "category": "Architecture",
+      "lat": 10.77989,
+      "lon": 106.69906,
+      "x": 497.300244,
+      "y": 1426.783859,
+      "aliases": [
+        "Nhà thờ Đức Bà Sài Gòn",
+        "Nhà thờ Đức Bà",
+        "Notre Dame Saigon"
+      ],
+      "description": "The cathedral stands at Công xã Paris Square in central Hồ Chí Minh City. Its red brick façade and pair of bell towers make it easy to recognise.",
+      "source": "https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_of_Saigon",
+      "art": {
+        "anchorX": 0.5106598734855652,
+        "anchorY": 0.6661714017391205,
+        "scale": 1
+      }
+    },
+    {
+      "id": "landmark-81",
+      "province": "79",
+      "city": "uc5239",
+      "name": "Landmark 81",
+      "category": "Architecture",
+      "lat": 10.79489,
+      "lon": 106.72185,
+      "x": 499.781545,
+      "y": 1425.10618,
+      "aliases": [
+        "Landmark81",
+        "Tòa nhà Landmark 81"
+      ],
+      "description": "Landmark 81 is a high-rise beside the Sài Gòn River. The tower narrows into a series of stepped glass volumes.",
+      "source": "https://en.wikipedia.org/wiki/Landmark_81",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.728139,
+        "scale": 1.1
+      }
+    },
+    {
+      "id": "buu-dien-sai-gon",
+      "province": "79",
+      "city": "uc5239",
+      "name": "Saigon Central Post Office",
+      "category": "Architecture",
+      "lat": 10.78,
+      "lon": 106.6999,
+      "x": 497.391862,
+      "y": 1426.771326,
+      "aliases": [
+        "Bưu điện Trung tâm Sài Gòn"
+      ],
+      "description": "A large central arch and clock mark the pale yellow façade.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "bitexco",
+      "province": "79",
+      "city": "uc5239",
+      "name": "Bitexco Financial Tower",
+      "category": "Architecture",
+      "lat": 10.7716,
+      "lon": 106.7044,
+      "x": 497.885842,
+      "y": 1427.70481,
+      "aliases": [
+        "Tháp Bitexco"
+      ],
+      "description": "The tapered tower has a projecting platform near its upper floors.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "hai-dang-vung-tau",
+      "province": "79",
+      "city": "uc5615",
+      "name": "Vũng Tàu Lighthouse",
+      "category": "Lighthouse",
+      "lat": 10.3346,
+      "lon": 107.0795,
+      "x": 539.052455,
+      "y": 1476.170068,
+      "aliases": [
+        "Hải đăng Vũng Tàu"
+      ],
+      "description": "The white tower sits on a hill overlooking the Vũng Tàu coast.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dam-trau-con-dao",
+      "province": "79",
+      "city": null,
+      "name": "Đầm Trầu Beach, Côn Đảo",
+      "category": "Coastal landmark",
+      "lat": 8.73,
+      "lon": 106.6248,
+      "x": 489.837982,
+      "y": 1654.648198,
+      "aliases": [
+        "Bãi Đầm Trầu, Côn Đảo"
+      ],
+      "description": "The sandy beach sits between two small headlands on Côn Sơn Island.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nui-ba-den",
+      "province": "80",
+      "city": "uc4839",
+      "name": "Bà Đen Mountain",
+      "category": "Mountain",
+      "lat": 11.3762,
+      "lon": 106.164,
+      "x": 438.868121,
+      "y": 1360.495155,
+      "aliases": [
+        "Núi Bà Đen"
+      ],
+      "description": "The mountain rises on its own above the plains, with a statue near its summit.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "toa-thanh-tay-ninh",
+      "province": "80",
+      "city": "uc4839",
+      "name": "Tây Ninh Holy See",
+      "category": "Architecture",
+      "lat": 11.3034,
+      "lon": 106.1305,
+      "x": 435.227531,
+      "y": 1368.606674,
+      "aliases": [
+        "Tòa Thánh Tây Ninh"
+      ],
+      "description": "The Holy See has two front towers with colourful roofs and trim.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-tram-tram-cot",
+      "province": "80",
+      "city": null,
+      "name": "Hundred-Column House",
+      "category": "Cultural site",
+      "lat": 10.5887,
+      "lon": 106.6012,
+      "x": 486.679835,
+      "y": 1448.094685,
+      "aliases": [
+        "Nhà Trăm Cột"
+      ],
+      "description": "The wooden house has a wide veranda, a row of columns and a low tiled roof.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "tram-chim",
+      "province": "82",
+      "city": null,
+      "name": "Tràm Chim National Park",
+      "category": "Wetland",
+      "lat": 10.7384,
+      "lon": 105.4963,
+      "x": 366.05041,
+      "y": 1431.459866,
+      "aliases": [
+        "Vườn quốc gia Tràm Chim"
+      ],
+      "description": "Flooded grasslands meet channels and low stands of melaleuca.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-co-huynh-thuy-le",
+      "province": "82",
+      "city": "uc4804",
+      "name": "Huỳnh Thủy Lê Historic House",
+      "category": "Architecture",
+      "lat": 10.2903,
+      "lon": 105.7625,
+      "x": 395.049106,
+      "y": 1481.371043,
+      "aliases": [
+        "Nhà cổ Huỳnh Thủy Lê"
+      ],
+      "description": "The riverside house in Sa Đéc has a narrow façade and curved ornament.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-vinh-trang",
+      "province": "82",
+      "city": "uc5062",
+      "name": "Vĩnh Tràng Pagoda",
+      "category": "Religious site",
+      "lat": 10.3611,
+      "lon": 106.3774,
+      "x": 462.281467,
+      "y": 1473.473569,
+      "aliases": [
+        "Chùa Vĩnh Tràng"
+      ],
+      "description": "Arched gateways and ornament stand in front of the pagoda's layered roofs.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "lang-hoa-sa-dec",
+      "province": "82",
+      "city": "uc4804",
+      "name": "Sa Đéc Flower Village",
+      "category": "Cultivated landscape",
+      "lat": 10.3233,
+      "lon": 105.7386,
+      "x": 392.439711,
+      "y": 1477.697044,
+      "aliases": [
+        "Làng hoa Sa Đéc"
+      ],
+      "description": "Colourful flower rows border paths and irrigation ditches.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "lang-gom-mang-thit",
+      "province": "86",
+      "city": "uc4937",
+      "name": "Mang Thít Pottery Village",
+      "category": "Cultural site",
+      "lat": 10.2022,
+      "lon": 106.0062,
+      "x": 421.700525,
+      "y": 1491.184714,
+      "aliases": [
+        "Làng gốm Mang Thít"
+      ],
+      "description": "Rounded terracotta kilns stand near canals and drying yards.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "con-phung",
+      "province": "86",
+      "city": "uc5182",
+      "name": "Cồn Phụng Islet",
+      "category": "Wetland",
+      "lat": 10.3342,
+      "lon": 106.3861,
+      "x": 463.237793,
+      "y": 1476.464578,
+      "aliases": [
+        "Cồn Phụng"
+      ],
+      "description": "The islet in the Tiền River has low banks and clusters of coconut palms.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ao-ba-om",
+      "province": "86",
+      "city": "uc5211",
+      "name": "Bà Om Pond",
+      "category": "Natural landmark",
+      "lat": 9.9113,
+      "lon": 106.3152,
+      "x": 455.552415,
+      "y": 1523.509574,
+      "aliases": [
+        "Ao Bà Om"
+      ],
+      "description": "Large trees surround the almost square pond.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-ang",
+      "province": "86",
+      "city": "uc5211",
+      "name": "Âng Pagoda",
+      "category": "Religious site",
+      "lat": 9.9102,
+      "lon": 106.3164,
+      "x": 455.684049,
+      "y": 1523.631686,
+      "aliases": [
+        "Chùa Âng"
+      ],
+      "description": "The Khmer pagoda has steep roofs and stands beside Bà Om Pond.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "rung-tram-tra-su",
+      "province": "91",
+      "city": null,
+      "name": "Trà Sư Melaleuca Forest",
+      "category": "Wetland",
+      "lat": 10.5881,
+      "lon": 105.0734,
+      "x": 319.827248,
+      "y": 1448.039294,
+      "aliases": [
+        "Rừng tràm Trà Sư"
+      ],
+      "description": "Boat channels weave through melaleuca trees and floating vegetation.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "phu-quoc-sao",
+      "province": "91",
+      "city": null,
+      "name": "Sao Beach, Phú Quốc",
+      "category": "Coastal landmark",
+      "lat": 10.0509,
+      "lon": 104.034,
+      "x": 205.786741,
+      "y": 1507.05956,
+      "aliases": [
+        "Bãi Sao Phú Quốc"
+      ],
+      "description": "A pale sand beach curves along the southeast of Phú Quốc.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-hang-chau-doc",
+      "province": "91",
+      "city": "uc4321",
+      "name": "Hang Pagoda, Châu Đốc",
+      "category": "Religious site",
+      "lat": 10.6749,
+      "lon": 105.0694,
+      "x": 319.430861,
+      "y": 1438.377276,
+      "aliases": [
+        "Chùa Hang Châu Đốc"
+      ],
+      "description": "Pagoda roofs and stairways climb the slopes of Núi Sam.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "hon-phu-tu",
+      "province": "91",
+      "city": null,
+      "name": "Phụ Tử Sea Stack",
+      "category": "Natural landmark",
+      "lat": 10.1382,
+      "lon": 104.6351,
+      "x": 271.653117,
+      "y": 1497.844262,
+      "aliases": [
+        "Hòn Phụ Tử"
+      ],
+      "description": "A small limestone stack rises offshore near Kiên Lương.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "cho-noi-cai-rang",
+      "province": "92",
+      "city": "uc4768",
+      "name": "Cái Răng Floating Market",
+      "category": "Wetland",
+      "lat": 9.9981,
+      "lon": 105.7468,
+      "x": 393.295119,
+      "y": 1513.86719,
+      "aliases": [
+        "Chợ nổi Cái Răng"
+      ],
+      "description": "Trading boats gather on the river and display samples on tall poles.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "ben-ninh-kieu",
+      "province": "92",
+      "city": "uc4768",
+      "name": "Ninh Kiều Wharf",
+      "category": "Wetland",
+      "lat": 10.0335,
+      "lon": 105.7882,
+      "x": 397.832447,
+      "y": 1509.935537,
+      "aliases": [
+        "Bến Ninh Kiều"
+      ],
+      "description": "The waterfront faces the meeting of the Cần Thơ and Hậu rivers.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "chua-doi-soc-trang",
+      "province": "92",
+      "city": "uc5000",
+      "name": "Bat Pagoda, Sóc Trăng",
+      "category": "Religious site",
+      "lat": 9.5846,
+      "lon": 105.9792,
+      "x": 418.740174,
+      "y": 1559.847355,
+      "aliases": [
+        "Chùa Dơi"
+      ],
+      "description": "The Khmer pagoda’s roofs rise between tall trees where bats often roost.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "lung-ngoc-hoang",
+      "province": "92",
+      "city": null,
+      "name": "Lung Ngọc Hoàng Wetland",
+      "category": "Wetland",
+      "lat": 9.7892,
+      "lon": 105.7131,
+      "x": 389.57476,
+      "y": 1537.087603,
+      "aliases": [
+        "Lung Ngọc Hoàng"
+      ],
+      "description": "Water channels and reed beds divide the wetlands.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "mui-ca-mau",
+      "province": "96",
+      "city": null,
+      "name": "Cà Mau Cape",
+      "category": "Coastal landmark",
+      "lat": 8.6025,
+      "lon": 104.7206,
+      "x": 280.027652,
+      "y": 1668.484658,
+      "aliases": [
+        "Mũi Cà Mau"
+      ],
+      "description": "A low headland and mangroves extend into the sea at the southern end of the mainland.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "vuon-quoc-gia-u-minh-ha",
+      "province": "96",
+      "city": null,
+      "name": "U Minh Hạ National Park",
+      "category": "Wetland",
+      "lat": 9.2773,
+      "lon": 104.8984,
+      "x": 299.993004,
+      "y": 1593.687106,
+      "aliases": [
+        "Vườn quốc gia U Minh Hạ"
+      ],
+      "description": "Canals pass through the low melaleuca forest of U Minh Hạ.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "nha-cong-tu-bac-lieu",
+      "province": "96",
+      "city": "uc4872",
+      "name": "Historic Bạc Liêu Mansion",
+      "category": "Architecture",
+      "lat": 9.2875,
+      "lon": 105.7256,
+      "x": 390.876063,
+      "y": 1592.835588,
+      "aliases": [
+        "Nhà Công tử Bạc Liêu"
+      ],
+      "description": "The corner mansion has pale columns and tall shutters.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
+      }
+    },
+    {
+      "id": "dien-gio-bac-lieu",
+      "province": "96",
+      "city": null,
+      "name": "Bạc Liêu Wind Farm",
+      "category": "Wind farm",
+      "lat": 9.252,
+      "lon": 105.8378,
+      "x": 403.199707,
+      "y": 1596.790523,
+      "aliases": [
+        "Điện gió Bạc Liêu"
+      ],
+      "description": "White turbines stand in rows on the tidal flats.",
+      "art": {
+        "anchorX": 0.5,
+        "anchorY": 0.65,
+        "scale": 1.0
       }
     }
   ]
