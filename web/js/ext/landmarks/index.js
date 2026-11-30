@@ -75,7 +75,7 @@ export function install(app) {
     const scale = radius / app.w.grid.R;
     const pinOffsets = radius >= ART_MIN ? PIN_OFFSETS : PIN_AT_ORIGIN;
     for (const site of ordered) {
-      const art = !lens && radius >= ART_MIN ? cardGeometry(site, radius, scale) : null;
+      const art = radius >= ART_MIN && (!lens || site === selected) ? cardGeometry(site, radius, scale) : null;
       const entry = art && !placed.some((other) => overlap(art.box, other.box)) ? art : pinGeometry(site, scale, placed, pinOffsets);
       if (entry) placed.push(entry);
     }

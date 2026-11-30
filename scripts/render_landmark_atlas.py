@@ -482,8 +482,45 @@ class Model:
                     self.pole(a,(b[0],y,.72),.041,"ash")
             self.pole((-4.89,y,.98),(4.89,y,.98),.042,"ash")
 
+    def hang_pagoda(self):
+        """Phước Điền Tự, with tiled halls on terraces cut into Núi Sam."""
+        self.land(width=4.47, depth=3.76, base="moss")
+        self.stone(-1.75, 1.82, -.08, 2.53, 1.83, 4.48, "limestone")
+        self.stone(-2.57, 1.12, 1.25, 1.25, 1.42, 2.87, "moss")
+        self.stone(1.44, 2.08, -.10, 2.65, 1.52, 2.99, "limestone")
+        self.stone(2.88, 1.44, .08, 1.10, 1.33, 1.93, "grass")
+
+        # Broad stairs from the lower path to the hall and the upper landing.
+        for i in range(9):
+            self.box(1.15, -3.37 + i*.225, .04, 1.24, .32, .14*(i + 1), "stone", "Lower stair")
+        self.box(1.11, -.95, .04, 3.48, 1.35, 1.26, "stone", "Main terrace")
+        for i in range(7):
+            self.box(.48 - i*.27, -.38, 1.30, .32, 1.00, .18*(i + 1), "stone", "Upper stair")
+        self.box(-1.76, .27, .08, 2.59, 2.01, 2.44, "stone", "Upper terrace")
+
+        # The different eave heights keep both halls distinguishable from above.
+        self.facade(1.22, .29, 1.30, 3.61, 1.88, 1.48, "sand", "tile", doors=3)
+        self.facade(-1.77, .61, 2.52, 2.29, 1.55, 1.01, "gold", "tile", doors=3)
+        self.roof(-1.77, .65, 4.02, 1.92, 1.28, .56, "tile")
+        self.box(1.22, -.68, 2.49, 3.60, .14, .15, "red", "Lintel")
+        self.box(1.22, -.78, 2.52, 1.18, .065, .21, "red", "Signboard")
+        for x in (-.23, .68, 1.75, 2.62):
+            self.pole((x,-.74,1.31), (x,-.74,2.58), .064, "brick")
+        for x in (-2.76, -.79):
+            self.pole((x,-.24,2.53), (x,-.24,3.53), .063, "brick")
+        for x in (.49, 1.82):
+            self.pole((x,-3.55,.35), (x,-1.49,1.63), .052, "cream")
+            for i in range(4):
+                y = -3.51 + i*.60
+                self.pole((x,y,.10 + i*.36), (x,y,.41 + i*.36), .046, "cream")
+
+        self.trees([(-3.55,.14,.24), (-3.01,2.04,2.62), (.04,2.39,2.33), (3.61,.46,.20)])
+
     def build_temple(self):
         v=self.variant
+        if v == "hang-chau-doc":
+            self.hang_pagoda()
+            return
         if v in {"ridge","stairs","bronze"}:
             self.stone(0,1.34,-.09,4.4,2.24,1.79,"moss")
             z=.9

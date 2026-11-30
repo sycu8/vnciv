@@ -111,7 +111,7 @@ province|id|vi|en|lat|lon|model|description_vi|description_en|unesco
 86|chua-ang|Chùa Âng|Âng Pagoda|9.9102|106.3164|temple:khmer|Ngôi chùa Khmer có nếp mái dốc, nằm cạnh Ao Bà Om.|The Khmer pagoda has steep roofs and stands beside Bà Om Pond.|
 91|rung-tram-tra-su|Rừng tràm Trà Sư|Trà Sư Melaleuca Forest|10.5881|105.0734|wetland:boats|Lối thuyền đi giữa rừng tràm và các mảng bèo trên mặt nước.|Boat channels weave through melaleuca trees and floating vegetation.|
 91|phu-quoc-sao|Bãi Sao Phú Quốc|Sao Beach, Phú Quốc|10.0509|104.0340|shore:beach|Dải cát sáng cong nhẹ ở phần đông nam đảo Phú Quốc.|A pale sand beach curves along the southeast of Phú Quốc.|
-91|chua-hang-chau-doc|Chùa Hang Châu Đốc|Hang Pagoda, Châu Đốc|10.6749|105.0694|temple:stairs|Các mái chùa và bậc thang bám sườn Núi Sam.|Pagoda roofs and stairways climb the slopes of Núi Sam.|
+91|chua-hang-chau-doc|Chùa Hang Châu Đốc|Hang Pagoda, Châu Đốc|10.6749|105.0694|temple:hang-chau-doc|Các mái chùa và bậc thang bám sườn Núi Sam.|Pagoda roofs and stairways climb the slopes of Núi Sam.|
 91|hon-phu-tu|Hòn Phụ Tử|Phụ Tử Sea Stack|10.1382|104.6351|karst:stack|Khối đá vôi nhỏ nhô khỏi mặt biển gần bờ Kiên Lương.|A small limestone stack rises offshore near Kiên Lương.|
 92|cho-noi-cai-rang|Chợ nổi Cái Răng|Cái Răng Floating Market|9.9981|105.7468|wetland:market|Ghe hàng tập trung trên sông, với các sào tre treo hàng mẫu.|Trading boats gather on the river and display samples on tall poles.|
 92|ben-ninh-kieu|Bến Ninh Kiều|Ninh Kiều Wharf|10.0335|105.7882|wetland:wharf|Dải bến nhìn ra nơi dòng Cần Thơ gặp sông Hậu.|The waterfront faces the meeting of the Cần Thơ and Hậu rivers.|
