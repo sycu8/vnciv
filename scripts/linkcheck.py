@@ -16,14 +16,19 @@ import os
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.cookiejar import CookieJar
 from pathlib import Path
+from threading import Lock
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+WIKIPEDIA_UA = "VNciv-LinkCheck/1.0 (https://github.com/sycu8/vnciv)"
+WIKIPEDIA_LOCK = Lock()
 HREF = re.compile(r"""https?://[^\s"'<>)\\]+""")
 SKIP_SUFFIX = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico")
 
@@ -132,6 +137,21 @@ def check(url: str, js_hosts: list[str]) -> dict:
     return result
 
 
+def check_wikipedia(url: str) -> dict:
+    # Wikimedia shares request limits across language editions. Identify the checker
+    # and pace this group while the other sources are checked in parallel.
+    with WIKIPEDIA_LOCK:
+        status, ctype = _request(url, WIKIPEDIA_UA, False)
+        if status == 429:
+            time.sleep(15)
+            status, ctype = _request(url, WIKIPEDIA_UA, False)
+        time.sleep(3)
+    row = {"url": url, "A_wikimedia": f"{status} {ctype}".strip(), "ok": _ok(status)}
+    if row["ok"]:
+        row["method"] = "A_wikimedia"
+    return row
+
+
 def main() -> int:
     urls = collect()
     hosts = allowlist()
@@ -139,7 +159,12 @@ def main() -> int:
     rows = []
     bad = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futs = {pool.submit(check, url, hosts): url for url in urls}
+        futs = [
+            pool.submit(check_wikipedia, url)
+            if (urlsplit(url).hostname or "").endswith(".wikipedia.org")
+            else pool.submit(check, url, hosts)
+            for url in urls
+        ]
         for fut in as_completed(futs):
             row = fut.result()
             rows.append(row)
