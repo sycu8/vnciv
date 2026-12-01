@@ -1,7 +1,7 @@
 {
   "through": "2014-06",
   "source": "https://raw.githubusercontent.com/jpatokal/openflights/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/routes.dat",
-  "license": "https://github.com/jpatokal/openflights/blob/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/LICENSE",
+  "license": "https://raw.githubusercontent.com/jpatokal/openflights/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/LICENSE",
   "carriers": {
     "VN": "Vietnam Airlines",
     "VJ": "Vietjet",

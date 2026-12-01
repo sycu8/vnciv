@@ -7,8 +7,8 @@ under the ODC Open Database License 1.0. Database contents are available under t
 Contents License 1.0. The derived file web/data/transport-air-history.json is available under
 the same licenses. It retains non-codeshare, nonstop directional records through June 2014
 between airports in the Vietnamese catalog for VN, VJ and BL.
-Source and terms: https://github.com/jpatokal/openflights/blob/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data.php
-License: https://github.com/jpatokal/openflights/blob/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/LICENSE
+Source and terms: https://github.com/jpatokal/openflights/tree/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data
+License: https://raw.githubusercontent.com/jpatokal/openflights/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/LICENSE
 
 HYDROSHEDS NOTICE: TERMS FOR THE RIVER DATA OF THIS MAP
 
