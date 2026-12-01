@@ -20,9 +20,11 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
       const v = yields?.[y.key];
       const r = ranks?.[y.key];
       const label = y.key === "gold" ? t("GRDP") : t(y.label);
+      const value = yieldValue(y, v);
+      const amount = y.unit === "t" && Number.isFinite(v) ? t("{value} tonnes", { value }) : value;
       return `<div class="yield-tile" title="${esc(label)}: ${esc(t(y.description || ""))}">
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
-        <div class="val">${yieldValue(y, v)}</div>
+        <div class="val">${esc(amount)}</div>
         <div class="lbl">${esc(label)}</div>
         ${r ? `<div class="rank" title="${esc(t("Rank among the {n} provinces (1 = largest)", { n: rankOf }))}">${esc(t("#{rank} of {total}", { rank: r, total: rankOf }))}</div>` : ""}</div>`;
     })

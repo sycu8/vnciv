@@ -28,7 +28,7 @@
   --radius: 16px;
   --topbar-h: 64px;
   --rail-w: 248px;
-  --score-h: 96px;
+  --score-h: calc(var(--kpi-height) + var(--target) + var(--gap));
 }
 
 html, body.vnciv, body.vnciv button, body.vnciv input, body.vnciv kbd {
@@ -116,8 +116,14 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext):focus-visible {
 #scorecard {
   position: fixed; z-index: 12;
   left: calc(var(--rail-w) + 16px); right: 16px; bottom: 16px;
-  display: grid;
+  display: grid; gap: var(--gap);
 }
+body.vnciv #btn-nation {
+  justify-self: start; min-height: var(--target); padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--panel-2);
+  font-weight: var(--fw-3); cursor: pointer; box-shadow: 0 4px 14px rgb(16 27 42 / 15%);
+}
+#btn-nation:hover, #btn-nation[aria-expanded="true"] { outline: 2px solid var(--brand-dark-accent); outline-offset: -2px; }
 .kpi-row, #yields.yields {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -139,7 +145,7 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext):focus-visible {
 
 #legend.legend {
   position: fixed; z-index: 12;
-  left: calc(var(--rail-w) + 16px); bottom: calc(16px + var(--kpi-height) + 16px);
+  left: calc(var(--rail-w) + 16px); bottom: calc(16px + var(--score-h) + 16px);
   width: min(420px, calc(100vw - var(--rail-w) - 32px));
   background: var(--panel-2); color: var(--ink);
   border: none; border-radius: var(--radius);
@@ -202,12 +208,43 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext):focus-visible {
 .tooltip { background: var(--brand-midnight); color: var(--brand-paper); border: none; border-radius: 12px; font-size: var(--fs-2); }
 .tooltip b { color: #fff; font-family: var(--sans); }
 
-#minimap-wrap { left: auto; right: 16px; bottom: calc(16px + var(--kpi-height) + 16px); background: var(--panel-2); border-radius: 12px; }
+#minimap-wrap { left: auto; right: 16px; bottom: calc(16px + var(--score-h) + 16px); background: var(--panel-2); border-radius: 12px; }
 
 #pedia .modal-card, .help-card, .yield-report {
   background: var(--panel-2); color: var(--ink); border-radius: var(--radius);
 }
 #pedia-body, #pedia-nav, .yr-head h2, .yr-nm, .cp-name { font-family: var(--sans); color: var(--brand-ink); }
+.profile-facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: var(--gap); margin: 0;
+}
+.profile-facts > div { min-width: 0; padding: 9px 10px; background: var(--panel); border-radius: 9px; }
+.profile-facts dt { font-size: var(--fs-1); color: var(--ink-dim); }
+.profile-facts dd, .profile-list dd { margin: 0; font-variant-numeric: tabular-nums; }
+.profile-facts dd { font-size: var(--fs-3); font-weight: var(--fw-3); overflow-wrap: anywhere; }
+.profile-group { margin-block: var(--gap); border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); }
+.profile-group > summary {
+  min-height: var(--target); padding: 10px 12px; font-weight: var(--fw-3); cursor: pointer;
+}
+.profile-group[open] > summary { border-bottom: 1px solid var(--line); }
+.profile-group > summary:focus-visible, .profile-provinces button:focus-visible {
+  outline: 2px solid var(--brand-dark-accent); outline-offset: -2px; border-radius: 8px;
+}
+.profile-list { margin: 0; }
+.profile-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); padding: 8px 12px; }
+.profile-list > div + div { border-top: 1px solid var(--line); }
+.profile-list dt, .profile-list dd { overflow-wrap: anywhere; }
+.profile-list dd { text-align: right; }
+.profile-list small { display: block; font-size: var(--fs-1); color: var(--ink-dim); }
+.profile-sources { font-size: var(--fs-1); }
+.profile-gdp-source, .profile-methods { padding-inline: 12px; }
+#pedia-body:has(.country-profile) > h2 { letter-spacing: 0; font-weight: var(--fw-3); color: var(--ink); }
+.country-profile .crop-table caption { text-align: left; }
+.profile-provinces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); gap: var(--gap); padding: var(--gap); }
+.profile-provinces button {
+  display: grid; justify-items: start; min-height: var(--target); padding: 5px 8px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer;
+}
+.profile-provinces span { font-size: var(--fs-1); color: var(--ink-dim); }
 #loading { background: var(--brand-midnight); color: var(--brand-paper); font-family: var(--sans); }
 #loading .ld-title { font-size: var(--fs-5); font-weight: var(--fw-3); color: #fff; }
 
@@ -400,7 +437,7 @@ body.vnciv :is(.ml-row, .lg-cat, .opt, #pedia-nav button, .sr-item) { min-height
 body.vnciv #rail :is(.lens-btn, .btn, .btn-ext) :is(svg, .emoji) { flex: none; }
 
 @media (max-width: 768px) {
-  :root { --topbar-h: 56px; --kpi-height: 64px; --score-h: calc(2 * var(--kpi-height) + var(--gap)); }
+  :root { --topbar-h: 56px; --kpi-height: 64px; --score-h: calc(2 * var(--kpi-height) + var(--target) + 2 * var(--gap)); }
   .brand-emblem { width: 30px; height: 30px; }
   body.vnciv .brand-text { font-size: var(--fs-3); }
   body.vnciv .brand-tag, #topbar .spacer { display: none; }
@@ -433,6 +470,8 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext) :is(svg, .emoji) { flex: none; }
   }
   body.vnciv #rail .rail-tools :is(.btn, .btn-ext) .lbl { display: block; }
   #scorecard { left: var(--gap); right: var(--gap); bottom: var(--bottom-bar); }
+  .profile-list > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .profile-list dd { text-align: left; }
   #yields.yields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.vnciv.panel-open #scorecard, body.vnciv.dock-open #scorecard { display: none; }
   #legend.legend {

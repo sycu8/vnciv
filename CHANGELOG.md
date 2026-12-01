@@ -1,5 +1,12 @@
 # Nhật ký cập nhật VNciv
 
+## 01/12/2026 · Hồ sơ tỉnh, thành và cả nước
+
+- Thêm trang **Cả nước** với các chỉ tiêu chính, dân số 2020–2025, 10 nhóm cây trồng và danh sách 34 tỉnh, thành có liên kết mở bản đồ.
+- Hồ sơ từng tỉnh, thành bổ sung diện tích, mật độ, tỷ lệ dân thành thị và 35 chỉ tiêu về dân số, kinh tế, đời sống, văn hóa, môi trường và PCI.
+- Bổ sung 24 chỉ tiêu toàn quốc và cơ cấu GDP theo khu vực kinh tế từ Niên giám 2025. Các bảng ghi rõ khoảng giá trị cấp tỉnh, trường hợp chỉ có số cả nước và trường hợp địa phương không có trong bảng.
+- Báo cáo Tổng GRDP hiển thị đúng bảng xếp hạng và đơn vị đồng Việt Nam.
+
 ## 01/12/2026 · Bản đồ giao thông
 
 - Thêm lớp 3D cho 26 sân bay dân dụng trong danh mục đã đối chiếu. Sửa địa giới của Nội Bài và sân bay Cần Thơ.

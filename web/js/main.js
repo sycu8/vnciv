@@ -7,6 +7,7 @@ import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
+import { buildAreaProfiles } from "./ui/areaProfile.js";
 import { openLandmarkPanel } from "./ui/landmarks.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
@@ -63,10 +64,10 @@ const isMobile = () => matchMedia("(max-width: 768px)").matches;
 
 async function main() {
   initLangSwitch(); // before the data loads, so the EN | PL links keep the view from the first click
-  const [world, cities, nation, lenses, resources, statesData, crops, landmarksData] = await Promise.all([
+  const [world, cities, nation, lenses, resources, statesData, crops, landmarksData, nationalIndicators] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("resources", true), loadJSON("states", true),
-    loadJSON("crops", true), loadJSON("landmarks", true), readyFonts(),
+    loadJSON("crops", true), loadJSON("landmarks", true), loadJSON("national-indicators", true), readyFonts(),
   ]);
   const metros = null, powiaty = null; // no metro areas or second-level units in this build
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
@@ -89,6 +90,7 @@ async function main() {
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}
   };
   const states = Array.isArray(statesData) ? statesData : null;
+  const profiles = buildAreaProfiles(world, lensFile, nation, nationalIndicators);
   const lensById = new Map(lensFile.lenses.map((l) => [l.id, l]));
   const cityById = new Map(cities.map((c) => [c.id, c]));
   const landmarks = Array.isArray(landmarksData?.items) ? landmarksData.items : [];
@@ -136,7 +138,18 @@ async function main() {
     requestDraw();
     url.schedule();
   });
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: null, w, resources, states, metros, app });
+  const pedia = initPedia({ world, nation, lenses: lensFile, sources: null, w, resources, states, metros, crops, profiles, nationalIndicators, app,
+    onPageChange(page) {
+      document.getElementById("btn-nation")?.setAttribute("aria-expanded", String(page === "Country overview"));
+      url.schedule();
+    },
+    onProvince(code) {
+      const idx = stateIndex(w, code);
+      if (idx < 0) return;
+      selectState(idx, { fly: true });
+      focusPanel();
+    },
+  });
   const help = initHelp(w);
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -634,7 +647,7 @@ async function main() {
   }
 
   const panelCtx = () => ({
-    w, nation, states, cities, crops, landmarks,
+    w, nation, states, cities, crops, landmarks, profiles,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("Yields"),
     onState: (idx) => selectState(idx, { fly: true }),
@@ -782,7 +795,6 @@ async function main() {
       requestDraw();
     },
   });
-
   // --- top bar, search, share, help ------------------------------------------------------------------------------
   const setBtn = (id, html) => {
     const b = document.getElementById(id);
@@ -937,6 +949,7 @@ async function main() {
     // A row picked from a report opens the place's panel; keyboard focus follows it there.
     onState: (idx) => { selectState(idx, { fly: true }); focusPanel(); },
     onCity: (city) => { openCityLink(city); focusPanel(); },
+    onNation: () => pedia.open("Country overview"),
     onLens: (id) => {
       const lens = lensById.get(id);
       if (!lens) return;
@@ -947,6 +960,10 @@ async function main() {
 
   document.getElementById("btn-help").onclick = () => help.toggle();
   document.getElementById("btn-pedia").onclick = () => pedia.open();
+  document.getElementById("btn-nation").onclick = () => {
+    reports.close(false);
+    pedia.open("Country overview");
+  };
 
   // --- resources toggle + minimap toggle -------------------------------------------------------------------------
   const resBtn = document.getElementById("btn-res");
@@ -1387,7 +1404,7 @@ async function main() {
   });
   window.__app = app;
   app.hash.register("pedia", {
-    get: () => (pedia.isOpen ? "About this map" : null),
+    get: () => pedia.page,
     set(v) {
       if (v) pedia.open(v);
       else pedia.close();

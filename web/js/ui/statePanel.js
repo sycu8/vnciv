@@ -5,6 +5,7 @@ import { t, LANG, placeName } from "../i18n.js";
 import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
 import { cropTable } from "./cropTable.js";
 import { landmarkSection, wireLandmarks } from "./landmarks.js";
+import { areaFacts, indicatorsProfile, populationHistory } from "./areaProfile.js";
 
 // The administrative centre of a province.
 function capitalsText(capitals) {
@@ -45,6 +46,8 @@ export function openStatePanel(idx, ctx) {
 
   const hasEcon = st.population != null || st.yields;
   const code = geo.fips || st.fips;
+  const formerNames = (st.former || []).map(code => w.raw.counties?.find(county => county.geoid === code)?.name).filter(Boolean);
+  const administrative = formerNames.length > 1 ? `<p class="muted">${esc(t("Before the merger: {names}", { names: formerNames.join(", ") }))}</p>` : "";
   let cropSection;
   if (crops?.items?.length && code) {
     const tables = crops.items.map((item) => item.provinceTable).filter(Number.isInteger).sort((a, b) => a - b);
@@ -61,13 +64,17 @@ export function openStatePanel(idx, ctx) {
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
     kindLabel: st.type === "city" ? t("Centrally run city") : t("Province"),
-    sub: `${esc(st.type === "city" ? "" : t("Centre: {name}", { name: capitalsText(st.capitals) || abbr }))}${basis ? `<div class="muted">${esc(basis)}</div>` : ""}`,
+    sub: `${esc(t("Centre: {name}", { name: capitalsText(st.capitals) || abbr }))}${basis ? `<div class="muted">${esc(basis)}</div>` : ""}`,
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       st.yields && { title: t("Output \u00b7 rank among provinces"), html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      landmarkSection(ctx.landmarks, (site) => site.province === code),
+      { title: year ? t("Overview ({year})", { year }) : t("Overview"), html: `${areaFacts(st)}
+        ${year === 2025 ? `<p class="muted">${esc(t("Area refers to 31 December 2024 (appendix table 5)."))}</p>` : ""}
+        ${administrative}${populationHistory(st)}` },
       hasEcon && { title: year ? t("Compared with Viet Nam in {year}", { year }) : t("Prosperity"), html: amenities(st, n, year) + gdpRow(st) },
+      { title: t("Statistical indicators"), html: indicatorsProfile(ctx.profiles, code, { yearbook: crops?.source?.url }) },
       cropSection,
+      landmarkSection(ctx.landmarks, (site) => site.province === code),
       st.jobs && Object.keys(st.jobs).length && { title: t("Top industries \u00b7 workers by sector"), html: industries(st, nation, 8) },
       { title: t("Biggest towns"), html: cityRows },
     ],

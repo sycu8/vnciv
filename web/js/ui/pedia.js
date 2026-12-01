@@ -4,6 +4,7 @@ import { esc, int } from "../format.js";
 import { t, num, date } from "../i18n.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
+import { countryProfile } from "./areaProfile.js";
 
 const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest", forest_mixed: "l-forest", cropland: "l-farmland", pasture: "l-farmland", urban: "l-developed" };
 // Glyph colour that reads on a resource medallion (dark on light faces such as nuclear yellow or silver).
@@ -31,6 +32,7 @@ export function initPedia(data) {
   const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
   const pages = {
+    "Country overview": () => `${h2("terrain", "\u{1f5fa}\ufe0f", t("Country overview"))}${countryProfile(data)}`,
     "About this map": () => `
       ${h2("pedia", "\u{1f4d6}", t("About this map"))}
       <p>${th(t("This is real Vietnam, the Civ way. Every tile, town and number comes from public data, listed under {sources}."), { sources: `<i>${esc(t("Sources"))}</i>` })}</p>
@@ -181,6 +183,7 @@ export function initPedia(data) {
   };
   // Page ids stay English (other modules open pages by id); the nav shows the translated title.
   const TITLE = {
+    "Country overview": t("Country overview"),
     "About this map": t("About this map"), Yields: t("Output"), Provinces: t("Provinces"), Terrain: t("Terrain"),
     Lenses: t("Lenses"), Resources: t("Resources"), "Moving layers": t("Moving layers"), Sources: t("Sources"),
     Defence: t("Defence"), "What changed": t("What changed"),
@@ -197,6 +200,7 @@ export function initPedia(data) {
       b.classList.toggle("active", on);
       b.setAttribute("aria-current", on ? "page" : "false");
     });
+    if (!modal.hidden) data.onPageChange?.(current);
   };
   nav.innerHTML = `<div class="hd">${esc(t("Almanac"))}</div>` + Object.keys(pages).map((p) => `<button data-page="${esc(p)}">${esc(TITLE[p] || p)}</button>`).join("");
   nav.onclick = (e) => {
@@ -206,16 +210,22 @@ export function initPedia(data) {
   const close = () => {
     if (modal.hidden) return;
     modal.hidden = true;
+    data.onPageChange?.(null);
     if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
     restoreFocus = null;
   };
   modal.onclick = (e) => {
+    const province = e.target.closest("[data-profile-province]");
+    if (province) {
+      close();
+      data.onProvince?.(province.dataset.profileProvince);
+    }
     if (e.target === modal || e.target.closest("[data-close]")) close();
   };
   // Keep Tab inside the dialog.
   modal.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
-    const f = [...card.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")].filter((x) => x.offsetParent);
+    const f = [...card.querySelectorAll("button, a[href], summary, [tabindex]:not([tabindex='-1'])")].filter((x) => x.offsetParent);
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -229,17 +239,21 @@ export function initPedia(data) {
       if (data.sources == null && data.app?.loadData) {
         data.app.loadData("sources").then((d) => {
           data.sources = Array.isArray(d) ? d : [];
-          if (!modal.hidden && current) show(current);
+          if (!modal.hidden && current && current !== "Country overview") show(current);
         }, () => {
           data.sources = [];
-          if (!modal.hidden && current) show(current);
+          if (!modal.hidden && current && current !== "Country overview") show(current);
         });
       }
       show(page);
       modal.hidden = false;
+      data.onPageChange?.(current);
       (nav.querySelector("button.active") || card.querySelector("[data-close]"))?.focus();
     },
     close,
+    get page() {
+      return modal.hidden ? null : current;
+    },
     get isOpen() {
       return !modal.hidden;
     },

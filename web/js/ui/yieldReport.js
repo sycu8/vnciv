@@ -2,7 +2,7 @@
 // definition, what makes it up, and state / metro leaderboards.
 //
 // statDefs and buildReport use plain data objects with no DOM. The second half renders.
-import { compact, dollars, esc, int, money, usd, pct } from "../format.js";
+import { compact, dong, esc, int, money, usd, pct } from "../format.js";
 import { t, num, date, LANG } from "../i18n.js";
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
@@ -170,7 +170,7 @@ export function buildReport(key, { nation, states, cities, crops, lenses, lensVi
   if (key === "population") reportPopulation(rep, n, st, metros);
   else if (key === "unemployment") reportUnemployment(rep, n, st, metros);
   else if (key === "food") reportCrops(rep, crops, st, nation.years?.rice ?? nation.year);
-  else if (def.unit === "pln" || def.unit === "usd") reportGold(rep, nation, n, st, metros);
+  else if (key === "gold") reportGold(rep, nation, n, st, metros);
   else reportJobs(rep, def, nation, n, st, metros);
   return rep;
 }
@@ -296,11 +296,11 @@ function reportGold(rep, nation, n, st, metros) {
 
   const perPerson = (o) => ratio(gdp(o), o.population);
   rep.boards.modes = [
-    { id: "abs", label: t("Largest GRDP"), states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }) },
+    { id: "abs", label: t("Largest GRDP"), states: rank(st, gdp, { fmt: money, exact: dong }), metros: rank(metros, gdp, { fmt: money, exact: dong }) },
     {
       id: "rel", label: t("Per person"),
       hint: t("{years}.", { years }),
-      states: rank(st, perPerson, { fmt: money, exact: dollars }), metros: rank(metros, perPerson, { fmt: money, exact: dollars, min: METRO_MIN }),
+      states: rank(st, perPerson, { fmt: money, exact: dong }), metros: rank(metros, perPerson, { fmt: money, exact: dong, min: METRO_MIN }),
     },
   ];
 }
@@ -481,7 +481,8 @@ export function initYieldReports(opts) {
       ${rep.lens ? `<div class="yr-foot">
         ${rep.key === "food" ? "" : `<p class="yr-note yr-lens-note">${esc(t("Related measure, not this total: {measure}.", { measure: (rep.lens.unit || rep.lens.name) + (rep.lens.vintage ? ` (${rep.lens.vintage})` : "") }))}</p>`}
         <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "\u{1f5fa}\ufe0f", { size: 14 })}${esc(rep.key === "food" ? t("Open rice production map") : t("Related map: {lens} lens", { lens: rep.lens.name }))}</button></div>` : ""}
-      ${advisorButtons(rep.key)}`;
+      ${advisorButtons(rep.key)}
+      ${opts.onNation ? `<div class="yr-foot"><button type="button" class="btn yr-country" data-country>${esc(t("Country overview"))}</button></div>` : ""}`;
   }
 
   // "Open advisor" buttons (ext/advisors): a full dashboard on the report's subject.
@@ -560,6 +561,10 @@ export function initYieldReports(opts) {
     const btn = e.target.closest("button");
     if (!btn || !current) return;
     if (btn.classList.contains("yr-close")) return close();
+    if (btn.hasAttribute("data-country")) {
+      close();
+      return opts.onNation?.();
+    }
     if (btn.dataset.tab) {
       tab = btn.dataset.tab;
       return renderBoard();

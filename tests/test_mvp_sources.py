@@ -11,6 +11,7 @@ from pipeline.sources import vn_admin_units as U
 from pipeline.sources import vn_nso_yearbook
 from pipeline.sources.yearbook_text import last, load, to_float
 from pipeline.sources._xlsx import read_xlsx
+from scripts.build_national_indicators import build as build_national_indicators
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
@@ -46,6 +47,18 @@ class YearbookTest(unittest.TestCase):
             self.assertIsNotNone(national, num)
             # Rounding: each province is already rounded, so the sum may drift by about half a unit per province.
             self.assertAlmostEqual(total, national, delta=max(1.0, abs(national) * 0.001), msg=num)
+
+    def test_country_profile_matches_yearbook_national_rows(self):
+        fixture = (FIX / "nso" / "NG2025.txt").read_text(encoding="utf-8")
+        expected = build_national_indicators(fixture)
+        published = json.loads((ROOT / "web/data/national-indicators.json").read_text(encoding="utf-8"))
+        self.assertEqual(published, expected)
+        self.assertEqual(len(published["indicators"]), 24)
+        self.assertNotIn("net_migration", published["indicators"])
+        self.assertEqual(published["indicators"]["health_insurance"], 95.2)
+        self.assertEqual(published["indicators"]["tfr"], 1.93)
+        self.assertEqual(published["gdp"]["total"], 12_847_571_000_000_000)
+        self.assertEqual(sum(sector["value"] for sector in published["gdp"]["sectors"]), published["gdp"]["total"])
 
     def test_shipped_crop_report_matches_production_tables(self):
         pages = (FIX / "nso" / "NG2025.txt").read_text(encoding="utf-8").split("\f")

@@ -363,6 +363,7 @@ def check_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None) -> No
     ids = Counter(l.get("id") for l in doc["lenses"] if isinstance(l, dict))
     if any(k > 1 for k in ids.values()):
         r.fail(f"lenses.json: duplicate lens ids {[i for i, k in ids.items() if k > 1]}")
+    profile_coverage = []
     keys = ["id", "group", "name", "icon", "emoji", "unit", "format", "scale", "domain", "ramp", "higher_is", "source", "description", "values"]
     for lens in doc["lenses"]:
         what = f"lenses.json {lens.get('id') if isinstance(lens, dict) else lens!r}"
@@ -405,6 +406,15 @@ def check_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None) -> No
             off = [i for i, v in enumerate(vals) if v is not None and ctx["owner"][i] < 0]
             if off:
                 r.fail(f"{what}: {len(off)} values off Vietnamese land (must be null)")
+            if lens.get("level") == "province" and not bad:
+                by_province = defaultdict(set)
+                for owner, value in zip(ctx["owner"], vals):
+                    if owner >= 0:
+                        by_province[owner].add(value)
+                conflicts = [ctx["states"][owner]["fips"] for owner, values in by_province.items() if len(values) > 1]
+                if conflicts:
+                    r.fail(f"{what}: province indicator disagrees across cells of {_sample(conflicts)}")
+                profile_coverage.append(sum(len(values) == 1 and None not in values for values in by_province.values()))
         lo, hi = (-1, 100) if "growth" in str(lens.get("id")) else (0, 1)  # growth is a signed change
         if lens["format"] == "pct" and any(is_num(v) and not lo - 1e-9 <= v <= hi + 1e-9 for v in vals):
             r.fail(f"{what}: format pct but some values are outside {lo}..{hi} (pct lenses are fractions)")
@@ -414,6 +424,10 @@ def check_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None) -> No
                 r.fail(f"{what}: category values must be integer indices into categories (0..{n - 1}) or null")
     if r.count("FAIL") == fails_before:
         r.ok(f"lenses.json: {len(doc['lenses'])} lenses in {len(groups)} groups ({doc['vintage']})")
+        if profile_coverage:
+            total = len(ctx["states"])
+            complete = profile_coverage.count(total)
+            r.ok(f"area profiles: {complete}/{len(profile_coverage)} indicators have values for all {total} provinces and cities")
 
 
 def _check_categories(r: Report, what: str, lens: dict) -> None:

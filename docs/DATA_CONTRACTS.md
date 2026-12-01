@@ -85,13 +85,29 @@ One entry per world `states` entry, same order: `fips`, `abbr`, `name`, `type`, 
 emoji, label, color, unit ("vnd" | "usd" | "t" | "workers"), banner (false: not drawn on town banners),
 description}], industries: {}}`. Yields: Gold = GRDP, Rice = rice production in tonnes.
 
+## Country and province profiles
+
+Both profiles read the economic shape, the six annual population observations, and the province-level lenses.
+Every province-level lens must give the same value on all cells of a province. The data check reports how many
+indicators cover every province. Indicators keep the year, unit and source of the underlying lens. Indicators
+without a national figure show their provincial range or category counts. Missing values remain missing.
+
+`national-indicators.json` contains `{year, source, indicators: {lensId: value}, gdp: {table, total, sectors}}`,
+generated with `python -m scripts.build_national_indicators` from the checked-in NSO yearbook text. National NSO
+appendix rows supply 24 values, in the units of their lenses. Urban share, enterprises per 1,000 residents and
+doctors per 10,000 use the published population denominator (PL 6). Table 76 supplies the GDP estimate at
+current prices, with four entries in `sectors` as `{id, value (VND), share (0..1)}`. GDP and the sum of GRDP
+are labeled separately. The province comparison keeps the existing sum of GRDP per person, while the national
+GDP per capita row uses the published PL 43 figure.
+
 ## crops.json
 
 `{year, preliminary, unit, source: {label, url}, items: [{label, value}]}`. National quantities in thousand tonnes
 from yearbook tables 190 and 221. An item with a provincial table adds `provinceTable` (appendix table number)
 and `provinces` (map from current province code to thousand tonnes). Rice, maize and sugar cane cover all 34
 provinces. Cassava and fresh bud tea cover the provinces listed in their appendix tables. Missing entries mean
-unavailable values. The provincial rice layer and rankings use appendix table 79.
+unavailable values. The other five crops have a national figure only in this build. The provincial rice layer and
+rankings use appendix table 79.
 
 ## landmarks.json
 
