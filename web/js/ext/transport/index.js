@@ -1,7 +1,8 @@
 import { esc } from "../../format.js";
 import { placeName, t } from "../../i18n.js";
-import { artUrl, distanceToPath, drawFlights, drawHubs, drawRoute, drawTrain, drawTrip, hubGeometry, inView, TRACK } from "./draw.js";
-import { airLayer, airlineStyle, CARRIERS, compiledAir, compiledRail, compileTransport, hubKey, scheduleDate, trainPosition } from "./model.js";
+import { createAirCallouts } from "./callouts.js";
+import { artUrl, distanceToPath, drawFlights, drawHubs, drawRoute, drawSelectedFlight, drawTrain, drawTrip, hubGeometry, inView, TRACK } from "./draw.js";
+import { airLanes, airLayer, airlineStyle, CARRIERS, compiledAir, compiledRail, compileTransport, flightArrows, hubKey, scheduleDate, trainPosition } from "./model.js";
 
 const AIRPORTS = "airports-3d";
 const STATIONS = "stations-3d";
@@ -24,6 +25,7 @@ export function install(app) {
   let pane = null, demo = false, archived = false, date = scheduleDate(), direction = "both";
   let hub = null, routeId = null, tripKey = null, follow = false, followFrame = 0;
   let wanted = null;
+  const layoutAirCallouts = createAirCallouts(openRouteDetails, clearRoute);
   const demoBadge = document.createElement("span");
   demoBadge.className = "transport-demo-badge";
   demoBadge.textContent = t("Demo data");
@@ -73,9 +75,15 @@ export function install(app) {
       || (direction !== "in" && route.from === hub) || (direction !== "out" && route.to === hub)));
   }
 
-  function visibleHubs(radius) {
+  function selectedFlight(visible) {
+    return routeId ? (visible ?? visibleRoutes()).find(route => route.id === routeId) : null;
+  }
+
+  const flightEndpoints = (visible) => new Set(visible.flatMap(route => [route.from, route.to]));
+
+  function visibleHubs(radius, endpoints = flightEndpoints(visibleRoutes())) {
     if (!data) return [];
-    const airPoints = on.has(AIRPORTS) ? data.airports : [...new Set(visibleRoutes().flatMap(route => [route.from, route.to]))];
+    const airPoints = on.has(AIRPORTS) ? data.airports : [...endpoints];
     const railPoints = on.has(STATIONS) ? data.stations.filter(station => station.xy
       && (radius >= 6 || station.art !== "station-local" || station === hub)) : [];
     return airPoints.concat(railPoints);
@@ -98,6 +106,7 @@ export function install(app) {
 
   function refresh() {
     revision++;
+    app.motion.refresh();
     app.requestDraw();
     app.hash.update();
     renderPanel();
@@ -116,14 +125,26 @@ export function install(app) {
     return load();
   }
 
-  function close() {
-    follow = false;
+  function hidePane() {
     if (!pane) return;
     app.ui.undock("right");
     pane = null;
+    button?.setAttribute("aria-expanded", "false");
+  }
+
+  function close() {
+    follow = false;
+    hidePane();
     hub = null;
     routeId = tripKey = null;
-    button?.setAttribute("aria-expanded", "false");
+    refresh();
+  }
+
+  function dismissPane() {
+    const route = selectedFlight();
+    if (!route) return close();
+    hidePane();
+    if (app.isMobile()) frameRoute(route);
     refresh();
   }
 
@@ -138,15 +159,39 @@ export function install(app) {
     refresh();
   }
 
+  function frameRoute(route) {
+    const { x0, y0, x1, y1 } = route.path.box;
+    app.motion.refresh();
+    app.fitBounds(x0, y0, x1, y1, { maxScale: 8, padLeft: 55, padRight: 55,
+      padTop: app.isMobile() && app.motion.clock.layer ? 208 : 112, padBottom: 78 });
+  }
+
   function focusRoute(route) {
+    if (!route) return;
     if (hub?.kind !== "airport") hub = route.to;
     routeId = route.id;
     tripKey = null;
     follow = false;
-    open();
-    const { x0, y0, x1, y1 } = route.path.box;
-    app.fitBounds(x0, y0, x1, y1, { maxScale: 8, padTop: 138, padBottom: 100 });
+    if (app.isMobile()) {
+      app.clearSelection();
+      hidePane();
+    } else open();
+    frameRoute(route);
     refresh();
+  }
+
+  function openRouteDetails() {
+    open();
+    const details = pane?.querySelector(".transport-flight-details")
+      || pane?.querySelector('[data-route][aria-pressed="true"]');
+    details?.scrollIntoView({ block: "start" });
+    details?.focus({ preventScroll: true });
+  }
+
+  function clearRoute() {
+    routeId = null;
+    refresh();
+    button?.focus();
   }
 
   function focusTrip(trip, move = true) {
@@ -176,7 +221,10 @@ export function install(app) {
     routeId = routes.find(route => route.id === params.route)?.id || null;
     direction = ["in", "out"].includes(params.direction) ? params.direction : "both";
     follow = false;
-    if (hub || tripKey || routeId) open();
+    const route = selectedFlight();
+    if (route && app.isMobile()) hidePane();
+    else if (hub || tripKey || routeId) open();
+    if (route) frameRoute(route);
     refresh();
   }
 
@@ -222,7 +270,7 @@ export function install(app) {
   function handleClick(event) {
     const target = event.target.closest("button");
     if (!target) return;
-    if (target.dataset.act === "close") close();
+    if (target.dataset.act === "close") dismissPane();
     if (target.dataset.act === "demo") startDemo();
     if (target.dataset.act === "archive") {
       demo = false;
@@ -246,14 +294,20 @@ export function install(app) {
       pane?.querySelector('[data-act="follow"]')?.focus();
     }
     if (target.dataset.hub) focusHub(data.byHub.get(target.dataset.hub));
-    if (target.dataset.route) focusRoute(routes.find(route => route.id === target.dataset.route));
+    if (target.dataset.route) {
+      focusRoute(routes.find(route => route.id === target.dataset.route));
+      (pane?.querySelector('[data-route][aria-pressed="true"]') ?? button)?.focus({ preventScroll: true });
+    }
     if (target.dataset.trip) focusTrip(trips.find(trip => trip.key === target.dataset.trip));
   }
 
   function handleChange(event) {
     const input = event.target;
     if (input.dataset.layer) app.ui.setMapToggle(input.dataset.layer, input.checked);
-    if (input.id === "transport-dir") direction = input.value;
+    if (input.id === "transport-dir") {
+      direction = input.value;
+      if (!selectedFlight()) routeId = null;
+    }
     if (input.id === "transport-date" && isDate(input.value)) {
       date = input.value;
       tripKey = routeId = null;
@@ -291,9 +345,9 @@ export function install(app) {
     };
     const tripName = (trip) => `${trip.id} · ${trip.stops[0].hub.name} → ${trip.stops.at(-1).hub.name}`;
     const available = routes.length || trips.length;
-    const currentRoute = routes.find(route => route.id === routeId);
     const selector = (kind, list) => `<optgroup label="${esc(kind)}">${list.map(item => `<option value="${esc(hubKey(item))}" ${item === hub ? "selected" : ""}>${esc(title(item))}</option>`).join("")}</optgroup>`;
     const routeList = visibleRoutes();
+    const currentRoute = selectedFlight(routeList);
     pane.innerHTML = `<header class="transport-head"><div><h2>${esc(t("Transport"))}</h2>
       <p class="transport-status" role="status">${esc(!loaded ? t("Loading transport map") : !schedules || !data ? t("Transport data unavailable") : stamp)}</p></div>
       <button type="button" data-act="close" aria-label="${esc(t("Close"))}">×</button></header>
@@ -331,7 +385,7 @@ export function install(app) {
           <strong>${esc(route.from.id)} → ${esc(route.to.id)}</strong><span>${esc(route.style.name)}</span></button>
           ${route.source ? `<p><a href="${esc(route.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a></p>` : ""}
         `).join("")}
-        ${currentRoute?.flights.length ? `<h3>${esc(t("Flights on this route"))}</h3><ul>
+        ${currentRoute?.flights.length ? `<h3 class="transport-flight-details" tabindex="-1">${esc(t("Flights on this route"))}</h3><ul>
           ${currentRoute.flights.map(flight => `<li>${esc(flight.flight)} · ${esc(clockTime(flight.departure))} → ${esc(clockTime(flight.arrival))}
           <a href="${esc(flight.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a></li>`).join("")}
           </ul>` : ""}</section>` : ""}
@@ -353,7 +407,7 @@ export function install(app) {
     if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
   }
 
-  const button = app.ui.addTopButton({ id: "btn-transport", icon: "✈", label: t("Transport"), onClick: () => pane ? close() : open() });
+  const button = app.ui.addTopButton({ id: "btn-transport", icon: "✈", label: t("Transport"), onClick: () => pane ? dismissPane() : open() });
   button?.setAttribute("aria-expanded", "false");
 
   function addToggle([id, label, icon]) {
@@ -363,9 +417,11 @@ export function install(app) {
         if (enabled) {
           on.add(id);
           load();
-        } else on.delete(id);
+        } else {
+          on.delete(id);
+          if (routes.some(route => route.id === routeId && airLayer(route.carrier) === id)) routeId = null;
+        }
         if (!enabled && id === TRAINS) follow = false;
-        app.motion.refresh();
         refresh();
       },
     });
@@ -380,10 +436,17 @@ export function install(app) {
   loadLinkedAirlines();
 
   app.on("escape", () => {
-    if (!pane) return false;
-    close();
-    button?.focus();
+    if (pane) {
+      dismissPane();
+      button?.focus();
+    } else if (selectedFlight()) clearRoute();
+    else return false;
     return true;
+  });
+
+  app.on("resize", ({ docks }) => {
+    const route = !docks && selectedFlight();
+    if (route) frameRoute(route);
   });
 
   function stopFollowing() {
@@ -399,15 +462,22 @@ export function install(app) {
     visible: () => visibleRoutes().length > 0 || (on.has(TRAINS) && Boolean(data?.legs.length)),
     sig: () => revision,
     draw(ctx, vp) {
-      drawFlights(ctx, visibleRoutes(), vp, routeId);
+      const visible = visibleRoutes();
+      if (!selectedFlight(visible)) drawFlights(ctx, visible, vp);
       const trip = on.has(TRAINS) && trips.find(item => item.key === tripKey);
       if (on.has(TRAINS)) for (const path of data?.legs ?? []) drawRoute(ctx, path, { color: TRACK }, vp);
       if (trip) drawTrip(ctx, trip, vp);
     },
     hit(x, y, radius) {
-      const limit = 12 * app.w.grid.R / radius;
-      return visibleRoutes().map(route => [route, distanceToPath(x, y, route.path, limit)])
-        .filter(([, distance]) => distance <= limit).sort((a, b) => a[1] - b[1])[0]?.[0];
+      const scale = radius / app.w.grid.R, limit = 12 / scale;
+      const visible = visibleRoutes(), selected = selectedFlight(visible);
+      if (selected) return distanceToPath(x, y, selected.path, limit) <= limit ? selected : null;
+      const closest = airLanes(visible, scale)
+        .map(lane => ({ lane, distance: distanceToPath(x, y, lane.path, limit) }))
+        .filter(({ distance }) => distance <= limit).sort((a, b) => a.distance - b.distance)[0];
+      if (!closest) return;
+      return flightArrows(closest.lane).sort((a, b) => Math.hypot(a.point.x - x, a.point.y - y)
+        - Math.hypot(b.point.x - x, b.point.y - y))[0]?.route;
     },
     tooltip(route) {
       return `<b>${esc(route.from.id)} → ${esc(route.to.id)}</b> · ${esc(route.style.name)}${demo ? ` · ${esc(t("Demo data"))}` : ""}`;
@@ -419,7 +489,10 @@ export function install(app) {
     id: "transport-hubs", z: 89,
     visible: () => Boolean(data && (on.has(AIRPORTS) || on.has(STATIONS) || visibleRoutes().length)),
     sig: () => `${revision}|${hubRevision}`,
-    draw(ctx, vp, _world, options) { drawHubs(ctx, visibleHubs(options.Rpx), vp, options.Rpx, hub, imageFor); },
+    draw(ctx, vp, _world, { Rpx }) {
+      const visible = visibleRoutes(), endpoints = flightEndpoints(visible);
+      drawHubs(ctx, visibleHubs(Rpx, endpoints), vp, Rpx, hub, imageFor, endpoints, selectedFlight(visible));
+    },
     hit(x, y, radius) {
       const scale = radius / app.w.grid.R;
       const hits = visibleHubs(radius).filter(item => inView(hubGeometry(item, radius, scale), { x0: x, x1: x, y0: y, y1: y }));
@@ -427,6 +500,15 @@ export function install(app) {
     },
     tooltip(item) { return `<b>${esc(title(item))}</b>`; },
     click(item) { focusHub(item); return true; },
+  });
+
+  app.registerOverlay({
+    id: "selected-air-route", z: 112, space: "world",
+    draw(ctx, cam) {
+      const route = selectedFlight();
+      if (route) drawSelectedFlight(ctx, route, cam.scale);
+      layoutAirCallouts(route, cam, route && app.visibleArea());
+    },
   });
 
   function followTrain(position) {
@@ -447,7 +529,7 @@ export function install(app) {
   app.motion.register({
     id: TRAINS, name: t("Scheduled trains"), axis: "day", range: [0, 86400], start: 9 * 3600, step: 60, speed: 600,
     label: app.motion.hhmm,
-    active: () => on.has(TRAINS) && trips.length > 0,
+    active: () => on.has(TRAINS) && trips.length > 0 && !selectedFlight(),
     status(time) {
       const count = trips.filter(trip => trainPosition(trip, time / 60)).length;
       return `${count} · ${demo ? t("Demo positions from timetable")

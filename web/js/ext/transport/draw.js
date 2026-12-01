@@ -1,6 +1,6 @@
 import { BRAND } from "../../brand.js";
 import { ROOT } from "../../i18n.js";
-import { pathPoint } from "./model.js";
+import { airLanes, flightArrows, pathPoint } from "./model.js";
 
 const R_DETAIL = 18;
 export const artUrl = (hub) => `${ROOT}transport/${hub.art}.webp`;
@@ -31,7 +31,7 @@ function arrow(ctx, point, size) {
   ctx.restore();
 }
 
-export function drawRoute(ctx, path, style, vp, { arrows = false, strong = false } = {}) {
+export function drawRoute(ctx, path, style, vp, { strong = false } = {}) {
   const px = 1 / vp.s;
   if (!inView(path.box, vp, 12 * px)) return;
   ctx.lineCap = "round";
@@ -45,17 +45,42 @@ export function drawRoute(ctx, path, style, vp, { arrows = false, strong = false
   ctx.lineWidth = (strong ? 3.2 : 2.1) * px;
   line(ctx, path);
   ctx.setLineDash([]);
-  if (arrows && path.length * vp.s > 28) {
-    ctx.fillStyle = style.color;
-    ctx.strokeStyle = BRAND.paper;
-    ctx.lineWidth = px;
-    const points = path.length * vp.s > 170 ? [.34, .67] : [.55];
-    for (const fraction of points) arrow(ctx, pathPoint(path, fraction), 11 * px);
+}
+
+function flightArrow(ctx, point, color, px, size) {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = BRAND.paper;
+  ctx.lineWidth = px;
+  arrow(ctx, point, size * px);
+}
+
+export function drawFlights(ctx, routes, vp) {
+  for (const lane of airLanes(routes, vp.s)) {
+    const { path, style } = lane;
+    if (!inView(path.box, vp, 12 / vp.s)) continue;
+    drawRoute(ctx, path, style, vp);
+    if (path.length * vp.s > 42) {
+      for (const { point } of flightArrows(lane)) flightArrow(ctx, point, style.color, 1 / vp.s, 10);
+    }
   }
 }
 
-export function drawFlights(ctx, routes, vp, selectedRoute) {
-  for (const route of routes) drawRoute(ctx, route.path, route.style, vp, { arrows: true, strong: route.id === selectedRoute });
+function airportDot(ctx, hub, color, px, radius) {
+  ctx.beginPath();
+  ctx.arc(...hub.xy, radius * px, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = BRAND.paper;
+  ctx.lineWidth = 2 * px;
+  ctx.stroke();
+}
+
+export function drawSelectedFlight(ctx, route, scale) {
+  const { path, style } = route;
+  drawRoute(ctx, path, { color: style.color }, { ...path.box, s: scale }, { strong: true });
+  const px = 1 / scale;
+  if (path.length * scale > 42) flightArrow(ctx, pathPoint(path, .51), style.color, px, 13);
+  for (const hub of [route.from, route.to]) airportDot(ctx, hub, style.color, px, 6);
 }
 
 export function drawTrip(ctx, trip, vp) {
@@ -120,7 +145,7 @@ export function hubGeometry(hub, radius, scale) {
   return { x0: x - reach, x1: x + reach, y0: y - Math.max(22 / scale, size * .57), y1: y + 29 / scale, size };
 }
 
-export function drawHubs(ctx, hubs, vp, radius, selected, imageFor) {
+export function drawHubs(ctx, hubs, vp, radius, selected, imageFor, flightHubs, flight) {
   const px = 1 / vp.s;
   const occupied = [];
   const artBoxes = [];
@@ -133,6 +158,25 @@ export function drawHubs(ctx, hubs, vp, radius, selected, imageFor) {
     if (image) {
       artBoxes.push(geo);
       ctx.drawImage(image, x - geo.size * .50, y - geo.size * .65, geo.size, geo.size);
+    }
+    if (flight?.from === hub || flight?.to === hub) continue;
+    if (hub.kind === "airport" && (flight || flightHubs.has(hub)) && !image) {
+      airportDot(ctx, hub, HUB_COLOR.airport, px, 4.5);
+      ctx.textAlign = "center";
+      const text = hub.iata ? `${hub.name} (${hub.iata})` : hub.name;
+      ctx.font = `700 ${11 * px}px "Myriad Pro", system-ui, sans-serif`;
+      const width = ctx.measureText(text).width;
+      const box = { x0: x - width / 2, x1: x + width / 2, y0: y + 7 * px, y1: y + 20 * px };
+      if (!occupied.some(other => inView(other, box, 2 * px))) {
+        occupied.push(box);
+        ctx.textBaseline = "top";
+        ctx.strokeStyle = BRAND.paper;
+        ctx.lineWidth = 3 * px;
+        ctx.strokeText(text, x, box.y0);
+        ctx.fillStyle = BRAND.midnight;
+        ctx.fillText(text, x, box.y0);
+      }
+      continue;
     }
     const text = hub.kind === "airport" ? hub.iata || hub.name : hub.name;
     const label = radius >= 6 || hub.kind === "airport" || hub.art !== "station-local" || hub === selected;

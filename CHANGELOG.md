@@ -5,6 +5,7 @@
 - Thêm lớp 3D cho 26 sân bay dân dụng trong danh mục đã đối chiếu. Sửa địa giới của Nội Bài và sân bay Cần Thơ.
 - Mở danh mục 200 ga và điểm dừng. Có 138 vị trí trên bản đồ và 52 hành trình trong bản lưu lịch tàu 22/09/2026.
 - Bổ sung bộ kiểm tra lịch công bố theo nguồn và ngày hiệu lực. Bản mô phỏng Đà Nẵng giữ nhãn riêng. [Nguồn và phạm vi dữ liệu](docs/TRANSPORT.md)
+- Đường bay được chọn hiện thành đường nối thẳng theo màu hãng, có mũi tên và thẻ tên, mã sân bay ở hai đầu. Bảng giao thông thu lại khi chọn tuyến trên điện thoại.
 
 ## 30/11/2026 · Mô hình 3D cho các địa điểm nổi bật
 

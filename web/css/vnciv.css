@@ -597,6 +597,29 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
 .transport-hub img { width: min(155px, 100%); height: auto; }
 .transport-panel .transport-row { display: grid; width: 100%; justify-items: start; gap: 3px; margin: 4px 0; text-align: left; }
 .transport-panel button[aria-pressed="true"] { border-color: var(--brand-dark-accent); }
+.transport-flight-details, .transport-row[data-route] { scroll-margin-top: 82px; }
+.transport-air-callouts { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+.transport-air-card {
+  position: absolute; top: 0; left: 0; display: flex; align-items: center; width: max-content; max-width: 214px;
+  min-height: var(--target); border-radius: 8px; background: #fff; color: #172839;
+  box-shadow: 0 2px 10px rgb(16 27 42 / 28%); pointer-events: auto; visibility: hidden;
+}
+.transport-air-card::after {
+  content: ""; position: absolute; bottom: 100%; left: var(--air-anchor); translate: -50%;
+  border-inline: 7px solid transparent; border-bottom: 8px solid #fff; pointer-events: none;
+}
+.transport-air-card.is-above::after { top: 100%; bottom: auto; border-bottom: 0; border-top: 8px solid #fff; }
+.transport-air-card button {
+  min-height: var(--target); padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit;
+  cursor: pointer;
+}
+.transport-air-card button:focus-visible { outline: 2px solid var(--airline-color); outline-offset: -3px; }
+.transport-air-card .transport-air-details {
+  display: grid; align-content: center; min-width: 0; gap: 2px; padding: 5px 6px 5px 10px; text-align: left;
+  font-size: var(--fs-2); line-height: 1.22;
+}
+.transport-air-details small { color: var(--airline-color); font-size: var(--fs-1); font-weight: var(--fw-3); }
+.transport-air-card .transport-air-close { flex: none; width: var(--target); font-size: var(--fs-4); }
 .transport-active-trip { scroll-margin-top: 82px; padding: 10px; background: var(--panel); border-radius: 9px; }
 .transport-active-trip h4 { margin: 0 0 6px; font-size: var(--fs-2); }
 .transport-active-trip summary { min-height: var(--target); padding-block: 10px; cursor: pointer; }

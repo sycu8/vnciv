@@ -42,15 +42,42 @@ export function pathPoint(path, fraction) {
   return { x: x + (u - x) * part, y: y + (v - y) * part, angle: Math.atan2(v - y, u - x) };
 }
 
-export function airPath(from, to, carrier, carriers = CARRIERS) {
-  const [x, y] = from.xy, [u, v] = to.xy;
-  const dx = u - x, dy = v - y;
-  // The sign flips with direction, so reciprocal routes draw on opposite sides.
-  const bend = .10 + .058 * Object.keys(carriers).indexOf(carrier);
-  return makePath(Array.from({ length: 33 }, (_, i) => {
-    const t = i / 32, bulge = 4 * t * (1 - t) * bend;
-    return [x + dx * t - dy * bulge, y + dy * t + dx * bulge];
-  }));
+export function airLanes(routes, scale) {
+  const pairs = new Map();
+  for (const route of routes) {
+    const forward = route.from.id < route.to.id;
+    const [from, to] = forward ? [route.from, route.to] : [route.to, route.from];
+    const key = `${from.id}/${to.id}`;
+    if (!pairs.has(key)) pairs.set(key, { from, to, airlines: new Map() });
+    const { airlines } = pairs.get(key);
+    if (!airlines.has(route.carrier)) airlines.set(route.carrier, { style: route.style });
+    airlines.get(route.carrier)[forward ? "forward" : "reverse"] = route;
+  }
+  return [...pairs.values()].flatMap(({ from, to, airlines }) => {
+    const [x, y] = from.xy, [u, v] = to.xy;
+    const dx = u - x, dy = v - y, length = Math.hypot(dx, dy);
+    const last = airlines.size - 1;
+    const separation = Math.min(5, 20 / Math.max(1, last)) / scale;
+    const join = Math.min(.18, 16 / (length * scale));
+    return [...airlines.keys()].sort().map((code, i) => {
+      const offset = length ? (i - last / 2) * separation / length : 0;
+      const path = offset ? makePath([
+        from.xy, [x + dx * join - dy * offset, y + dy * join + dx * offset],
+        [u - dx * join - dy * offset, v - dy * join + dx * offset], to.xy,
+      ]) : makePath([from.xy, to.xy]);
+      return { path, ...airlines.get(code) };
+    });
+  });
+}
+
+export function flightArrows({ path, forward, reverse }) {
+  const arrows = [];
+  if (forward) arrows.push({ route: forward, point: pathPoint(path, reverse ? .62 : .5) });
+  if (reverse) {
+    const point = pathPoint(path, forward ? .38 : .5);
+    arrows.push({ route: reverse, point: { ...point, angle: point.angle + Math.PI } });
+  }
+  return arrows;
 }
 
 export function compileTransport(hubs) {
@@ -107,7 +134,7 @@ export function compiledAir(transport, entries, date, published, carriers = CARR
     const from = transport.byAirport.get(row.from), to = transport.byAirport.get(row.to);
     if (!from || !to || from === to || (published && [from, to].some(hub => hub.status !== "scheduled"))) continue;
     const id = `${row.carrier}-${row.from}-${row.to}`;
-    if (!routes.has(id)) routes.set(id, { ...row, id, from, to, path: airPath(from, to, row.carrier, carriers),
+    if (!routes.has(id)) routes.set(id, { ...row, id, from, to, path: makePath([from.xy, to.xy]),
                                         style: carriers[row.carrier], flights: [] });
     if (row.flight && Number.isInteger(row.departure) && Number.isInteger(row.arrival)) {
       routes.get(id).flights.push(row);

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const source = await readFile(new URL("../web/js/ext/transport/model.js", import.meta.url), "utf8");
-const { airPath, compileTransport, compiledAir, compiledRail, pathPoint, trainPosition } =
+const { airLanes, compileTransport, compiledAir, compiledRail, flightArrows, pathPoint, trainPosition } =
   await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const json = async name => JSON.parse(await readFile(new URL(`../web/data/${name}.json`, import.meta.url)));
@@ -45,15 +45,23 @@ test("separate flight numbers on one directional route remain individually visib
   assert.deepEqual(route.flights.map(flight => flight.flight), ["VN126", "VN123"]);
 });
 
-test("reciprocal directions and matching airline routes have separate paths", () => {
-  const from = map.byAirport.get("SGN"), to = map.byAirport.get("DAD");
-  const outbound = airPath(from, to, "VN"), inbound = airPath(to, from, "VN");
-  assert.deepEqual(outbound.points[0], from.xy);
-  assert.deepEqual(outbound.points.at(-1), to.xy);
-  assert.deepEqual(inbound.points[0], to.xy);
-  assert.deepEqual(inbound.points.at(-1), from.xy);
-  assert.notDeepEqual(outbound.points[16], inbound.points[16]);
-  assert.notDeepEqual(outbound.points[16], airPath(from, to, "VJ").points[16]);
+test("selected flights run directly between airports, and shared lanes retain airline and direction", () => {
+  const routes = compiledAir(map, demo.air, demo.date, false).filter(route => route.id.endsWith("SGN-DAD") || route.id.endsWith("DAD-SGN"));
+  for (const route of routes) assert.deepEqual(route.path.points, [route.from.xy, route.to.xy]);
+  const lanes = airLanes(routes, 1);
+  assert.equal(lanes.length, 3);
+  for (const { path } of lanes) {
+    assert.deepEqual(path.points[0], map.byAirport.get("DAD").xy);
+    assert.deepEqual(path.points.at(-1), map.byAirport.get("SGN").xy);
+  }
+  assert.notDeepEqual(lanes[0].path.points[1], lanes[2].path.points[1]);
+  const vn = airLanes(routes.filter(route => route.carrier === "VN"), 1)[0];
+  assert.deepEqual(vn.path.points, [map.byAirport.get("DAD").xy, map.byAirport.get("SGN").xy]);
+  const [out, back] = flightArrows(vn);
+  assert.equal(out.route.id, "VN-DAD-SGN");
+  assert.equal(back.route.id, "VN-SGN-DAD");
+  assert.equal(back.point.angle - out.point.angle, Math.PI);
+  assert.notEqual(out.point.y, back.point.y);
 });
 
 test("train position follows cumulative rail distance and holds at stops", () => {

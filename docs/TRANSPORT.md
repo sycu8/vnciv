@@ -2,6 +2,8 @@
 
 Mở **Giao thông** trên thanh công cụ. Chọn đầu mối để xem thông tin, mô hình 3D minh họa và các kết nối có dữ liệu. **Xem lịch tàu lưu trữ** mở bản lưu 22/09/2026. **Xem mô phỏng Đà Nẵng** hiển thị kịch bản học tập qua Huế, Lăng Cô và Đà Nẵng.
 
+Chọn một đường bay trên bản đồ hoặc trong danh sách để xem đường nối thẳng, hướng bay và mã sân bay ở hai đầu. Chạm vào thẻ sân bay để mở chi tiết tuyến. Mỗi hãng có màu riêng. Khi nhiều hãng nối cùng một cặp sân bay, bản đồ tổng quan tách các đường sát nhau để vẫn phân biệt được từng hãng.
+
 ## Kết quả đối chiếu
 
 | Dữ liệu | Phạm vi hiện có | Nguồn |
@@ -30,7 +32,7 @@ python scripts/import_transport_schedules.py snapshot.json
 
 Tệp JSON có `asOf` theo ISO, `carriers` là bảng mã hãng và tên cho các hãng ngoài VN, VJ, VU, cùng hai mảng `air` và `rail`. Mỗi bản ghi cần `fromDate`, `toDate`, URL HTTPS `source`, và tùy chọn `days` từ 0 cho Chủ nhật đến 6 cho Thứ bảy.
 
-- Mỗi mục `air` là một chuyến có `carrier`, `flight`, IATA `from` và `to`, cùng giờ `departure` và `arrival`. Giao diện nhóm cung theo hãng và chiều bay, rồi liệt kê từng chuyến khi mở cung.
+- Mỗi mục `air` là một chuyến có `carrier`, `flight`, IATA `from` và `to`, cùng giờ `departure` và `arrival`. Giao diện nhóm tuyến theo hãng và chiều bay, rồi liệt kê từng chuyến khi mở chi tiết tuyến.
 - Mỗi mục `rail` có `id` và danh sách `stops` theo thứ tự. Mỗi điểm dừng có `station`, `arrival`, `departure`. Giờ là số phút theo múi giờ Việt Nam kể từ đầu ngày khai thác, cộng 1440 mỗi khi qua nửa đêm.
 
 Nguồn cần cho phép sử dụng lịch trên bản đồ. Lệnh kiểm tra mã sân bay, ga, hãng, nguồn, ngày và thời gian trước khi thay bản đang dùng. Bản cập nhật giữ lại tập lưu trữ và minh họa.
