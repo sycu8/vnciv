@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: d1dd28427281b966fd28570fd1bd93f5cbe6cdc2
+  RELEASE_SHA: 645f37634a395b1095c80815f432c1ff4f63221f
 
 jobs:
   verify:
@@ -76,6 +76,7 @@ jobs:
             '/|web/index.html' '/en/|web/en/index.html' '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
             '/data/transport-hubs.json|web/data/transport-hubs.json' \
             '/data/transport-schedules.json|web/data/transport-schedules.json' \
+            '/data/transport-air-history.json|web/data/transport-air-history.json' \
             '/transport/airport-longthanh.webp|web/transport/airport-longthanh.webp'; do
             IFS='|' read -r route expected <<< "$item"
             status="$(curl --silent --show-error --location --compressed --max-time 20 --retry 3 --retry-delay 4 \
