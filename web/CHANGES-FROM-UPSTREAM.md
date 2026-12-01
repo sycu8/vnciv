@@ -26,6 +26,9 @@ VNciv là bản fork của [vnm-civ](https://github.com/jarektkaczyk/vnm-civ) (M
 
 ## Added / Thêm
 
+- Four urban-art profiles give Hà Nội clay roofs and compact towers, TP.HCM a taller glass skyline, Hải Phòng low industrial roofs, and Đà Nẵng pale façades and slender towers. Beyond the city centre, towers are confined to nearby, connected built-up land.
+- The Roads layer highlights Vành đai 3 segments in Hà Nội and TP.HCM mapped as open in the November 27, 2026 OpenStreetMap extract. Those sections follow the base map’s hex grid. The layer can show construction as a dashed line once dated evidence and geometry are available.
+
 - National defence panel (`web/data/defense.json`): World Bank `MS.MIL.XPND.GD.ZS`, `MS.MIL.XPND.CD` and `MS.MIL.TOTL.P1` (personnel year 2020, the latest year in that series), and the Viet Nam row of SIPRI Milex 1949–2025 v1.2 (1995–2002 left blank, as in the workbook). The 2019 defence white paper is linked, not quoted.
 - Parser `pipeline/sources/yearbook_text.py` for the yearbook appendix text, with tests that every table has 34 provinces, that additive totals match the national row within rounding, and that the Hà Nội / Hồ Chí Minh / Lai Châu samples match `tests/fixtures/lens_sources.csv`. Table PL 110 leaves natural forest blank when it is zero; the coverage rate is still the rightmost figure (Hưng Yên 1.5%, Đồng Tháp 1.2%).
 - `scripts/linkcheck.py`, run in CI. A URL fails only when every request method fails.

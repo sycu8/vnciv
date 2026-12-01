@@ -52,6 +52,26 @@ export const cityIsDot = (city, Rpx) =>
 const SPILL_MIN_POP = 2.5e5;
 const SPILL_PER_HEX = 2.5e5; // residents per spilled hex (about 65 km2): Ho Chi Minh City covers some 50 hexes
 const spills = new WeakMap(); // world -> Map(cell -> pseudo-city)
+
+// Only contiguous, densely built-up land within two rings of a pilot city can carry its skyline.
+function innerMetroCells(w, cell) {
+  const inner = new Set([cell]);
+  let ring = [cell];
+  for (let distance = 1; distance <= 2; distance++) {
+    const next = [];
+    for (const from of ring) {
+      for (let d = 0; d < 6; d++) {
+        const to = w.grid.neighbour(from, d);
+        if (to < 0 || inner.has(to) || w.water[to] || w.cityByCell.has(to) || !(w.pct?.developed?.[to] >= 50)) continue;
+        inner.add(to);
+        next.push(to);
+      }
+    }
+    ring = next;
+  }
+  return inner;
+}
+
 /** Hexes around a big city drawn as smaller city tiles: one per SPILL_PER_HEX residents (at most 50), grown outward
  *  from the city's hex through the most built-up neighbouring land (WorldCover built-up share), so a metropolis
  *  reads as a city over many hexes. */
@@ -63,6 +83,7 @@ export function metroSpill(w) {
   for (const [cell, city] of w.cityByCell) {
     if (!(city.population >= SPILL_MIN_POP)) continue;
     const n = Math.min(50, Math.round(city.population / SPILL_PER_HEX));
+    const inner = METRO_ART[city.id] ? innerMetroCells(w, cell) : null;
     const taken = new Set([cell]);
     const front = new Map(); // candidate cell -> built-up share
     const grow = (c) => {
@@ -79,7 +100,7 @@ export function metroSpill(w) {
       for (const [j, v] of front) if (v > bv) { bv = v; best = j; }
       front.delete(best);
       taken.add(best);
-      out.set(best, { id: `spill-${best}`, name: city.name, capital: false, of: city,
+      out.set(best, { id: `spill-${best}`, name: city.name, capital: false, of: city, inner: inner?.has(best) ?? false,
         population: Math.max(6e4, Math.min(1.2e6, city.population / (4 + k * 0.6))) });
       grow(best);
     }
@@ -398,6 +419,32 @@ const fold = (v) => String(v || "").replace(/\u0111/g, "d").replace(/\u0110/g, "
 // Skylines: Ho Chi Minh City and Ha Noi; a few towers in the other big cities.
 const SKYLINE_CITIES = new Set(["ho chi minh", "ha noi"]);
 const TOWER_CITIES = new Set(["da nang", "hai phong", "can tho", "nha trang", "bien hoa", "vung tau", "ha long"]);
+const METRO_ART = {
+  uc1999: { // Hà Nội: clay roofs, leafy blocks and a compact skyline.
+    walls: [[238, 219, 174], [227, 193, 137], [212, 223, 197], [244, 233, 210]],
+    roofs: [[178, 75, 52], [146, 62, 43], [184, 108, 70], [102, 120, 94]],
+    glass: [[92, 133, 137], [111, 144, 147], [129, 154, 160]],
+    height: 0.42, spread: 0.52, threshold: 0.68, width: 0.9,
+  },
+  uc5239: { // TP.HCM: cooler glass façades and a greater variation in building heights.
+    walls: [[239, 218, 181], [220, 215, 195], [233, 198, 153], [197, 221, 215]],
+    roofs: [[190, 98, 61], [177, 134, 101], [98, 132, 139], [126, 143, 151]],
+    glass: [[57, 133, 157], [78, 162, 178], [99, 145, 183], [119, 186, 186]],
+    height: 0.61, spread: 0.86, threshold: 0.5, width: 0.92,
+  },
+  uc3874: { // Hải Phòng: metal roofs and broad, low work sheds around the smaller city centre.
+    walls: [[213, 217, 201], [206, 198, 176], [182, 201, 208], [232, 219, 187]],
+    roofs: [[113, 145, 151], [75, 115, 128], [142, 151, 164], [165, 90, 61]],
+    glass: [[82, 126, 148], [123, 152, 164]],
+    height: 0.30, spread: 0.47, threshold: 0.69, width: 1.05, sheds: true,
+  },
+  uc5294: { // Đà Nẵng: light façades, blue-grey roofs and slender towers.
+    walls: [[249, 238, 210], [231, 230, 211], [213, 233, 226], [247, 222, 191]],
+    roofs: [[114, 153, 167], [192, 186, 162], [90, 139, 154], [189, 112, 76]],
+    glass: [[94, 154, 177], [139, 187, 195], [108, 153, 183]],
+    height: 0.49, spread: 0.57, threshold: 0.62, width: 0.63,
+  },
+};
 const profiles = new WeakMap();
 
 /** Look of a town: {towers 0 none | 1 a few | 2 a skyline}. */
@@ -408,8 +455,11 @@ function profileOf(city) {
   const spill = !!city.of;
   const n = fold(base.name);
   const sky = SKYLINE_CITIES.has(n);
+  const art = METRO_ART[base.id];
   pr = {
-    towers: sky ? (spill ? 1 : 2) : TOWER_CITIES.has(n) && !spill ? 1 : 0,
+    art, key: art ? `${base.id}:${!spill ? "centre" : city.inner ? "inner" : "outer"}` : n,
+    height: art ? (!spill ? art.height : city.inner ? art.height * 0.56 : 0) : 0,
+    towers: art ? 0 : sky ? (spill ? 1 : 2) : TOWER_CITIES.has(n) && !spill ? 1 : 0,
   };
   if (typeof city === "object") profiles.set(city, pr);
   return pr;
@@ -439,7 +489,7 @@ function drawTownHall(p, x, y, sz) {
 }
 
 /** A row of tube houses on footprint half sizes a, b: narrow houses with pastel facades and tile roofs. */
-function drawTenements(p, x, y, a, b, h, r, k) {
+function drawTenements(p, x, y, a, b, h, r, k, art) {
   const alongA = a >= b;
   const len = alongA ? a : b, dep = alongA ? b : a;
   const n = Math.max(1, Math.min(7, Math.round((len * 2) / Math.max(dep * 0.45, p.px(4)))));
@@ -449,7 +499,8 @@ function drawTenements(p, x, y, a, b, h, r, k) {
     const [ox, oy] = alongA ? iso(off, 0) : iso(0, off);
     const hh = h * (0.8 + 0.7 * r(300 + k * 7 + i));
     const F = alongA ? foot(x + ox, y + oy, w * 0.98, dep) : foot(x + ox, y + oy, dep, w * 0.98);
-    const wall = pick(TENEMENT, r(310 + k * 7 + i)), roof = pick(TILES, r(320 + k * 7 + i));
+    const wall = pick(art?.walls ?? TENEMENT, r(310 + k * 7 + i));
+    const roof = pick(art?.roofs ?? TILES, r(320 + k * 7 + i));
     p.shadow(F, hh + dep * 0.5);
     // most tube houses end in a flat concrete roof; some carry a low tile or sheet roof
     const pitch = r(330 + k * 7 + i) < 0.55 ? Math.min(dep * 0.06, hh * 0.05) : Math.min(dep * 0.35, hh * 0.3);
@@ -917,18 +968,28 @@ function paintGrid(p, cls, seed, Rpx, capital, prof) {
   const items = [];
   // Modern towers only where Vietnam has them: a skyline in Ho Chi Minh City and Ha Noi, a few in the other big
   // cities. Elsewhere the centre is tall tube houses.
-  const hMax = R * (prof.towers === 2 ? 0.5 : prof.towers === 1 ? 0.27 : cls.height);
+  const art = prof.art;
+  const hMax = R * (art ? prof.height : prof.towers === 2 ? 0.5 : prof.towers === 1 ? 0.27 : cls.height);
   const big = bh * p.s >= 6; // blocks big enough to subdivide (css px)
   let tallest = null;
   for (const l of lots) {
     const r = (salt) => r0(l.id, salt);
     const { x, y } = l;
-    const towerLot = l.type === "core" && (prof.towers === 2 || (prof.towers === 1 && l.c > 0.78 && r(19) < 0.6));
+    const towerLot = art
+      ? prof.height > 0 && (l.type === "core" || l.type === "mid") && l.c >= art.threshold && r(19) < art.spread
+      : l.type === "core" && (prof.towers === 2 || (prof.towers === 1 && l.c > 0.78 && r(19) < 0.6));
     if (towerLot) {
       const h = Math.max(p.px(7), hMax * (0.3 + 0.7 * l.c ** 1.4 * (0.55 + 0.45 * r(21))));
-      const it = { y, h, draw: () => drawCore(p, x, y, bh, h, r, it === tallest) };
+      const it = { y, h, draw: () => drawCore(p, x, y, bh, h, r, it === tallest, art) };
       if (!tallest || h > tallest.h) tallest = it;
       items.push(it);
+    } else if (art?.sheds && l.type === "res" && r(28) < 0.46) {
+      const F = foot(x, y, bh * 0.93, bh * 0.56);
+      const h = Math.max(p.px(2), R * 0.035);
+      items.push({ y, draw: () => {
+        p.shadow(F, h);
+        gable(g, F, h, bh * 0.19, pick(art.walls, r(30)), pick(art.roofs, r(31)), 0, p.px(0.55));
+      } });
     } else if (l.type === "core" || (l.type === "mid" && (ci < 2 || r(27) < 0.75))) {
       // tube-house rows around the old town: 2-4 narrow houses per parcel, taller in the centre
       const h = Math.max(p.px(3.5), R * (0.04 + 0.03 * r(24)) * (0.8 + ci * 0.1) * (l.type === "core" ? 1.35 : 1));
@@ -936,7 +997,7 @@ function paintGrid(p, cls, seed, Rpx, capital, prof) {
       for (const pc of parcels(split, bh)) {
         const [ox, oy] = iso(pc.u, pc.v);
         const gap = Math.max(p.px(0.45), L * 0.018);
-        items.push({ y: y + oy, draw: () => drawTenements(p, x + ox, y + oy, pc.a - gap, pc.b - gap, h, r, pc.k) });
+        items.push({ y: y + oy, draw: () => drawTenements(p, x + ox, y + oy, pc.a - gap, pc.b - gap, h, r, pc.k, art) });
       }
     } else if (l.type === "res" && cls.blocks && l.c < cls.blocks && r(28) < 0.8) {
       items.push({ y, draw: () => drawSlabs(p, x, y, bh, R, r, ci) });
@@ -963,8 +1024,9 @@ function paintGrid(p, cls, seed, Rpx, capital, prof) {
         const along = r(100 + k) < 0.5 ? 0 : 1;
         const a = bh * sz * (along === 0 ? 1 : 0.75) * (0.9 + r(50 + k) * 0.2);
         const b = bh * sz * (along === 0 ? 0.75 : 1) * (0.9 + r(60 + k) * 0.2);
-        const wall = pick(P.walls, r(70 + k));
-        const roof = r(80 + k) < 0.2 ? mix(P.roofs[0], accent, 0.6) : pick(P.roofs, r(90 + k));
+        const wall = pick(art?.walls ?? P.walls, r(70 + k));
+        const roofs = art?.roofs ?? P.roofs;
+        const roof = r(80 + k) < 0.2 ? mix(roofs[0], accent, 0.6) : pick(roofs, r(90 + k));
         items.push({ y: y + hy, draw: () => p.house(x + hx, y + hy, a, b, wall, roof, along) });
       });
       if (big && p.detail >= 1 && r(105) < 0.7) {
@@ -1043,7 +1105,7 @@ const NULL_CTX = new Proxy(
 );
 
 /** A downtown block: a podium filling the block, then one tower or two (side by side along A). */
-function drawCore(p, x, y, bh, h, r, tallest) {
+function drawCore(p, x, y, bh, h, r, tallest, art) {
   const podH = Math.max(p.px(2.2), p.R * 0.028);
   const F = foot(x, y, bh * 0.95, bh * 0.95);
   const podC = pick(P.stone, r(230));
@@ -1060,17 +1122,18 @@ function drawCore(p, x, y, bh, h, r, tallest) {
   if (twin) {
     for (const [sg, k] of [[-1, 0], [1, 1]]) {
       const [ox, oy] = iso(sg * bh * 0.46, 0);
-      drawTower(p, x + ox, y + oy, bh * 0.4, bh * 0.66, h * (k ? 0.72 : 1), (salt) => r(salt + k * 50), false, podH);
+      drawTower(p, x + ox, y + oy, bh * 0.4 * (art?.width ?? 1), bh * 0.66, h * (k ? 0.72 : 1),
+        (salt) => r(salt + k * 50), false, podH, art);
     }
   } else {
-    const a = bh * (0.6 + r(22) * 0.2), b = bh * (0.6 + r(23) * 0.2);
-    drawTower(p, x, y, a, b, h, r, tallest, podH);
+    const a = bh * (0.6 + r(22) * 0.2) * (art?.width ?? 1), b = bh * (0.6 + r(23) * 0.2) * (art?.width ?? 1);
+    drawTower(p, x, y, a, b, h, r, tallest, podH, art);
   }
 }
 
-function drawTower(p, x, y, a, b, h, r, tallest, z0 = 0) {
-  const glass = r(201) < 0.65;
-  const base = glass ? pick(P.glass, r(202)) : pick(P.stone, r(203));
+function drawTower(p, x, y, a, b, h, r, tallest, z0 = 0, art) {
+  const glass = r(201) < (art ? 0.85 : 0.65);
+  const base = glass ? pick(art?.glass ?? P.glass, r(202)) : pick(P.stone, r(203));
   const F = foot(x, y, a, b);
   p.shadow(F, z0 + h);
   const setback = h > p.R * 0.3 && r(204) < 0.45;
@@ -1546,7 +1609,7 @@ export function drawCityTile(ctx, city, x, y, R, opts = {}) {
   const kS = isBig ? kDev : kB;
   let sp = null;
   if (flat && R * kS <= MAX_BIG_RPX) {
-    const key = `${seed}|${cityClass(city.population).id}|${col.join(",")}|${capital ? 1 : 0}|${RpxB.toFixed(3)}|${detail}|${kS.toFixed(4)}|${R}`;
+    const key = `${seed}|${cityClass(city.population).id}|${profileOf(city).key}|${col.join(",")}|${capital ? 1 : 0}|${RpxB.toFixed(3)}|${detail}|${kS.toFixed(4)}|${R}`;
     const paint = (g, k) => paintTile(g, city, R, RpxB, k, detail, col, seed, capital);
     sp = isBig ? getSprite(bigSpriteCache, key, kS, R, paint, BIG_KEEP_MS) : getSprite(spriteCache, key, kS, R, paint);
   }

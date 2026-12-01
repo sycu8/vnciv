@@ -5,6 +5,7 @@
 // promise). A missing file (null) leaves its layers off and their switches harmless.
 import { createModel } from "./model.js";
 import { makeLayers } from "./layers.js";
+import { installRingRoads } from "./ringRoads.js";
 import { tips } from "./tips.js";
 import { t } from "../../i18n.js";
 
@@ -19,6 +20,7 @@ export function install(app) {
   const on = Object.fromEntries(TOGGLES.map((tg) => [tg.id, tg.def]));
   const layers = makeLayers(model, on, { tips, app });
   for (const l of layers) app.registerStaticLayer(l);
+  installRingRoads(app, () => on.roads);
 
   for (const tg of TOGGLES) {
     app.ui.addMapToggle({

@@ -155,6 +155,23 @@ roads: [[cell a, cell b, class, ref]], rail: [[cell a, cell b, tier]], ports: []
 rank, size, passengers: null, x, y, cell, state}], totals}`. Lines are sampled every 2.5 km and snapped to links between
 neighbouring hexes.
 
+## ring-roads.json (lazy, Roads layer)
+
+`{version: 1, segments: [{id, city, name: {vi, en}, status, checked, source, geometrySource, xy: [[x, y], ...]}]}`.
+The pilot city IDs are `uc1999` (Hà Nội), `uc5239` (TP.HCM), `uc3874` (Hải Phòng) and `uc5294` (Đà Nẵng).
+Each segment has one status, either `open` or `construction`. Its `checked` value is the date the status was
+verified (YYYY-MM-DD). `source` links to the status evidence and `geometrySource` links to the traceable geometry.
+
+Run `python -m scripts.build_ring_roads path/to/segments.geojson` to project sourced WGS84 LineStrings. Use one
+GeoJSON feature per segment with `id`, `city`, `vi`, `en`, `status`, `checked`, `source`, and `geometrySource`
+as properties. Split a route at status changes and keep unmapped or planned stretches out of the catalog.
+The map preserves the geometry and gaps in the input. `--output` writes to a different path for review.
+
+The first two routes use the archived `infrastructure.json` links marked CT37 and CT40 (Vành đai 3 in Hà Nội
+and TP.HCM). Generate this limited catalog with `python -m scripts.build_ring_roads web/data/infrastructure.json
+--osm-grid-source ARCHIVE_HTTPS_URL`. Its `approximate: true` segments retain the hex-grid alignment and use
+the extract date as `checked`. The panel identifies both the approximation and the OpenStreetMap vintage.
+
 ## typhoons.json (lazy, motion layer)
 
 `{version, vintage, sources, rules, years: [1981, last], typhoon_kt: 64, storms: [{id, name, season, year, peak_kt,
