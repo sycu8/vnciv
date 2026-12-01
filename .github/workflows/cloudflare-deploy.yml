@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: ae0ac6758991dd2853876bdaa56ba4486f6d8bd4
+  RELEASE_SHA: fbddc8b4cdbc9487ee6a74d419a43c5e1e94b34c
 
 jobs:
   verify:
@@ -27,6 +27,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
       - run: uv run --locked python -m unittest discover -s tests
+      - run: node --test tests/transport.test.mjs
       - run: uv run --locked python -m pipeline check
       - run: uv run --locked python scripts/linkcheck.py
 
@@ -69,7 +70,11 @@ jobs:
           set -o pipefail
           live="$(mktemp -d)"
           site=https://vnciv.orangecloud.vn
-          for item in '/|web/index.html' '/en/|web/en/index.html' '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css'; do
+          for item in '/|web/index.html' '/en/|web/en/index.html' \
+            '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
+            '/data/transport-hubs.json|web/data/transport-hubs.json' \
+            '/data/transport-schedules.json|web/data/transport-schedules.json' \
+            '/transport/airport-longthanh.webp|web/transport/airport-longthanh.webp'; do
             IFS='|' read -r route expected <<< "$item"
             status="$(curl --silent --show-error --location --max-time 20 --retry 3 --retry-delay 4 \
               --proto '=https' --proto-redir '=https' --dump-header "$live/headers" --output "$live/body" \
@@ -83,4 +88,4 @@ jobs:
               exit 1
             fi
           done
-          echo "::notice title=Public smoke test passed::Both language routes and the brand assets match the deployed release."
+          echo "::notice title=Public smoke test passed::Language routes, brand assets and transport files match the deployed release."
