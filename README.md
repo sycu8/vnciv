@@ -18,6 +18,7 @@ Read the terrain, turn on a data lens, and pick a province to see how it compare
 
 - **Read the terrain.** Zoom into Terrain to see forests, plains, fields and modelled neighbourhoods. Turn on roads, railways, ports and airports to see how settlements connect.
 - **Visit notable places.** Browse 128 illustrated landmarks across all 34 provinces and cities. Select a 3D preview in a province panel to zoom to the place and open its details.
+- **Explore transport.** Open the transport panel to see 3D airport and railway station models, airline layers and the Đà Nẵng timetable demo. [Transport guide and data sources](docs/TRANSPORT.md)
 - **Change the lens.** Compare population density, income, or forest cover across provinces. Explore PCI 2025 sub-indices, or switch to hex-level elevation, land cover, population, and typhoon layers.
 - **Consult the advisors.** Open one of twelve advisor views to compare regions and explore economic, demographic, infrastructure, or environmental indicators. The national defence briefing covers spending and personnel at the national level.
 - **Follow the evidence.** Open the encyclopedia to find each dataset's publisher, source table, URL, and file checksum.

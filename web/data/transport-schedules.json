@@ -1,0 +1,18 @@
+{
+  "published": { "air": [], "rail": [] },
+  "demo": {
+    "date": "2026-12-01",
+    "air": [
+      {"carrier":"VN","from":"SGN","to":"DAD"},
+      {"carrier":"VN","from":"DAD","to":"SGN"},
+      {"carrier":"VN","from":"HAN","to":"DAD"},
+      {"carrier":"VJ","from":"SGN","to":"DAD"},
+      {"carrier":"VJ","from":"DAD","to":"SGN"},
+      {"carrier":"VU","from":"SGN","to":"DAD"}
+    ],
+    "rail": [
+      {"id":"DEMO-01","stops":[{"station":"hue","arrival":480,"departure":480},{"station":"lang-co","arrival":540,"departure":545},{"station":"da-nang","arrival":600,"departure":600}]},
+      {"id":"DEMO-02","stops":[{"station":"da-nang","arrival":1400,"departure":1400},{"station":"hue","arrival":1510,"departure":1510}]}
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const source = await readFile(new URL("../web/js/ext/transport/model.js", import.meta.url), "utf8");
+const { airPath, compileTransport, compiledAir, compiledRail, pathPoint, trainPosition } =
+  await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+
+const json = async name => JSON.parse(await readFile(new URL(`../web/data/${name}.json`, import.meta.url)));
+const hubs = await json("transport-hubs");
+const { demo } = await json("transport-schedules");
+const map = compileTransport(hubs);
+
+test("all passenger airports and station illustrations are present", async () => {
+  const existing = await json("infrastructure");
+  assert.deepEqual(map.airports.map(a => a.id).sort(), existing.airports.map(a => a.iata).sort());
+  assert.equal(map.byAirport.get("HAN").province, "01");
+  assert.equal(map.byAirport.get("VCA").province, "92");
+  const states = new Set((await json("world")).states.map(item => item.fips));
+  for (const hub of map.byHub.values()) {
+    assert.ok(states.has(hub.province), hub.id);
+    await readFile(new URL(`../web/transport/${hub.art}.webp`, import.meta.url));
+  }
+});
+
+test("published service is date and source gated", () => {
+  assert.equal(compiledAir(map, demo.air, demo.date, true).length, 0);
+  assert.equal(compiledRail(map, demo.rail, demo.date, true).length, 0);
+  const entry = { ...demo.air[0], fromDate: "2026-12-01", toDate: "2026-12-03", days: [2], source: "https://example.org/timetable" };
+  assert.equal(compiledAir(map, [entry], "2026-12-01", true).length, 1);
+  assert.equal(compiledAir(map, [entry], "2026-12-02", true).length, 0);
+  assert.equal(compiledAir(map, [entry], "2026-12-08", true).length, 0);
+  assert.equal(compiledAir(map, [{ ...entry, source: "" }], "2026-12-01", true).length, 0);
+});
+
+test("reciprocal directions and matching airline routes have separate paths", () => {
+  const from = map.byAirport.get("SGN"), to = map.byAirport.get("DAD");
+  const outbound = airPath(from, to, "VN"), inbound = airPath(to, from, "VN");
+  assert.deepEqual(outbound.points[0], from.xy);
+  assert.deepEqual(outbound.points.at(-1), to.xy);
+  assert.deepEqual(inbound.points[0], to.xy);
+  assert.deepEqual(inbound.points.at(-1), from.xy);
+  assert.notDeepEqual(outbound.points[16], inbound.points[16]);
+  assert.notDeepEqual(outbound.points[16], airPath(from, to, "VJ").points[16]);
+});
+
+test("train position follows cumulative rail distance and holds at stops", () => {
+  const trip = compiledRail(map, demo.rail, demo.date, false).find(trip => trip.id === "DEMO-01");
+  assert.equal(trainPosition(trip, 479), null);
+  const moving = trainPosition(trip, 510);
+  assert.equal(moving.stopped, false);
+  assert.equal(moving.x, pathPoint(trip.segments[0].path, .5).x);
+  const stopped = trainPosition(trip, 542);
+  assert.equal(stopped.stopped, true);
+  assert.equal(stopped.hub.id, "lang-co");
+  assert.ok(trainPosition(trip, 550));
+  assert.equal(trainPosition(trip, 601), null);
+});
+
+test("after midnight counts the preceding service day, and gaps suppress a moving marker", () => {
+  const previous = compiledRail(map, demo.rail, demo.date, false).find(trip => trip.key === "DEMO-02@2026-11-30");
+  assert.equal(trainPosition(previous, 32).stopped, false);
+  assert.equal(trainPosition(previous, 71), null);
+  const gaps = compileTransport({ ...hubs, legs: hubs.legs.filter(leg => leg.from !== "hue") });
+  const [trip] = compiledRail(gaps, [demo.rail[0]], demo.date, false);
+  assert.equal(trip.segments[0].path, null);
+  assert.equal(trainPosition(trip, 510), null);
+  assert.equal(trainPosition(trip, 540).hub.id, "lang-co");
+});
+
+test("a missing timetable value does not manufacture a position", () => {
+  const row = demo.rail[0];
+  const stops = row.stops.map((stop, i) => i === 0 ? { ...stop, departure: null } : stop);
+  const [trip] = compiledRail(map, [{ ...row, stops }], demo.date, false);
+  assert.equal(trainPosition(trip, 510), null);
+  assert.equal(trainPosition(trip, 542).hub.id, "lang-co");
+});

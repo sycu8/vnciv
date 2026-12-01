@@ -305,7 +305,7 @@ export function createEngine(app, { reducedMotion = null } = {}) {
     el.innerHTML = `
       <button type="button" class="mb-play"></button>
       <span class="mb-time" aria-live="off"></span>
-      <input class="mb-scrub" type="range" min="0" max="1" step="any">
+      <input class="mb-scrub" type="range" min="0" max="1" step="any" aria-label="${esc(TXT.clock)}">
       <span class="mb-status"></span>
       <span class="mb-speed" role="group" aria-label="${esc(TXT.speed)}">${SPEEDS.map((k) =>
         `<button type="button" data-k="${k}" aria-pressed="false">${k}x</button>`).join("")}</span>`;

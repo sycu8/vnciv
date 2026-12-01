@@ -1,0 +1,20 @@
+id|name|province|lat|lon|model
+ha-noi|Hà Nội|01|21.0248|105.8411|station-hanoi
+phu-ly|Phủ Lý|37|20.5400|105.9126|station-local
+ninh-binh|Ninh Bình|37|20.2444|105.9696|station-local
+thanh-hoa|Thanh Hóa|38|19.8077|105.7654|station-local
+vinh|Vinh|40|18.6795|105.6637|station-local
+dong-hoi|Đồng Hới|44|17.4652|106.5992|station-local
+dong-ha|Đông Hà|44|16.8150|107.0999|station-local
+hue|Huế|46|16.4519|107.5793|station-hue
+lang-co|Lăng Cô|46|16.2404|108.0406|station-local
+da-nang|Đà Nẵng|48|16.0716|108.2062|station-danang
+tam-ky|Tam Kỳ|48|15.5648|108.4713|station-local
+quang-ngai|Quảng Ngãi|51|15.1197|108.7916|station-local
+dieu-tri|Diêu Trì|52|13.8287|109.1536|station-local
+tuy-hoa|Tuy Hòa|66|13.0873|109.2944|station-local
+nha-trang|Nha Trang|56|12.2496|109.1835|station-local
+thap-cham|Tháp Chàm|56|11.5859|108.9470|station-local
+binh-thuan|Bình Thuận|68|10.9553|108.0362|station-local
+bien-hoa|Biên Hòa|75|10.9456|106.8281|station-local
+sai-gon|Sài Gòn|79|10.7828|106.6771|station-hanoi
