@@ -172,7 +172,7 @@ export function install(app) {
     routeId = tripKey = null;
     follow = false;
     app.ui.setMapToggle(item.kind === "airport" ? AIRPORTS : STATIONS, true);
-    if (item.kind === "airport" && !airlineFiltersSet) enableAirlines(routes);
+    if (item.kind === "airport" && !airlineFiltersSet) enableSourceAirlines();
     open();
     if (move && item.xy && !frameAirport()) app.flyTo(...item.xy, Math.max(8, app.cam.scale));
     refresh();
@@ -181,6 +181,10 @@ export function install(app) {
 
   function enableAirlines(list) {
     for (const code of new Set(list.map(route => route.carrier))) app.ui.setMapToggle(airLayer(code), true);
+  }
+
+  function enableSourceAirlines() {
+    enableAirlines(mode === "published" ? schedules?.published?.air ?? [] : routes);
   }
 
   function frameAirport() {
@@ -261,7 +265,7 @@ export function install(app) {
     direction = ["in", "out"].includes(params.direction) ? params.direction : "both";
     follow = false;
     if (params.airFilter === "1") airlineFiltersSet = true;
-    if (hub?.kind === "airport" && !airlineFiltersSet) enableAirlines(routes);
+    if ((hub?.kind === "airport" || routeId) && !airlineFiltersSet) enableSourceAirlines();
     const route = selectedFlight();
     airportMapOnly = hub?.kind === "airport" && !route && params.map === "1";
     if (airportMapOnly || (route && app.isMobile())) hidePane();
@@ -343,10 +347,8 @@ export function install(app) {
       tripKey = routeId = null;
       follow = false;
       compile();
-      if (hub?.kind === "airport") {
-        if (!airlineFiltersSet) enableAirlines(routes);
-        frameAirport();
-      }
+      enableSourceAirlines();
+      frameAirport();
       refresh();
     }
     if (target.dataset.act === "follow") {
@@ -381,7 +383,7 @@ export function install(app) {
       tripKey = routeId = null;
       follow = false;
       compile();
-      if (!airlineFiltersSet) enableAirlines(routes);
+      if (!airlineFiltersSet && hub?.kind === "airport") enableSourceAirlines();
       frameAirport();
     }
     if (input.id === "transport-hub" && input.value) focusHub(data.byHub.get(input.value));
