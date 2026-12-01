@@ -560,6 +560,12 @@ body.vnciv .ml-row.on .ml-switch { background: var(--brand-dark-accent); }
 
 /* Transport panel and layer controls. */
 body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(--panel-2); }
+.transport-demo-badge {
+  position: fixed; z-index: 12; right: calc(var(--gap) + env(safe-area-inset-right));
+  top: calc(var(--topbar-h) + var(--gap) + env(safe-area-inset-top)); padding: 6px 10px;
+  border-radius: var(--radius); background: var(--brand-midnight); color: var(--brand-paper);
+  font-size: var(--fs-1); font-weight: var(--fw-3); pointer-events: none;
+}
 .transport-panel h2 { margin: 0; font-size: var(--fs-4); }
 .transport-panel h3 { margin: 0 0 6px; font-size: var(--fs-3); }
 .transport-panel p { margin: 6px 0; font-size: var(--fs-2); }
@@ -592,6 +598,7 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
 .transport-panel .transport-row { display: grid; width: 100%; justify-items: start; gap: 3px; margin: 4px 0; text-align: left; }
 .transport-panel button[aria-pressed="true"] { border-color: var(--brand-dark-accent); }
 @media (max-width: 768px) {
+  body.motion-on .transport-demo-badge { top: calc(var(--topbar-h) + 152px + env(safe-area-inset-top)); }
   body.vnciv .transport-panel.app-dock-right {
     top: auto; left: 0; right: 0; bottom: var(--bottom-bar); width: auto; max-width: none;
     height: min(54dvh, 480px); z-index: 20; border-radius: 20px 20px 0 0;

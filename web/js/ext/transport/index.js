@@ -18,6 +18,11 @@ export function install(app) {
   let pane = null, demo = false, date = scheduleDate(), direction = "both";
   let hub = null, routeId = null, tripKey = null, follow = false, followFrame = 0;
   let wanted = null;
+  const demoBadge = document.createElement("span");
+  demoBadge.className = "transport-demo-badge";
+  demoBadge.textContent = t("Demo data");
+  demoBadge.hidden = true;
+  document.body.append(demoBadge);
   const toggles = [
     [AIRPORTS, t("3D airports"), "✈"],
     ...Object.keys(CARRIERS).map(code => [airLayer(code), CARRIERS[code].name, "✈"]),
@@ -239,6 +244,7 @@ export function install(app) {
   }
 
   function renderPanel() {
+    demoBadge.hidden = !demo || !!pane || !(visibleRoutes().length || (on.has(TRAINS) && trips.length));
     if (!pane) return;
     const oldTop = pane.scrollTop;
     const active = pane.contains(document.activeElement) ? document.activeElement : null;
