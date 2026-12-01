@@ -1,19 +1,25 @@
 # Nhật ký cập nhật VNciv
 
-## 01/12/2026 · Hồ sơ tỉnh, thành và cả nước
+## 01/12/2026 · Hồ sơ thống kê và bản đồ giao thông
 
-- Thêm trang **Cả nước** với các chỉ tiêu chính, dân số 2020–2025, 10 nhóm cây trồng và danh sách 34 tỉnh, thành có liên kết mở bản đồ.
-- Hồ sơ từng tỉnh, thành bổ sung diện tích, mật độ, tỷ lệ dân thành thị và 35 chỉ tiêu về dân số, kinh tế, đời sống, văn hóa, môi trường và PCI.
-- Bổ sung 24 chỉ tiêu toàn quốc và cơ cấu GDP theo khu vực kinh tế từ Niên giám 2025. Các bảng ghi rõ khoảng giá trị cấp tỉnh, trường hợp chỉ có số cả nước và trường hợp địa phương không có trong bảng.
-- Báo cáo Tổng GRDP hiển thị đúng bảng xếp hạng và đơn vị đồng Việt Nam.
+### Hồ sơ tỉnh, thành và cả nước
 
-## 01/12/2026 · Bản đồ giao thông
+- Cả **34 tỉnh, thành** có hồ sơ hiển thị 35 chỉ tiêu, kèm năm và nguồn. Bổ sung diện tích, mật độ, tỷ lệ dân thành thị, thông tin trước sắp xếp và dân số từng năm từ 2020 đến 2025. [Xem hồ sơ TP.HCM](https://vnciv.orangecloud.vn/#state=79)
+- Trang **Cả nước** có thêm 24 chỉ tiêu từ Niên giám 2025, GDP theo khu vực kinh tế, 10 nhóm cây trồng và danh sách mở nhanh hồ sơ từng tỉnh, thành. Ghi riêng GDP công bố và tổng GRDP của các địa phương. [Mở trang Cả nước](https://vnciv.orangecloud.vn/#pedia=Country%20overview)
+- Sửa bảng xếp hạng Tổng GRDP để hiển thị đúng chỉ tiêu và đơn vị đồng Việt Nam. Bảng cây trồng ghi rõ trường hợp địa phương không có trong bảng hoặc chỉ có số cả nước. Năm nhóm hiện chỉ có số cả nước trong bộ nguồn đã đối chiếu gồm cà phê, hồ tiêu, điều, cao su và chuối.
 
-- Thêm lớp 3D cho 26 sân bay dân dụng trong danh mục đã đối chiếu. Sửa địa giới của Nội Bài và sân bay Cần Thơ.
-- Mở danh mục 200 ga và điểm dừng. Có 138 vị trí trên bản đồ và 52 hành trình trong bản lưu lịch tàu 22/09/2026.
-- Bổ sung bộ kiểm tra lịch công bố theo nguồn và ngày hiệu lực. Bản mô phỏng Đà Nẵng giữ nhãn riêng. [Nguồn và phạm vi dữ liệu](docs/TRANSPORT.md)
-- Đường bay được chọn hiện thành đường nối thẳng theo màu hãng, có mũi tên và thẻ tên, mã sân bay ở hai đầu. Bảng giao thông thu lại khi chọn tuyến trên điện thoại.
-- Bấm ghim sân bay để thấy mạng bay trong nước với mũi tên từng chiều. Danh sách đến, đi và bộ lọc nằm trong phần chi tiết. Bản lưu OpenFlights bổ sung 118 tuyến một chiều qua 19 sân bay đến tháng 06/2014.
+### Hàng không và đường sắt
+
+- Thêm mô hình 3D cho **26 sân bay dân dụng** trong danh mục đã đối chiếu. Sửa cách gán địa phương để Nội Bài thuộc Hà Nội và sân bay Cần Thơ thuộc TP Cần Thơ.
+- **Bấm ghim sân bay một lần** để xem các tuyến đến và đi. Màu đường phân biệt hãng, mũi tên thể hiện một hoặc hai chiều. Khi chọn một tuyến, bản đồ vẽ đường nối thẳng và hiện tên, mã sân bay ở hai đầu. Danh sách và bộ lọc nằm trong thẻ chi tiết. [Xem ví dụ sân bay Vinh](https://vnciv.orangecloud.vn/#transport=historical%3D1%26hub%3Dairport-VII%26map%3D1%26quick%3D1%26auto%3D1)
+- Bổ sung bản lưu OpenFlights tháng 06/2014 với **118 tuyến một chiều qua 19 sân bay**. Chế độ một chạm có tuyến lưu trữ của Vietnam Airlines và Vietjet. Giao diện hỗ trợ Vietravel Airlines.
+- Mở danh mục **200 ga và điểm dừng**, với 138 vị trí hiển thị trên bản đồ. Bản lưu ngày 22/09/2026 có 52 hành trình và vị trí đoàn tàu ước tính theo lịch trên các đoạn ray có dữ liệu. [Nguồn và phạm vi dữ liệu](docs/TRANSPORT.md)
+- Bộ nhập lịch kiểm tra nguồn và ngày hiệu lực. Lịch khai thác hiện hành của ba hãng còn thiếu nguồn đã xác minh. Kịch bản mô phỏng Đà Nẵng có nhãn riêng.
+
+### Kiểm thử và phát hành
+
+- CI đã xanh, gồm kiểm thử tự động, kiểm tra dữ liệu, bản dịch và liên kết nguồn. Khi GitHub giới hạn trang xem trước, CI kiểm tra trực tiếp tệp nguồn ở cùng mã commit. Hồ sơ và bản đồ đã được kiểm thử trên điện thoại và máy tính, bằng tiếng Việt và tiếng Anh. [Kết quả CI](https://github.com/sycu8/vnciv/actions/runs/46577856855)
+- Cloudflare xác nhận bản production `52e8167` nhận 100% lưu lượng. Kiểm tra HTTP công khai từ GitHub Actions gặp thử thách xác minh của Cloudflare. [Kết quả triển khai](https://github.com/sycu8/vnciv/actions/runs/46577873133/job/142405092134)
 
 ## 30/11/2026 · Mô hình 3D cho các địa điểm nổi bật
 
