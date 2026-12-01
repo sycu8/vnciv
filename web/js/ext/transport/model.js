@@ -3,6 +3,11 @@ export const CARRIERS = {
   VJ: { name: "Vietjet", color: "#b13720", dash: [8, 4] },
   VU: { name: "Vietravel Airlines", color: "#783bb0", dash: [2, 5] },
 };
+const EXTRA_COLORS = ["#087a60", "#88451c", "#3d55ad", "#a52274", "#4d6247", "#5a4e90"];
+
+export function airlineStyle(code, name = code, order = 0) {
+  return CARRIERS[code] ?? { name, color: EXTRA_COLORS[order % EXTRA_COLORS.length], dash: [10, 3, 2, 3] };
+}
 
 export const airLayer = (code) => `air-${code.toLowerCase()}`;
 export const hubKey = (hub) => `${hub.kind}-${hub.id}`;
@@ -37,11 +42,11 @@ export function pathPoint(path, fraction) {
   return { x: x + (u - x) * part, y: y + (v - y) * part, angle: Math.atan2(v - y, u - x) };
 }
 
-export function airPath(from, to, carrier) {
+export function airPath(from, to, carrier, carriers = CARRIERS) {
   const [x, y] = from.xy, [u, v] = to.xy;
   const dx = u - x, dy = v - y;
   // The sign flips with direction, so reciprocal routes draw on opposite sides.
-  const bend = .10 + .075 * Object.keys(CARRIERS).indexOf(carrier);
+  const bend = .10 + .058 * Object.keys(carriers).indexOf(carrier);
   return makePath(Array.from({ length: 33 }, (_, i) => {
     const t = i / 32, bulge = 4 * t * (1 - t) * bend;
     return [x + dx * t - dy * bulge, y + dy * t + dx * bulge];
@@ -54,31 +59,40 @@ export function compileTransport(hubs) {
   const byAirport = new Map(airports.map(hub => [hub.id, hub]));
   const byStation = new Map(stations.map(hub => [hub.id, hub]));
   const byHub = new Map([...airports, ...stations].map(hub => [hubKey(hub), hub]));
-  const order = new Map(stations.map((hub, index) => [hub.id, index]));
-  const byLeg = new Map(hubs.legs.map(leg => [leg.from, leg]));
+  const neighbours = new Map(stations.map(hub => [hub.id, []]));
+  for (const leg of hubs.legs) {
+    neighbours.get(leg.from).push([leg.to, leg.points]);
+    neighbours.get(leg.to).push([leg.from, [...leg.points].reverse()]);
+  }
   const paths = new Map();
 
   function railPath(from, to) {
     const key = `${from}/${to}`;
     if (paths.has(key)) return paths.get(key);
-    const a = order.get(from), b = order.get(to);
-    if (a == null || b == null || a === b) return null;
-    const start = Math.min(a, b), end = Math.max(a, b);
-    const points = [];
-    for (let i = start; i < end; i++) {
-      const leg = byLeg.get(stations[i].id);
-      if (leg?.to !== stations[i + 1].id) {
-        paths.set(key, null);
-        return null;
+    if (!neighbours.has(from) || !neighbours.has(to) || from === to) return null;
+    const queue = [from], seen = new Map([[from, null]]);
+    for (const station of queue) {
+      if (station === to) break;
+      for (const [next, points] of neighbours.get(station)) {
+        if (seen.has(next)) continue;
+        seen.set(next, [station, points]);
+        queue.push(next);
       }
-      points.push(...(i > start ? leg.points.slice(1) : leg.points));
     }
-    const path = makePath(a < b ? points : points.reverse());
+    const chain = [];
+    for (let station = to; seen.get(station);) {
+      const [before, points] = seen.get(station);
+      chain.push(points);
+      station = before;
+    }
+    const points = chain.reverse().flatMap((part, index) => index ? part.slice(1) : part);
+    const path = points.length >= 2 ? makePath(points) : null;
     paths.set(key, path);
     return path;
   }
 
-  return { airports, stations, byAirport, byStation, byHub, railPath, legs: hubs.legs.map(leg => makePath(leg.points)) };
+  return { airports, stations, byAirport, byStation, byHub, railPath, sources: hubs.sources,
+           legs: hubs.legs.map(leg => makePath(leg.points)) };
 }
 
 function scheduleEntry(row, date, dateRequired) {
@@ -86,22 +100,28 @@ function scheduleEntry(row, date, dateRequired) {
     && (!row.days || row.days.includes(new Date(`${date}T00:00:00Z`).getUTCDay())));
 }
 
-export function compiledAir(transport, entries, date, published) {
+export function compiledAir(transport, entries, date, published, carriers = CARRIERS) {
   const routes = new Map();
   for (const row of entries ?? []) {
-    if (!Object.hasOwn(CARRIERS, row.carrier) || !scheduleEntry(row, date, published)) continue;
+    if (!Object.hasOwn(carriers, row.carrier) || !scheduleEntry(row, date, published)) continue;
     const from = transport.byAirport.get(row.from), to = transport.byAirport.get(row.to);
-    if (!from || !to || from === to) continue;
+    if (!from || !to || from === to || (published && [from, to].some(hub => hub.status !== "scheduled"))) continue;
     const id = `${row.carrier}-${row.from}-${row.to}`;
-    if (!routes.has(id)) routes.set(id, { ...row, id, from, to, path: airPath(from, to, row.carrier) });
+    if (!routes.has(id)) routes.set(id, { ...row, id, from, to, path: airPath(from, to, row.carrier, carriers),
+                                        style: carriers[row.carrier], flights: [] });
+    if (row.flight && Number.isInteger(row.departure) && Number.isInteger(row.arrival)) {
+      routes.get(id).flights.push(row);
+    }
   }
+  for (const route of routes.values()) route.flights.sort((a, b) => a.departure - b.departure);
   return [...routes.values()];
 }
 
 export function compiledRail(transport, entries, date, published) {
   const trips = [];
-  // A train after midnight may still belong to the previous service day.
-  for (const dayOffset of [-1, 0]) {
+  // Long trains can still be running two calendar days after departure.
+  const longest = Math.max(0, ...(entries ?? []).map(row => row.stops?.at(-1)?.departure ?? 0));
+  for (let dayOffset = -Math.floor(longest / 1440); dayOffset <= 0; dayOffset++) {
     const serviceDate = scheduleDate(dayOffset, date);
     const time = (minute) => Number.isInteger(minute) && minute >= 0 ? minute + dayOffset * 1440 : null;
     for (const row of entries ?? []) {
@@ -112,7 +132,7 @@ export function compiledRail(transport, entries, date, published) {
         departure: time(stop.departure),
       }));
       if (stops.length < 2 || stops.some(stop => !stop.hub)) continue;
-      if (stops[0].departure >= 1440 || (dayOffset === -1 && !stops.some(stop => stop.departure != null && stop.departure >= 0))) continue;
+      if (stops[0].departure >= 1440 || (dayOffset < 0 && !stops.some(stop => stop.departure != null && stop.departure >= 0))) continue;
       const segments = stops.slice(1).map((to, i) => {
         const from = stops[i];
         return { from, to, path: transport.railPath(from.hub.id, to.hub.id) };
@@ -128,7 +148,7 @@ export function trainPosition(trip, minute) {
   if ((trip.stops[0].arrival != null && minute < trip.stops[0].arrival)
       || (end.departure != null && minute > end.departure)) return null;
   for (const stop of trip.stops) {
-    if (stop.arrival != null && stop.departure != null && stop.arrival <= minute && minute <= stop.departure) {
+    if (stop.hub.xy && stop.arrival != null && stop.departure != null && stop.arrival <= minute && minute <= stop.departure) {
       return { x: stop.hub.xy[0], y: stop.hub.xy[1], angle: 0, stopped: true, hub: stop.hub };
     }
   }

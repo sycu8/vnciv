@@ -18,6 +18,8 @@ PRODUCES = ["infrastructure.json", "hubs.json"]
 
 SAMPLE_KM = 2.5
 SITE_RINGS = 3
+# The five-kilometre map grid crosses these province borders. Use the airport locality from OurAirports.
+AIRPORT_PROVINCES = {"HAN": "01", "VCA": "92"}
 # Airport names as they are written locally (tone marks), on the English page too; OurAirports writes most plain.
 AIRPORT_NAMES = {
     "VVCR": "Cam Ranh International Airport / Cam Ranh Air Base",
@@ -213,10 +215,11 @@ def build() -> None:
         cell = nearest_land(grid, owner, grid.cell_at(x, y))
         if cell < 0:
             continue
+        province = AIRPORT_PROVINCES.get(pt["iata"], world["states"][owner[cell]])
         airports.append({"id": pt["id"], "name": AIRPORT_NAMES.get(pt["icao"], pt["name"]), "icao": pt["icao"], "iata": pt["iata"],
                          "rank": len(airports) + 1, "size": pt["kind"], "passengers": None, "year": None,
                          "status": "operating", "x": round(x, 1), "y": round(y, 1), "cell": cell,
-                         "county": None, "cbsa": None, "state": abbr[world["states"][owner[cell]]]})
+                         "county": None, "cbsa": None, "state": abbr[province]})
     write_web("infrastructure.json", {
         "version": 1,
         "vintage": {"roads": osm_p["vintage"], "rail": osm_p["vintage"], "airports": air_p["vintage"]},

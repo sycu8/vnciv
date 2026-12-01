@@ -1,5 +1,11 @@
 # Nhật ký cập nhật VNciv
 
+## 01/12/2026 · Bản đồ giao thông
+
+- Thêm lớp 3D cho 26 sân bay dân dụng trong danh mục đã đối chiếu. Sửa địa giới của Nội Bài và sân bay Cần Thơ.
+- Mở danh mục 200 ga và điểm dừng. Có 138 vị trí trên bản đồ và 52 hành trình trong bản lưu lịch tàu 22/09/2026.
+- Bổ sung bộ kiểm tra lịch công bố theo nguồn và ngày hiệu lực. Bản mô phỏng Đà Nẵng giữ nhãn riêng. [Nguồn và phạm vi dữ liệu](docs/TRANSPORT.md)
+
 ## 30/11/2026 · Mô hình 3D cho các địa điểm nổi bật
 
 VNciv mở rộng từ 6 lên **128 địa điểm tiêu biểu trên cả 34 tỉnh, thành phố**. Mỗi tỉnh, thành có từ 3 đến 6 địa điểm, từ công trình kiến trúc và di tích đến cảnh quan tự nhiên.

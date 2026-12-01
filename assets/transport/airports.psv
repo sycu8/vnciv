@@ -1,23 +1,27 @@
-code|name|province|model
-BMV|Buôn Ma Thuột|66|airport-regional
-CAH|Cà Mau|96|airport-regional
-CXR|Cam Ranh|56|airport-regional
-DAD|Đà Nẵng|48|airport-danang
-DIN|Điện Biên Phủ|11|airport-regional
-DLI|Liên Khương|68|airport-regional
-HAN|Nội Bài|01|airport-noibai
-HPH|Cát Bi|31|airport-regional
-HUI|Phú Bài|46|airport-regional
-PQC|Phú Quốc|91|airport-island
-PXU|Pleiku|52|airport-regional
-SGN|Tân Sơn Nhất|79|airport-tansonnhat
-TBB|Đồng Tác|66|airport-regional
-THD|Thọ Xuân|38|airport-regional
-UIH|Phù Cát|52|airport-regional
-VCA|Cần Thơ|92|airport-regional
-VCL|Chu Lai|48|airport-regional
-VCS|Côn Đảo|79|airport-island
-VDH|Đồng Hới|44|airport-regional
-VDO|Vân Đồn|22|airport-regional
-VII|Vinh|40|airport-regional
-VKG|Rạch Giá|91|airport-regional
+code|name|province|model|status|iata|ident|lat|lon
+BMV|Buôn Ma Thuột|66|airport-regional|scheduled|BMV|VVBM|12.668299675|108.120002747
+CAH|Cà Mau|96|airport-regional|scheduled|CAH|VVCM|9.177667|105.177778
+CXR|Cam Ranh|56|airport-regional|scheduled|CXR|VVCR|11.9982|109.219002
+DAD|Đà Nẵng|48|airport-danang|scheduled|DAD|VVDN|16.0439|108.198997
+DIN|Điện Biên Phủ|11|airport-regional|scheduled|DIN|VVDB|21.3974990845|103.008003235
+DLI|Liên Khương|68|airport-regional|scheduled|DLI|VVDL|11.750556|108.366997
+HAN|Nội Bài|01|airport-noibai|scheduled|HAN|VVNB|21.221201|105.806999
+HPH|Cát Bi|31|airport-regional|scheduled|HPH|VVCI|20.817428|106.724315
+HUI|Phú Bài|46|airport-regional|scheduled|HUI|VVPB|16.400581|107.704094
+LTH|Long Thành|75|airport-longthanh|construction|LTH|VN-0018|10.772842|107.040596
+PQC|Phú Quốc|91|airport-island|scheduled|PQC|VVPQ|10.169783|103.99353
+PXU|Pleiku|52|airport-regional|scheduled|PXU|VVPK|14.004500389099121|108.01699829101562
+SGN|Tân Sơn Nhất|79|airport-tansonnhat|scheduled|SGN|VVTS|10.8188|106.652
+SQH|Nà Sản|14|airport-regional|no-schedule|SQH|VVNS|21.215301|104.032803
+TBB|Đồng Tác|66|airport-regional|scheduled|TBB|VVTH|13.0496|109.334
+THD|Thọ Xuân|38|airport-regional|scheduled|THD|VVTX|19.901667|105.467778
+UIH|Phù Cát|52|airport-regional|scheduled|UIH|VVPC|13.955|109.042
+VCA|Cần Thơ|92|airport-regional|scheduled|VCA|VVCT|10.083397|105.709371
+VCL|Chu Lai|48|airport-regional|scheduled|VCL|VVCA|15.4033|108.706001
+VCS|Côn Đảo|79|airport-island|scheduled|VCS|VVCS|8.73183|106.633003
+VDH|Đồng Hới|44|airport-regional|scheduled|VDH|VVDH|17.515|106.590556
+VDO|Vân Đồn|22|airport-regional|scheduled|VDO|VVVD|21.120693|107.41539
+VII|Vinh|40|airport-regional|scheduled|VII|VVVH|18.7376003265|105.67099762
+VKG|Rạch Giá|91|airport-regional|scheduled|VKG|VVRG|9.95802997234|105.132379532
+VN-0085|Phan Thiết|68|airport-regional|no-schedule||VN-0085|10.999334|108.23164
+VTG|Vũng Tàu|79|airport-regional|no-schedule|VTG|VVVT|10.375093|107.096185

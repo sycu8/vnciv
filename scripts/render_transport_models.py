@@ -27,6 +27,11 @@ def airport(model, kind):
             model.roof(x, -1.24, .97, 2.27, 1.65, .59, "glass", gable=True)
     elif kind == "noibai":
         model.rings("Terminal roof", [(0,-1.24,.94,4.25,1.32),(0,-1.24,1.32,3.76,.94)], "white", 8)
+    elif kind == "longthanh":
+        model.rings("Central terminal roof", [(0,-1.24,1,3.33,1.12),(0,-1.24,1.66,1.62,.65),
+                                              (0,-1.24,1.96,.38,.26)], "white", 12)
+        for x in (-2.25, 2.25):
+            model.roof(x, -1.08, .96, 1.9, 1.83, .30, "white")
     else:
         roof = "tile" if kind == "island" else "glass" if kind == "regional" else "ash"
         model.roof(0, -1.24, .98, width + .35, 1.72, .46, roof)
@@ -61,7 +66,7 @@ def station(model, kind):
 def render():
     scene, camera = setup_scene()
     names = {
-        "airport": ("regional", "island", "danang", "noibai", "tansonnhat"),
+        "airport": ("regional", "island", "danang", "noibai", "tansonnhat", "longthanh"),
         "station": ("local", "danang", "hanoi", "hue"),
     }
     with tempfile.TemporaryDirectory(prefix="vnciv-transport-") as tmp:

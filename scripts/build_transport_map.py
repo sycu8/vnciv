@@ -15,7 +15,10 @@ from sys import path
 ROOT = Path(__file__).resolve().parents[1]
 path.insert(0, str(ROOT))
 
-from pipeline.core.geo import MapProjection
+from pipeline.core.geo import MapProjection, Shape, geojson_rings
+from pipeline.sources import vn_admin_units
+from pipeline.sources.vn_geo_admin import CON_DAO
+from scripts.prepare_transport_catalog import AIR_SOURCE, STATIONS_SOURCE
 
 DATA = ROOT / "web" / "data"
 ASSETS = ROOT / "assets" / "transport"
@@ -92,22 +95,80 @@ def rail_legs(stations, graph):
     return legs
 
 
+def province_boundaries(project):
+    grouped = defaultdict(list)
+    data = json.loads((ROOT / "tests/fixtures/gb_adm1.geojson").read_text(encoding="utf-8"))
+    for feature in data["features"]:
+        name = feature["properties"]["shapeName"].strip()
+        old = CON_DAO if vn_admin_units.fold(name) == "condao" else vn_admin_units.former_code(name)
+        grouped[vn_admin_units.NEW_OF[old]].extend(
+            [project(*point) for point in ring] for ring in geojson_rings(feature["geometry"])
+        )
+    return [(code, Shape(rings)) for code, rings in grouped.items()]
+
+
+def split_leg(points, rows):
+    distance = [0]
+    for a, b in pairwise(points):
+        distance.append(distance[-1] + math.dist(a, b))
+    lo, hi = (int(rows[index]["meters"]) for index in (0, -1))
+    ends = []
+    for row in rows:
+        target = distance[-1] * (int(row["meters"]) - lo) / (hi - lo)
+        for i in range(1, len(points)):
+            if distance[i] >= target or i == len(points) - 1:
+                start, end = points[i - 1], points[i]
+                span = distance[i] - distance[i - 1]
+                frac = (target - distance[i - 1]) / span if span else 0
+                xy = tuple(round(a + (b - a) * frac, 4) for a, b in zip(start, end))
+                ends.append((row, i, xy))
+                break
+    for (a, i, start), (b, j, end) in pairwise(ends):
+        between = list(dict.fromkeys([start, *points[i:j], end]))
+        if len(between) > 1:
+            yield {"from": a["id"], "to": b["id"], "points": between}
+
+
+def expand_stations(anchors, base_legs, boundaries):
+    catalog = source_rows("north-south")
+    order = {row["id"]: i for i, row in enumerate(catalog)}
+    by_id = {row["id"]: {**row, "meters": int(row["meters"]), "art": "station-local", "province": None,
+                        "xy": None, "location": "unmapped"} for row in catalog}
+    for station in anchors:
+        by_id[station["id"]].update(station, location="anchor")
+    legs = []
+    for base in base_legs:
+        start, end = order[base["from"]], order[base["to"]]
+        for leg in split_leg(base["points"], catalog[start:end + 1]):
+            legs.append(leg)
+            for name, point in (("from", leg["points"][0]), ("to", leg["points"][-1])):
+                station = by_id[leg[name]]
+                if station["location"] == "anchor":
+                    continue
+                province = next((code for code, shape in boundaries if shape.contains(*point)), None)
+                station.update(xy=point, province=province, location="estimated")
+    return list(by_id.values()), legs
+
+
 def build(rail_file):
     world = json.loads((DATA / "world.json").read_text(encoding="utf-8"))
     projection = world["projection"]
     project = MapProjection(projection["min_x"], projection["max_y"], projection["margin"])
-    infrastructure = json.loads((DATA / "infrastructure.json").read_text(encoding="utf-8"))
-    by_code = {a["iata"]: a for a in infrastructure["airports"]}
     airports = [{
         "id": row["code"], "name": row["name"], "province": row["province"], "art": row["model"],
-        "xy": [by_code[row["code"]]["x"], by_code[row["code"]]["y"]], "icao": by_code[row["code"]]["icao"],
+        "xy": [round(value, 4) for value in project(float(row["lon"]), float(row["lat"]))],
+        "iata": row["iata"] or None, "ident": row["ident"], "status": row["status"],
     } for row in source_rows("airports")]
-    stations = stations_for(project)
-    legs = rail_legs(stations, build_graph(rail_file, project))
-    result = {"airports": airports, "stations": stations, "legs": legs}
+    anchors = stations_for(project)
+    base_legs = rail_legs(anchors, build_graph(rail_file, project))
+    stations, legs = expand_stations(anchors, base_legs, province_boundaries(project))
+    schedules = json.loads((DATA / "transport-schedules.json").read_text(encoding="utf-8"))
+    stations.extend({"id": ident, "name": name, "xy": None, "province": None, "art": "station-local",
+                     "location": "unmapped"} for ident, name in schedules["archive"]["stations"].items())
+    result = {"airports": airports, "stations": stations, "legs": legs,
+              "sources": {"airports": AIR_SOURCE, "stations": STATIONS_SOURCE}}
     (DATA / "transport-hubs.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{len(airports)} airports, {len(stations)} stations, {len(legs)} connected rail segments")
-    print("Connected:", ", ".join(f"{leg['from']}/{leg['to']}" for leg in legs))
+    print(f"{len(airports)} airports, {len(stations)} stations, {sum(s['xy'] is not None for s in stations)} on the map, {len(legs)} connected rail segments")
 
 
 if __name__ == "__main__":

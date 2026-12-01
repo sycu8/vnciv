@@ -1,11 +1,16 @@
 import { esc } from "../../format.js";
 import { placeName, t } from "../../i18n.js";
 import { artUrl, distanceToPath, drawFlights, drawHubs, drawRoute, drawTrain, drawTrip, hubGeometry, inView, TRACK } from "./draw.js";
-import { airLayer, CARRIERS, compiledAir, compiledRail, compileTransport, hubKey, scheduleDate, trainPosition } from "./model.js";
+import { airLayer, airlineStyle, CARRIERS, compiledAir, compiledRail, compileTransport, hubKey, scheduleDate, trainPosition } from "./model.js";
 
 const AIRPORTS = "airports-3d";
 const STATIONS = "stations-3d";
 const TRAINS = "rail-scheduled";
+const AIRPORT_STATUS = {
+  scheduled: () => t("Scheduled passenger airport in the source"),
+  "no-schedule": () => t("No scheduled passenger service in the source"),
+  construction: () => t("Listed as under construction in the source"),
+};
 const title = (hub) => hub.kind === "airport"
   ? t("Airport {name}", { name: hub.name })
   : t("{name} station", { name: hub.name });
@@ -13,9 +18,10 @@ const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || "") && Number.isFi
 
 export function install(app) {
   const on = new Set(), images = new Map();
+  const carriers = { ...CARRIERS };
   let data = null, loading = null, loaded = false, revision = 0, hubRevision = 0;
   let schedules = null, routes = [], trips = [];
-  let pane = null, demo = false, date = scheduleDate(), direction = "both";
+  let pane = null, demo = false, archived = false, date = scheduleDate(), direction = "both";
   let hub = null, routeId = null, tripKey = null, follow = false, followFrame = 0;
   let wanted = null;
   const demoBadge = document.createElement("span");
@@ -36,6 +42,13 @@ export function install(app) {
         loaded = true;
         if (hubs) data = compileTransport(hubs);
         schedules = services;
+        for (const [code, name] of Object.entries(schedules?.published?.carriers ?? {})) {
+          if (!/^[A-Z0-9]{2}$/.test(code) || Object.hasOwn(carriers, code)) continue;
+          carriers[code] = airlineStyle(code, name, Object.keys(carriers).length);
+          const control = [airLayer(code), name, "✈"];
+          toggles.push(control);
+          addToggle(control);
+        }
         compile();
         if (wanted) restore(wanted);
         renderPanel();
@@ -46,10 +59,10 @@ export function install(app) {
   }
 
   function compile() {
-    const dataset = demo ? schedules?.demo : schedules?.published;
-    const displayDate = demo && schedules?.demo?.date ? schedules.demo.date : date;
-    routes = data ? compiledAir(data, dataset?.air, displayDate, !demo) : [];
-    trips = data ? compiledRail(data, dataset?.rail, displayDate, !demo) : [];
+    const dataset = demo ? schedules?.demo : archived ? schedules?.archive : schedules?.published;
+    const displayDate = dataset?.date ?? date;
+    routes = data ? compiledAir(data, dataset?.air, displayDate, !demo, carriers) : [];
+    trips = data ? compiledRail(data, dataset?.rail, displayDate, !demo && !archived) : [];
     revision++;
     app.motion.refresh();
     app.requestDraw();
@@ -60,10 +73,11 @@ export function install(app) {
       || (direction !== "in" && route.from === hub) || (direction !== "out" && route.to === hub)));
   }
 
-  function visibleHubs() {
+  function visibleHubs(radius) {
     if (!data) return [];
     const airPoints = on.has(AIRPORTS) ? data.airports : [...new Set(visibleRoutes().flatMap(route => [route.from, route.to]))];
-    const railPoints = on.has(STATIONS) ? data.stations : [];
+    const railPoints = on.has(STATIONS) ? data.stations.filter(station => station.xy
+      && (radius >= 6 || station.art !== "station-local" || station === hub)) : [];
     return airPoints.concat(railPoints);
   }
 
@@ -120,7 +134,7 @@ export function install(app) {
     follow = false;
     app.ui.setMapToggle(item.kind === "airport" ? AIRPORTS : STATIONS, true);
     open();
-    if (move) app.flyTo(...item.xy, Math.max(8, app.cam.scale));
+    if (move && item.xy) app.flyTo(...item.xy, Math.max(8, app.cam.scale));
     refresh();
   }
 
@@ -150,6 +164,7 @@ export function install(app) {
     const position = start != null && trainPosition(trip, Math.max(0, start));
     if (move && position) app.flyTo(position.x, position.y, Math.max(8, app.cam.scale));
     refresh();
+    pane?.querySelector(".transport-active-trip")?.scrollIntoView({ block: "start" });
   }
 
   function restore(params) {
@@ -170,6 +185,7 @@ export function install(app) {
     get() {
       const options = new URLSearchParams();
       if (demo) options.set("demo", "1");
+      else if (archived) options.set("archive", "1");
       else if (date !== scheduleDate()) options.set("date", date);
       if (hub) options.set("hub", hubKey(hub));
       if (routeId) options.set("route", routeId);
@@ -180,6 +196,7 @@ export function install(app) {
     set(value) {
       const params = Object.fromEntries(new URLSearchParams(value || ""));
       demo = params.demo === "1";
+      archived = !demo && params.archive === "1";
       date = isDate(params.date) ? params.date : scheduleDate();
       wanted = value ? params : null;
       if (!value) close();
@@ -192,6 +209,7 @@ export function install(app) {
 
   function startDemo() {
     demo = true;
+    archived = false;
     compile();
     for (const [id] of toggles) app.ui.setMapToggle(id, true);
     focusHub(data.byAirport.get("DAD"));
@@ -206,8 +224,16 @@ export function install(app) {
     if (!target) return;
     if (target.dataset.act === "close") close();
     if (target.dataset.act === "demo") startDemo();
-    if (target.dataset.act === "published") {
+    if (target.dataset.act === "archive") {
       demo = false;
+      archived = true;
+      compile();
+      app.ui.setMapToggle(TRAINS, true);
+      app.motion.clock.pause();
+      focusHub(data.byStation.get("da-nang"));
+    }
+    if (target.dataset.act === "published") {
+      demo = archived = false;
       tripKey = routeId = null;
       follow = false;
       compile();
@@ -244,64 +270,83 @@ export function install(app) {
   }
 
   function renderPanel() {
-    demoBadge.hidden = !demo || !!pane || !(visibleRoutes().length || (on.has(TRAINS) && trips.length));
+    demoBadge.textContent = t(demo ? "Demo data" : "Archived timetable");
+    demoBadge.hidden = (!demo && !archived) || !!pane || !(visibleRoutes().length || (on.has(TRAINS) && trips.length));
     if (!pane) return;
     const oldTop = pane.scrollTop;
     const active = pane.contains(document.activeElement) ? document.activeElement : null;
     const focusId = active?.id || "";
     const current = trips.find(trip => trip.key === tripKey);
-    const relevantTrips = hub?.kind === "station" ? trips.filter(trip => trip.stops.some(stop => stop.hub === hub)) : trips;
+    const relevantTrips = trips.filter(trip => (!archived || trip.serviceDate === schedules.archive.date || trip === current)
+      && (hub?.kind !== "station" || trip.stops.some(stop => stop.hub === hub)));
     const airport = hub?.kind === "airport";
-    const displayDate = demo && schedules?.demo?.date ? schedules.demo.date : date;
+    const displayDate = (demo ? schedules?.demo?.date : archived ? schedules?.archive?.date : date) ?? date;
     const place = placeName(app.w.raw.states.find(state => state.fips === hub?.province));
-    const stamp = demo ? t("Demo data · illustrative routes and times") : t("Published schedule");
+    const stamp = demo ? t("Demo data · illustrative routes and times")
+      : archived ? t("Archived timetable") : t("Published schedule");
     const clockTime = (minute) => {
       if (minute == null) return "—";
       const offset = Math.floor(minute / 1440);
       return app.motion.hhmm(minute * 60) + (offset ? ` (${offset > 0 ? "+" : ""}${offset})` : "");
     };
+    const tripName = (trip) => `${trip.id} · ${trip.stops[0].hub.name} → ${trip.stops.at(-1).hub.name}`;
     const available = routes.length || trips.length;
+    const currentRoute = routes.find(route => route.id === routeId);
     const selector = (kind, list) => `<optgroup label="${esc(kind)}">${list.map(item => `<option value="${esc(hubKey(item))}" ${item === hub ? "selected" : ""}>${esc(title(item))}</option>`).join("")}</optgroup>`;
     const routeList = visibleRoutes();
     pane.innerHTML = `<header class="transport-head"><div><h2>${esc(t("Transport"))}</h2>
       <p class="transport-status" role="status">${esc(!loaded ? t("Loading transport map") : !schedules || !data ? t("Transport data unavailable") : stamp)}</p></div>
       <button type="button" data-act="close" aria-label="${esc(t("Close"))}">×</button></header>
       ${data ? `<div class="transport-actions">
-        <button type="button" data-act="${demo ? "published" : "demo"}">${esc(demo ? t("Return to published schedules") : t("Open the Đà Nẵng demo"))}</button>
-        <label>${esc(t("Service date"))}${demo ? `<time datetime="${esc(displayDate)}">${esc(displayDate)}</time>`
+        <button type="button" data-act="${demo || archived ? "published" : "demo"}">${esc(demo || archived ? t("Return to published schedules") : t("Open the Đà Nẵng demo"))}</button>
+        ${!archived && schedules?.archive?.rail.length ? `<button type="button" data-act="archive">${esc(t("View archived trains"))}</button>` : ""}
+        <label>${esc(t(archived ? "Archive date" : "Service date"))}${demo || archived ? `<time datetime="${esc(displayDate)}">${esc(displayDate)}</time>`
           : `<input type="date" id="transport-date" value="${esc(displayDate)}">`}</label>
       </div>
+      ${archived && schedules?.archive?.source ? `<p>${esc(t("Archived times illustrate a past timetable"))}
+        <a href="${esc(schedules.archive.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a></p>` : ""}
+      ${!demo && !archived && schedules?.published?.asOf ? `<p>${esc(t("Schedule collected on {date}", { date: schedules.published.asOf }))}</p>` : ""}
       ${schedules && !available ? `<p>${esc(t("No verified schedules for this date"))}</p>` : ""}
       <fieldset class="transport-layers"><legend>${esc(t("Map layers"))}</legend><div>${toggles.map(([id,label]) => {
-        const carrier = Object.keys(CARRIERS).find(code => id === airLayer(code));
+        const carrier = Object.keys(carriers).find(code => id === airLayer(code));
         return `<label for="toggle-${id}"><input type="checkbox" id="toggle-${id}" data-layer="${id}" ${on.has(id) ? "checked" : ""}>
-          ${carrier ? `<i class="transport-swatch swatch-${carrier}" aria-hidden="true"></i>` : ""}${esc(label)}</label>`;
+          ${carrier ? `<i class="transport-swatch swatch-${carrier}" style="border-color:${esc(carriers[carrier].color)}" aria-hidden="true"></i>` : ""}${esc(label)}</label>`;
       }).join("")}</div></fieldset>
       <label for="transport-hub">${esc(t("Choose an airport or station"))}</label>
       <select id="transport-hub"><option value="">${esc(t("All hubs"))}</option>
         ${selector(t("Airports"), data.airports)}${selector(t("Railway stations"), data.stations)}</select>
       ${hub ? `<section class="transport-hub"><h3>${esc(title(hub))}</h3>
-        <p>${[airport ? hub.id : null, place].filter(Boolean).map(esc).join(" · ")}</p>
-        <img src="${esc(artUrl(hub))}" alt="${esc(t("Illustration of {name}", { name: title(hub) }))}" width="155" height="155">
-        <small>${esc(t("Illustrative 3D model"))}</small></section>` : ""}
+        <p>${[airport ? hub.iata : hub.code, place].filter(Boolean).map(esc).join(" · ")}</p>
+        ${airport && AIRPORT_STATUS[hub.status] ? `<p>${esc(AIRPORT_STATUS[hub.status]())}</p>` : ""}
+        ${airport && data.sources?.airports ? `<a href="${esc(data.sources.airports)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a>` : ""}
+        ${hub.location === "estimated" ? `<p>${esc(t("Station position estimated from track distance"))}</p>` : ""}
+        ${hub.xy ? `<img src="${esc(artUrl(hub))}" alt="${esc(t("Illustration of {name}", { name: title(hub) }))}" width="155" height="155">
+          <small>${esc(t("Illustrative 3D model"))}</small>` : `<p>${esc(t("A verified map position is unavailable"))}</p>`}</section>` : ""}
       ${hub?.kind !== "station" ? `<section><h3>${esc(t("Domestic air routes"))}</h3>
         ${airport ? `<label for="transport-dir">${esc(t("Flight direction"))}</label><select id="transport-dir">
           ${[["both",t("Both directions")],["in",t("Arrivals")],["out",t("Departures")]].map(([key,label]) =>
             `<option value="${key}" ${direction === key ? "selected" : ""}>${esc(label)}</option>`).join("")}</select>` : ""}
         <p>${esc(t("Schematic airport connections"))}</p>
         ${routeList.map(route => `<button type="button" class="transport-row" data-route="${esc(route.id)}" aria-pressed="${routeId === route.id}">
-          <strong>${esc(route.from.id)} → ${esc(route.to.id)}</strong><span>${esc(CARRIERS[route.carrier].name)}</span></button>
+          <strong>${esc(route.from.id)} → ${esc(route.to.id)}</strong><span>${esc(route.style.name)}</span></button>
           ${route.source ? `<p><a href="${esc(route.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a></p>` : ""}
-        `).join("")}</section>` : ""}
+        `).join("")}
+        ${currentRoute?.flights.length ? `<h3>${esc(t("Flights on this route"))}</h3><ul>
+          ${currentRoute.flights.map(flight => `<li>${esc(flight.flight)} · ${esc(clockTime(flight.departure))} → ${esc(clockTime(flight.arrival))}
+          <a href="${esc(flight.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a></li>`).join("")}
+          </ul>` : ""}</section>` : ""}
       ${hub?.kind !== "airport" ? `<section><h3>${esc(t("Train connections"))}</h3><p>${esc(t("Estimated from the timetable"))} · GMT+7</p>
+        ${current ? `<div class="transport-active-trip"><h4>${esc(tripName(current))}</h4>
+          <button type="button" data-act="follow" aria-pressed="${follow}">${esc(t("Follow train"))}</button>
+          <details><summary>${esc(t("Stops and times"))}</summary><ol>
+          ${current.stops.map(stop => `<li>${esc(title(stop.hub))} · ${esc(clockTime(stop.arrival))}${stop.departure !== stop.arrival
+            ? `–${esc(clockTime(stop.departure))}` : ""}</li>`).join("")}</ol></details>
+          ${current.source ? `<a href="${esc(current.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a>` : ""}
+        </div>` : ""}
         ${on.has(TRAINS) ? relevantTrips.map(trip => `<button type="button"
           class="transport-row" data-trip="${esc(trip.key)}" aria-pressed="${trip.key === tripKey}">
-          <strong>${esc(trip.id)} · ${esc(trip.stops[0].hub.name)} → ${esc(trip.stops.at(-1).hub.name)}</strong>
+          <strong>${esc(tripName(trip))}</strong>
           <span>${esc(clockTime(trip.stops[0].departure))} → ${esc(clockTime(trip.stops.at(-1).arrival))}</span></button>`).join("") : ""}
-        ${current ? `<button type="button" data-act="follow" aria-pressed="${follow}">${esc(t("Follow train"))}</button>
-          <ol>${current.stops.map(stop => `<li>${esc(title(stop.hub))} · ${esc(clockTime(stop.arrival))}${stop.departure !== stop.arrival
-            ? `–${esc(clockTime(stop.departure))}` : ""}</li>`).join("")}</ol>
-          ${current.source ? `<a href="${esc(current.source)}" target="_blank" rel="noopener">${esc(t("Read the source"))}</a>` : ""}` : ""}
         </section>` : ""}` : ""}
     `;
     pane.scrollTop = oldTop;
@@ -311,7 +356,7 @@ export function install(app) {
   const button = app.ui.addTopButton({ id: "btn-transport", icon: "✈", label: t("Transport"), onClick: () => pane ? close() : open() });
   button?.setAttribute("aria-expanded", "false");
 
-  for (const [id, label, icon] of toggles) {
+  function addToggle([id, label, icon]) {
     app.ui.addMapToggle({
       id, label, icon, default: false, get: () => on.has(id),
       set(enabled) {
@@ -325,6 +370,7 @@ export function install(app) {
       },
     });
   }
+  for (const toggle of toggles) addToggle(toggle);
 
   app.on("escape", () => {
     if (!pane) return false;
@@ -357,7 +403,7 @@ export function install(app) {
         .filter(([, distance]) => distance <= limit).sort((a, b) => a[1] - b[1])[0]?.[0];
     },
     tooltip(route) {
-      return `<b>${esc(route.from.id)} → ${esc(route.to.id)}</b> · ${esc(CARRIERS[route.carrier].name)}${demo ? ` · ${esc(t("Demo data"))}` : ""}`;
+      return `<b>${esc(route.from.id)} → ${esc(route.to.id)}</b> · ${esc(route.style.name)}${demo ? ` · ${esc(t("Demo data"))}` : ""}`;
     },
     click(route) { focusRoute(route); return true; },
   });
@@ -366,10 +412,10 @@ export function install(app) {
     id: "transport-hubs", z: 89,
     visible: () => Boolean(data && (on.has(AIRPORTS) || on.has(STATIONS) || visibleRoutes().length)),
     sig: () => `${revision}|${hubRevision}`,
-    draw(ctx, vp, _world, options) { drawHubs(ctx, visibleHubs(), vp, options.Rpx, hub, imageFor); },
+    draw(ctx, vp, _world, options) { drawHubs(ctx, visibleHubs(options.Rpx), vp, options.Rpx, hub, imageFor); },
     hit(x, y, radius) {
       const scale = radius / app.w.grid.R;
-      const hits = visibleHubs().filter(item => inView(hubGeometry(item, radius, scale), { x0: x, x1: x, y0: y, y1: y }));
+      const hits = visibleHubs(radius).filter(item => inView(hubGeometry(item, radius, scale), { x0: x, x1: x, y0: y, y1: y }));
       return hits.sort((a, b) => Math.hypot(x - a.xy[0], y - a.xy[1]) - Math.hypot(x - b.xy[0], y - b.xy[1]))[0];
     },
     tooltip(item) { return `<b>${esc(title(item))}</b>`; },
@@ -397,7 +443,8 @@ export function install(app) {
     active: () => on.has(TRAINS) && trips.length > 0,
     status(time) {
       const count = trips.filter(trip => trainPosition(trip, time / 60)).length;
-      return `${count} · ${t(demo ? "Demo positions from timetable" : "Estimated from the timetable")}`;
+      return `${count} · ${demo ? t("Demo positions from timetable")
+        : archived ? t("Archived timetable") : t("Estimated from the timetable")}`;
     },
     draw(ctx, vp, time) {
       let count = 0;

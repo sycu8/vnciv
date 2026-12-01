@@ -1498,5 +1498,17 @@
  "Demo positions from timetable": "Vị trí theo lịch minh họa",
  "Airports": "Sân bay",
  "Close": "Đóng",
- "Transport data unavailable": "Dữ liệu giao thông chưa khả dụng"
+ "Transport data unavailable": "Dữ liệu giao thông chưa khả dụng",
+ "Scheduled passenger airport in the source": "Có lịch hành khách trong danh mục nguồn",
+ "No scheduled passenger service in the source": "Danh mục nguồn chưa ghi nhận lịch hành khách",
+ "Listed as under construction in the source": "Danh mục nguồn ghi đang xây dựng",
+ "Archived timetable": "Lịch lưu trữ",
+ "View archived trains": "Xem lịch tàu lưu trữ",
+ "Archive date": "Ngày lưu trữ",
+ "Archived times illustrate a past timetable": "Đây là bản lưu lịch tàu, giờ trên bản đồ dùng để xem lại lịch cũ.",
+ "Station position estimated from track distance": "Vị trí ga ước tính theo lý trình đường ray",
+ "A verified map position is unavailable": "Chưa có vị trí để ghim trên bản đồ",
+ "Flights on this route": "Các chuyến bay trên tuyến",
+ "Schedule collected on {date}": "Lịch được thu thập ngày {date}",
+ "Stops and times": "Điểm dừng và giờ"
 }

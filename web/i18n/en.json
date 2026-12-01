@@ -1367,5 +1367,17 @@
  "Demo positions from timetable": "Demo positions from timetable",
  "Airports": "Airports",
  "Close": "Close",
- "Transport data unavailable": "Transport data unavailable"
+ "Transport data unavailable": "Transport data unavailable",
+ "Scheduled passenger airport in the source": "Scheduled passenger airport in the source",
+ "No scheduled passenger service in the source": "No scheduled passenger service in the source",
+ "Listed as under construction in the source": "Listed as under construction in the source",
+ "Archived timetable": "Archived timetable",
+ "View archived trains": "View archived trains",
+ "Archive date": "Archive date",
+ "Archived times illustrate a past timetable": "Archived times illustrate a past timetable",
+ "Station position estimated from track distance": "Station position estimated from track distance",
+ "A verified map position is unavailable": "A verified map position is unavailable",
+ "Flights on this route": "Flights on this route",
+ "Schedule collected on {date}": "Schedule collected on {date}",
+ "Stops and times": "Stops and times"
 }

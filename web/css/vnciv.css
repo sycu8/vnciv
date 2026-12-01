@@ -597,6 +597,9 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
 .transport-hub img { width: min(155px, 100%); height: auto; }
 .transport-panel .transport-row { display: grid; width: 100%; justify-items: start; gap: 3px; margin: 4px 0; text-align: left; }
 .transport-panel button[aria-pressed="true"] { border-color: var(--brand-dark-accent); }
+.transport-active-trip { scroll-margin-top: 82px; padding: 10px; background: var(--panel); border-radius: 9px; }
+.transport-active-trip h4 { margin: 0 0 6px; font-size: var(--fs-2); }
+.transport-active-trip summary { min-height: var(--target); padding-block: 10px; cursor: pointer; }
 @media (max-width: 768px) {
   body.motion-on .transport-demo-badge { top: calc(var(--topbar-h) + 152px + env(safe-area-inset-top)); }
   body.vnciv .transport-panel.app-dock-right {

@@ -1,25 +1,47 @@
 # Giao thông trên VNciv
 
-Mở **Giao thông** trên thanh công cụ rồi chọn **Xem mô phỏng Đà Nẵng**. Bảng điều khiển có sáu công tắc riêng cho sân bay, ba hãng bay, nhà ga và tàu. Chọn DAD để lọc chiều đến hoặc đi. Chọn ga Đà Nẵng và chuyến DEMO-01 để chạy từ Huế qua Lăng Cô. Kéo đồng hồ tới 09:02 để xem thời gian dừng ở Lăng Cô. DEMO-02 minh họa cách hiển thị chuyến qua nửa đêm.
+Mở **Giao thông** trên thanh công cụ. Chọn đầu mối để xem thông tin, mô hình 3D minh họa và các kết nối có dữ liệu. **Xem lịch tàu lưu trữ** mở bản lưu 22/09/2026. **Xem mô phỏng Đà Nẵng** hiển thị kịch bản học tập qua Huế, Lăng Cô và Đà Nẵng.
 
-## Dữ liệu địa điểm
+## Kết quả đối chiếu
 
-- 22 sân bay sử dụng điểm chiếu của danh mục hành khách OurAirports đã có trong VNciv. Mã tỉnh, thành trong lớp mới dùng danh mục đã đối chiếu theo mã IATA. Nội Bài thuộc Hà Nội và sân bay Cần Thơ thuộc thành phố Cần Thơ. Mô hình minh họa khu hành khách. [OurAirports](https://github.com/davidmegginson/ourairports-data)
-- 19 ga đại diện trên trục Bắc–Nam dùng tọa độ sơ đồ. Các đoạn nối được trích từ Natural Earth và lưu dưới dạng đường gấp khúc. Danh mục hiện có 15 đoạn nối. Các khoảng đứt không được nối bằng đường thẳng. [Natural Earth · Railroads](https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_railroads.geojson)
+| Dữ liệu | Phạm vi hiện có | Nguồn |
+| --- | --- | --- |
+| Sân bay dân dụng | 22 sân bay có đánh dấu lịch hành khách và 4 sân bay dân dụng khác trong danh mục. Long Thành hiện trạng ghi theo bản nguồn. | [OurAirports, bản ghim](https://github.com/davidmegginson/ourairports-data/tree/a72143c0bce3040286c5fef33d944bb083277d21) |
+| Danh mục ga | 174 ga và điểm dừng trên trục Bắc–Nam, cộng 26 điểm từ lịch các tuyến khác. | [VNrails, dữ liệu Tết 2026](https://github.com/micti/VR/blob/12da365cc258e4f7406a679bce276592867b2845/public/data/tet_2026_min.json) · [VietnamRailwayData](https://github.com/elpwc/VietnamRailwayData/tree/343f7d970732a8793694cac54d090655dc4eb43f/VNR/timetables) |
+| Vị trí ga | 19 điểm neo, 119 vị trí ước tính theo lý trình và 62 mục chỉ có tên. Có 134 đoạn ray nối được. | [Natural Earth · Railroads](https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_railroads.geojson) |
+| Lịch tàu | 52 hành trình lưu vào 22/09/2026. Chỉ giữ các điểm dừng trong nước khi đọc lịch liên vận. | [VietnamRailwayData · CC BY 4.0](https://github.com/elpwc/VietnamRailwayData/tree/343f7d970732a8793694cac54d090655dc4eb43f/VNR/timetables) |
 
-## Lịch công bố và dữ liệu minh họa
+Nội Bài thuộc Hà Nội và sân bay Cần Thơ thuộc thành phố Cần Thơ. Hai mã tỉnh bị gán qua ô lưới sát ranh đã được sửa trong cả danh mục giao thông và lớp hạ tầng. Bộ ảnh 3D mang tính minh họa. Danh mục nguồn có thể cập nhật sau thời điểm bản đồ được dựng.
 
-`web/data/transport-schedules.json` giữ hai tập riêng biệt. Tập `demo` chỉ mở qua nút mô phỏng hoặc một liên kết chia sẻ của bản mô phỏng. Tập `published` hiện rỗng vì môi trường triển khai thử chưa truy cập được các trang công bố để đối chiếu tuyến và lịch. Nguồn dự kiến gồm [Vietnam Airlines](https://www.vietnamairlines.com/), [Vietjet](https://www.vietjetair.com/), [Vietravel Airlines](https://www.vietravelairlines.com/) và [Đường sắt Việt Nam](https://dsvn.vn/).
+Danh mục ga bao gồm các điểm giữ vai trò trung gian trong dữ liệu lý trình. Việc một ga có mặt trong danh mục không xác nhận có tàu khách dừng tại đó trong ngày. Bản đồ xấp xỉ vị trí trên các đoạn ray có dữ liệu. Không vẽ vị trí tàu đang chạy ở đoạn thiếu hình học.
 
-Mỗi mục lịch công bố cần `fromDate`, `toDate` theo dạng YYYY-MM-DD và `source` là URL HTTPS đến lịch đã đối chiếu. `days` có thể liệt kê các ngày khai thác từ 0 (Chủ nhật) tới 6 (Thứ bảy). Giá trị thời gian dùng giờ Việt Nam. Nhà cung cấp cần cho phép sử dụng dữ liệu lịch trên bản đồ.
+## Lịch hiện hành
 
-- `published.air` nhận `carrier` (VN, VJ hoặc VU), `from` và `to` theo IATA. Mỗi mục là một chiều. Cung bay minh họa kết nối giữa các sân bay.
-- `published.rail` nhận `id` và các `stops` theo thứ tự. Mỗi điểm dừng có `station` là ID ga, `arrival` và `departure` theo số phút từ đầu ngày chạy. Sau nửa đêm dùng giá trị từ 1440. Chuyến vẫn hiện trong danh sách khi chưa có đường ray cho một đoạn. Biểu tượng tàu đang chạy chỉ xuất hiện tại những đoạn nối có hình học.
+`web/data/transport-schedules.json` chứa lịch hiện hành, lịch lưu trữ và dữ liệu minh họa. Bản lưu tháng 9 và kịch bản Đà Nẵng có nhãn riêng. Bộ lọc lịch hiện hành chỉ hiện mục có nguồn và nằm trong thời hạn được cung cấp.
 
-## Tạo lại và kiểm tra
+Bản kèm dự án chưa có lịch hiện hành. Môi trường Cloud đã trả HTTP 403 khi truy cập các trang để kiểm tra ngày hiệu lực. Nguồn dùng để đối chiếu gồm [Vietnam Airlines](https://www.vietnamairlines.com/), [Vietjet](https://www.vietjetair.com/), [Vietravel Airlines](https://www.vietravelairlines.com/) và [Đường sắt Việt Nam](https://dsvn.vn/).
+
+### Nhập một bản lịch có nguồn
 
 ```sh
-python scripts/build_transport_map.py /path/to/ne_10m_railroads.geojson
+python scripts/import_transport_schedules.py snapshot.json --validate-only
+python scripts/import_transport_schedules.py snapshot.json
+```
+
+Tệp JSON có `asOf` theo ISO, `carriers` là bảng mã hãng và tên cho các hãng ngoài VN, VJ, VU, cùng hai mảng `air` và `rail`. Mỗi bản ghi cần `fromDate`, `toDate`, URL HTTPS `source`, và tùy chọn `days` từ 0 cho Chủ nhật đến 6 cho Thứ bảy.
+
+- Mỗi mục `air` là một chuyến có `carrier`, `flight`, IATA `from` và `to`, cùng giờ `departure` và `arrival`. Giao diện nhóm cung theo hãng và chiều bay, rồi liệt kê từng chuyến khi mở cung.
+- Mỗi mục `rail` có `id` và danh sách `stops` theo thứ tự. Mỗi điểm dừng có `station`, `arrival`, `departure`. Giờ là số phút theo múi giờ Việt Nam kể từ đầu ngày khai thác, cộng 1440 mỗi khi qua nửa đêm.
+
+Nguồn cần cho phép sử dụng lịch trên bản đồ. Lệnh kiểm tra mã sân bay, ga, hãng, nguồn, ngày và thời gian trước khi thay bản đang dùng. Bản cập nhật giữ lại tập lưu trữ và minh họa.
+
+## Tạo lại và kiểm thử
+
+```sh
+python scripts/prepare_transport_catalog.py airports.csv tet_2026_min.json VNR/timetables
+python scripts/build_transport_map.py ne_10m_railroads.geojson
 blender -b --factory-startup --python-exit-code 1 --python scripts/render_transport_models.py
 node --test tests/transport.test.mjs
+uv run python -m unittest discover -s tests
+uv run python -m pipeline check
 ```

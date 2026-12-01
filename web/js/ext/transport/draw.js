@@ -1,6 +1,6 @@
 import { BRAND } from "../../brand.js";
 import { ROOT } from "../../i18n.js";
-import { CARRIERS, pathPoint } from "./model.js";
+import { pathPoint } from "./model.js";
 
 const R_DETAIL = 18;
 export const artUrl = (hub) => `${ROOT}transport/${hub.art}.webp`;
@@ -55,7 +55,7 @@ export function drawRoute(ctx, path, style, vp, { arrows = false, strong = false
 }
 
 export function drawFlights(ctx, routes, vp, selectedRoute) {
-  for (const route of routes) drawRoute(ctx, route.path, CARRIERS[route.carrier], vp, { arrows: true, strong: route.id === selectedRoute });
+  for (const route of routes) drawRoute(ctx, route.path, route.style, vp, { arrows: true, strong: route.id === selectedRoute });
 }
 
 export function drawTrip(ctx, trip, vp) {
@@ -134,7 +134,7 @@ export function drawHubs(ctx, hubs, vp, radius, selected, imageFor) {
       artBoxes.push(geo);
       ctx.drawImage(image, x - geo.size * .50, y - geo.size * .65, geo.size, geo.size);
     }
-    const text = hub.kind === "airport" ? hub.id : hub.name;
+    const text = hub.kind === "airport" ? hub.iata || hub.name : hub.name;
     const label = radius >= 6 || hub.kind === "airport" || hub.art !== "station-local" || hub === selected;
     const cy = y + (image ? 19 * px : 0);
     const box = { x0: x, x1: x + (18 + text.length * 6.5) * px, y0: cy - 9 * px, y1: cy + 9 * px };
