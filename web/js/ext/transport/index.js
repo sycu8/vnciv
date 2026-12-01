@@ -372,6 +372,13 @@ export function install(app) {
   }
   for (const toggle of toggles) addToggle(toggle);
 
+  function loadLinkedAirlines() {
+    const layers = new URLSearchParams(location.hash.slice(1)).get("layers") ?? "";
+    if (layers.split(",").some(layer => /^air-[a-z0-9]{2}$/.test(layer))) load();
+  }
+  window.addEventListener("hashchange", loadLinkedAirlines);
+  loadLinkedAirlines();
+
   app.on("escape", () => {
     if (!pane) return false;
     close();
