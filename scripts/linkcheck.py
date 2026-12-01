@@ -30,6 +30,7 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 WIKIPEDIA_UA = "VNciv-LinkCheck/1.0 (https://github.com/sycu8/vnciv)"
 WIKIPEDIA_LOCK = Lock()
 HREF = re.compile(r"""https?://[^\s"'<>)\\]+""")
+GITHUB_BLOB = re.compile(r"https://github\.com/([^/?#]+/[^/?#]+)/blob/([0-9a-fA-F]{40}/[^?#]+)(?:[?#].*)?$")
 SKIP_SUFFIX = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico")
 
 
@@ -126,6 +127,16 @@ def check(url: str, js_hosts: list[str]) -> dict:
             result["ok"] = True
             result["method"] = name
             return result
+    # GitHub can throttle its preview page independently of the pinned source file.
+    match = GITHUB_BLOB.fullmatch(url)
+    if match and status in (429, 502, 503):
+        repo, file = match.groups()
+        status, ctype = _request(f"https://raw.githubusercontent.com/{repo}/{file}", UA, False)
+        result["E_raw"] = f"{status} {ctype}".strip()
+        if _ok(status):
+            result["ok"] = True
+            result["method"] = "E_raw"
+            return result
     if any(host in url for host in js_hosts):
         status, ctype = _chrome(url)
         result["D_browser"] = f"{status} {ctype}".strip()
@@ -175,7 +186,7 @@ def main() -> int:
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for row in rows:
             if not row["ok"]:
-                attempts = ", ".join(value for method, value in row.items() if method[:2] in ("A_", "B_", "C_", "D_"))
+                attempts = ", ".join(value for method, value in row.items() if method[:2] in ("A_", "B_", "C_", "D_", "E_"))
                 message = f"{row['url']} ({attempts})".replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
                 print(f"::error title=Unreachable public link::{message}", flush=True)
     print(f"{len(rows) - bad} pass, {bad} fail", flush=True)
