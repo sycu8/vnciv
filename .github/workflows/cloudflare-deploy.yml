@@ -70,22 +70,59 @@ jobs:
           set -o pipefail
           live="$(mktemp -d)"
           site=https://vnciv.orangecloud.vn
-          for item in '/|web/index.html' '/en/|web/en/index.html' \
-            '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
+          challenged=0
+          for item in '/js/ext/transport/index.js|web/js/ext/transport/index.js' \
+            '/js/ext/transport/callouts.js|web/js/ext/transport/callouts.js' '/css/vnciv.css|web/css/vnciv.css' \
+            '/|web/index.html' '/en/|web/en/index.html' '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
             '/data/transport-hubs.json|web/data/transport-hubs.json' \
             '/data/transport-schedules.json|web/data/transport-schedules.json' \
             '/transport/airport-longthanh.webp|web/transport/airport-longthanh.webp'; do
             IFS='|' read -r route expected <<< "$item"
-            status="$(curl --silent --show-error --location --max-time 20 --retry 3 --retry-delay 4 \
+            status="$(curl --silent --show-error --location --compressed --max-time 20 --retry 3 --retry-delay 4 \
               --proto '=https' --proto-redir '=https' --dump-header "$live/headers" --output "$live/body" \
               --write-out '%{http_code}' "$site$route?release=$RELEASE_SHA")"
             if [[ "$status" == 403 ]] && grep -Eiq '^cf-mitigated:[[:space:]]*challenge' "$live/headers"; then
               echo "::warning title=Public smoke test unavailable::Cloudflare challenged the Actions runner at $route. The authenticated production deployment and domain checks passed."
-              exit 0
+              challenged=$((challenged + 1))
+              continue
             fi
-            if [[ "$status" != 200 ]] || ! cmp -s "$expected" "$live/body"; then
-              echo "::error title=Unexpected public response::$route returned HTTP $status or content from a different release."
+            if [[ "$status" != 200 ]]; then
+              echo "::error title=Unexpected public response::$route returned HTTP $status."
               exit 1
             fi
+            if cmp -s "$expected" "$live/body"; then
+              printf 'Public file matches release: %s\n' "$route"
+              continue
+            fi
+            if [[ "$expected" != *.html ]]; then
+              echo "::error title=Unexpected public asset::$route did not match the deployed file."
+              exit 1
+            fi
+            # Cloudflare may add scripts or reformat HTML at the edge. Check the app entry points and document identity.
+            python3 - "$expected" "$live/body" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Page(HTMLParser):
+              def __init__(self, path):
+                  super().__init__()
+                  self.tags = {}
+                  self.feed(Path(path).read_text(encoding="utf-8"))
+
+              def handle_starttag(self, tag, attrs):
+                  self.tags.setdefault(tag, []).append(dict(attrs))
+
+          expected, served = map(Page, sys.argv[1:])
+          fields = {"html": ("lang",), "body": ("class",), "canvas": ("id",),
+                    "script": ("src", "type"), "link": ("href", "rel"), "form": ("id",)}
+          for tag, names in fields.items():
+              for attrs in expected.tags.get(tag, []):
+                  if not any(all(actual.get(name) == attrs.get(name) for name in names) for actual in served.tags.get(tag, [])):
+                      sys.exit(f"::error title=Unexpected public page::Missing expected {tag} {dict((name, attrs.get(name)) for name in names)}")
+          print("Public HTML has the expected language, map and app entry points.")
+          PY
           done
-          echo "::notice title=Public smoke test passed::Language routes, brand assets and transport files match the deployed release."
+          if (( challenged == 0 )); then
+            echo "::notice title=Public smoke test passed::Language routes, brand assets and transport files match the deployed release."
+          fi
