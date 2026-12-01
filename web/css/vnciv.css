@@ -164,6 +164,7 @@ body.vnciv #btn-nation {
 }
 .cp-name { font-size: var(--fs-4); font-weight: var(--fw-3); color: var(--brand-ink); text-align: left; }
 .cp-kind, .cp-section h3 { font-size: var(--fs-1); font-weight: var(--fw-2); letter-spacing: 0.04em; text-transform: uppercase; color: var(--brand-dark-accent); }
+#city-panel[data-kind="ring-road"] .cp-foot a { display: inline-flex; align-items: center; min-height: var(--target); }
 .yield-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .yield-tile {
   min-height: 72px; display: grid; place-items: center; text-align: center;
@@ -491,6 +492,7 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext) :is(svg, .emoji) { flex: none; }
     height: min(58dvh, 520px); z-index: 20;
     border-radius: 20px 20px 0 0; border-left: none;
   }
+  body.vnciv #city-panel[data-kind="ring-road"] { height: auto; max-height: min(58dvh, 520px); }
   #city-panel { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   .sheet-grip { display: block; position: sticky; top: 0; z-index: 2; height: 18px; margin-bottom: -18px; touch-action: none; }
   .sheet-grip::before { content: ""; position: absolute; left: calc(50% - 22px); top: 6px; width: 44px; height: 4px; border-radius: 2px; background: var(--line); }
