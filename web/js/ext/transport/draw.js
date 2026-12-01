@@ -59,8 +59,9 @@ export function drawFlights(ctx, routes, vp) {
     const { path, style } = lane;
     if (!inView(path.box, vp, 12 / vp.s)) continue;
     drawRoute(ctx, path, style, vp);
-    if (path.length * vp.s > 42) {
-      for (const { point } of flightArrows(lane)) flightArrow(ctx, point, style.color, 1 / vp.s, 10);
+    const length = path.length * vp.s;
+    if (length > 24) {
+      for (const { point } of flightArrows(lane)) flightArrow(ctx, point, style.color, 1 / vp.s, Math.min(10, length / 4));
     }
   }
 }

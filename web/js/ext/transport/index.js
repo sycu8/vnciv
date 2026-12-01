@@ -25,7 +25,8 @@ export function install(app) {
   let schedules = null, airHistory = null, routes = [], trips = [];
   let pane = null, mode = "published", date = scheduleDate(), direction = "both";
   let hub = null, routeId = null, tripKey = null, follow = false, followFrame = 0;
-  let airportMapOnly = false, airlineFiltersSet = false;
+  let airportMapOnly = false, quickAirport = false, airlineFiltersSet = false, automaticHistory = false, airportClick = 0;
+  let overviewAirports = [];
   let wanted = null;
   const layoutAirCallouts = createAirCallouts(openRouteDetails, clearRoute);
   const demoBadge = document.createElement("span");
@@ -33,6 +34,30 @@ export function install(app) {
   demoBadge.textContent = t("Demo data");
   demoBadge.hidden = true;
   document.body.append(demoBadge);
+  const airportSummary = document.createElement("aside");
+  airportSummary.className = "transport-airport-summary";
+  airportSummary.setAttribute("aria-label", t("Airport connections"));
+  airportSummary.hidden = true;
+  airportSummary.onclick = (event) => {
+    const action = event.target.closest("button")?.dataset.act;
+    if (action === "details") {
+      open();
+      pane?.querySelector(".transport-airport-routes")?.scrollIntoView({ block: "start" });
+      pane?.querySelector("#transport-dir")?.focus({ preventScroll: true });
+    }
+    if (action === "close") {
+      close();
+      button?.focus({ preventScroll: true });
+    }
+  };
+  document.body.append(airportSummary);
+  app.loadData("infrastructure").then(infrastructure => {
+    overviewAirports = (infrastructure?.airports ?? []).filter(airport => airport.iata && Number.isFinite(airport.x) && Number.isFinite(airport.y))
+      .map(airport => ({ id: airport.iata, iata: airport.iata, name: airport.name, kind: "airport", status: "scheduled", xy: [airport.x, airport.y] }));
+    hubRevision++;
+    app.requestDraw();
+  });
+  app.transport = { selectAirport: focusAirportOnMap };
   const toggles = [
     [AIRPORTS, t("3D airports"), "✈"],
     ...Object.keys(CARRIERS).map(code => [airLayer(code), CARRIERS[code].name, "✈"]),
@@ -77,7 +102,7 @@ export function install(app) {
   }
 
   function visibleRoutes() {
-    return routes.filter(route => on.has(airLayer(route.carrier)) && (hub?.kind !== "airport"
+    return routes.filter(route => (quickAirport ? Object.hasOwn(CARRIERS, route.carrier) : on.has(airLayer(route.carrier))) && (hub?.kind !== "airport"
       || (direction !== "in" && route.from === hub) || (direction !== "out" && route.to === hub)));
   }
 
@@ -88,15 +113,24 @@ export function install(app) {
   const flightEndpoints = (visible) => new Set(visible.flatMap(route => [route.from, route.to]));
 
   function visibleHubs(radius, endpoints = flightEndpoints(visibleRoutes())) {
-    if (!data) return [];
-    const airPoints = on.has(AIRPORTS) ? data.airports : [...endpoints];
-    const railPoints = on.has(STATIONS) ? data.stations.filter(station => station.xy
+    const airports = data?.airports ?? overviewAirports;
+    const airlines = new Set(endpoints);
+    if (hub?.kind === "airport") airlines.add(hub);
+    if (on.has(AIRPORTS)) airports.forEach(airport => airlines.add(airport));
+    else if (app.mapArt?.on.hubs !== false) {
+      const legacy = radius >= 10 ? app.mapArt?.layers.find(layer => layer.id === "hubs")?.list(radius) ?? [] : [];
+      const rendered = new Set(legacy.filter(item => item.kind === "airport").map(item => item.data.iata));
+      for (const airport of airports) {
+        if (airport.status === "scheduled" && !rendered.has(airport.id)) airlines.add(airport);
+      }
+    }
+    const railPoints = on.has(STATIONS) && data ? data.stations.filter(station => station.xy
       && (radius >= 6 || station.art !== "station-local" || station === hub)) : [];
-    return airPoints.concat(railPoints);
+    return [...airlines, ...railPoints];
   }
 
   function imageFor(hub) {
-    if (!on.has(hub.kind === "airport" ? AIRPORTS : STATIONS)) return null;
+    if (!hub.art || !on.has(hub.kind === "airport" ? AIRPORTS : STATIONS)) return null;
     if (!images.has(hub.art)) {
       const image = new Image();
       images.set(hub.art, null);
@@ -120,6 +154,12 @@ export function install(app) {
 
   function open() {
     const wasMapOnly = airportMapOnly;
+    if (quickAirport) {
+      quickAirport = false;
+      for (const [layer] of toggles) {
+        if (isAirlineLayer(layer)) app.ui.setMapToggle(layer, Object.hasOwn(CARRIERS, layer.slice(4).toUpperCase()));
+      }
+    }
     if (wasMapOnly) {
       airportMapOnly = false;
       app.hash.update();
@@ -145,11 +185,46 @@ export function install(app) {
   }
 
   function close() {
+    airportClick++;
     follow = false;
     hidePane();
-    airportMapOnly = false;
+    airportMapOnly = quickAirport = false;
     hub = null;
     routeId = tripKey = null;
+    if (automaticHistory) {
+      automaticHistory = false;
+      mode = "published";
+      compile();
+    }
+    refresh();
+  }
+
+  async function focusAirportOnMap(id) {
+    const action = ++airportClick;
+    await load();
+    const airport = data?.byAirport.get(id);
+    if (action !== airportClick || !airport) return;
+    hub = airport;
+    direction = "both";
+    routeId = tripKey = null;
+    follow = false;
+    hidePane();
+    app.clearSelection();
+    airportMapOnly = true;
+    quickAirport = true;
+
+    if (mode === "published" || automaticHistory || mode === "archive") {
+      mode = "published";
+      compile();
+      const hasPublished = routes.some(route => Object.hasOwn(CARRIERS, route.carrier) && (route.from === airport || route.to === airport));
+      automaticHistory = !hasPublished && (airHistory?.air ?? []).some(route =>
+        Object.hasOwn(CARRIERS, route.carrier) && (route.from === id || route.to === id));
+      if (automaticHistory) {
+        mode = "historical";
+        compile();
+      }
+    }
+    if (!frameAirport()) app.flyTo(...airport.xy, app.cam.scale);
     refresh();
   }
 
@@ -167,6 +242,8 @@ export function install(app) {
   }
 
   function focusHub(item, move = true) {
+    airportClick++;
+    quickAirport = false;
     hub = item;
     direction = "both";
     routeId = tripKey = null;
@@ -194,7 +271,8 @@ export function install(app) {
     const xs = endpoints.map(item => item.xy[0]), ys = endpoints.map(item => item.xy[1]);
     app.motion.refresh();
     app.fitBounds(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), {
-      maxScale: 4, padLeft: 44, padRight: 44, padTop: app.isMobile() && app.motion.clock.layer ? 152 : 52, padBottom: 44,
+      maxScale: 4, padLeft: 44, padRight: 44,
+      padTop: airportMapOnly ? 112 : app.isMobile() && app.motion.clock.layer ? 152 : 52, padBottom: 44,
     });
     return true;
   }
@@ -213,7 +291,7 @@ export function install(app) {
     airportMapOnly = false;
     tripKey = null;
     follow = false;
-    if (app.isMobile()) {
+    if (app.isMobile() || quickAirport) {
       app.clearSelection();
       hidePane();
     } else open();
@@ -260,15 +338,16 @@ export function install(app) {
     const nextHub = data.byHub.get(params.hub) || null;
     const nextTrip = trips.find(trip => trip.key === params.trip);
     hub = nextHub;
+    quickAirport = hub?.kind === "airport" && params.quick === "1";
     tripKey = nextTrip?.key || null;
     routeId = routes.find(route => route.id === params.route)?.id || null;
     direction = ["in", "out"].includes(params.direction) ? params.direction : "both";
     follow = false;
     if (params.airFilter === "1") airlineFiltersSet = true;
-    if ((hub?.kind === "airport" || routeId) && !airlineFiltersSet) enableSourceAirlines();
+    if ((hub?.kind === "airport" || routeId) && !airlineFiltersSet && !quickAirport) enableSourceAirlines();
     const route = selectedFlight();
     airportMapOnly = hub?.kind === "airport" && !route && params.map === "1";
-    if (airportMapOnly || (route && app.isMobile())) hidePane();
+    if (airportMapOnly || (route && (app.isMobile() || quickAirport))) hidePane();
     else if (hub || tripKey || routeId) open();
     if (route) frameRoute(route);
     else if (hub?.kind === "airport") frameAirport();
@@ -286,12 +365,15 @@ export function install(app) {
       if (tripKey) options.set("trip", tripKey);
       if (direction !== "both") options.set("direction", direction);
       if (airportMapOnly) options.set("map", "1");
-      if (hub?.kind === "airport" && airlineFiltersSet && ![...on].some(isAirlineLayer)) options.set("airFilter", "1");
+      if (quickAirport) options.set("quick", "1");
+      if (automaticHistory && mode === "historical") options.set("auto", "1");
+      if (hub?.kind === "airport" && !quickAirport && airlineFiltersSet && ![...on].some(isAirlineLayer)) options.set("airFilter", "1");
       return options.size ? options.toString() : null;
     },
     set(value) {
       const params = Object.fromEntries(new URLSearchParams(value || ""));
       mode = ["demo", "archive", "historical"].find(key => params[key] === "1") ?? "published";
+      automaticHistory = mode === "historical" && params.auto === "1";
       date = isDate(params.date) ? params.date : scheduleDate();
       wanted = value ? params : null;
       if (!value) close();
@@ -304,6 +386,7 @@ export function install(app) {
 
   function startDemo() {
     mode = "demo";
+    automaticHistory = false;
     compile();
     for (const [id] of toggles) {
       if (!isAirlineLayer(id) || routes.some(route => id === airLayer(route.carrier))) app.ui.setMapToggle(id, true);
@@ -331,12 +414,14 @@ export function install(app) {
     }
     if (target.dataset.act === "historical") {
       mode = "historical";
+      automaticHistory = false;
       compile();
       enableAirlines(routes);
       focusHub(hub?.kind === "airport" ? hub : data.byAirport.get("DAD"));
     }
     if (target.dataset.act === "archive") {
       mode = "archive";
+      automaticHistory = false;
       compile();
       app.ui.setMapToggle(TRAINS, true);
       app.motion.clock.pause();
@@ -344,6 +429,7 @@ export function install(app) {
     }
     if (target.dataset.act === "published") {
       mode = "published";
+      automaticHistory = false;
       tripKey = routeId = null;
       follow = false;
       compile();
@@ -400,8 +486,20 @@ export function install(app) {
     const demo = mode === "demo", archived = mode === "archive", historical = mode === "historical";
     const routeList = visibleRoutes();
     const historyStamp = t("Historical air routes · OpenFlights {date}", { date: airHistory?.through });
+    const showSummary = airportMapOnly && !pane && hub?.kind === "airport";
+    airportSummary.hidden = !showSummary;
+    if (showSummary) {
+      const airlines = new Map(routeList.map(route => [route.carrier, route.style]));
+      const source = !routeList.length ? t("No route data for this airport")
+        : historical ? historyStamp : demo ? t("Demo data") : t("Published schedule");
+      airportSummary.innerHTML = `<div class="transport-airport-summary-top"><button type="button" data-act="details"
+        aria-label="${esc(t("Show airport connection details"))}"><strong>${esc(`${hub.name} (${hub.id})`)}</strong>
+        <small>${esc(source)}</small></button><button type="button" data-act="close" aria-label="${esc(t("Close"))}">×</button></div>
+        ${airlines.size ? `<ul>${[...airlines].map(([code, style]) => `<li><i class="transport-swatch swatch-${esc(code)}"
+          style="border-color:${esc(style.color)}" aria-hidden="true"></i>${esc(style.name)}</li>`).join("")}</ul>` : ""}`;
+    }
     demoBadge.textContent = historical ? historyStamp : t(demo ? "Demo data" : "Archived timetable");
-    demoBadge.hidden = mode === "published" || !!pane || !(routeList.length || (on.has(TRAINS) && trips.length));
+    demoBadge.hidden = showSummary || mode === "published" || !!pane || !(routeList.length || (on.has(TRAINS) && trips.length));
     if (!pane) return;
     const oldTop = pane.scrollTop;
     const active = pane.contains(document.activeElement) ? document.activeElement : null;
@@ -593,8 +691,9 @@ export function install(app) {
 
   app.registerStaticLayer({
     id: "transport-hubs", z: 89,
-    visible: () => Boolean(data && (on.has(AIRPORTS) || on.has(STATIONS) || visibleRoutes().length)),
-    sig: () => `${revision}|${hubRevision}`,
+    visible: () => Boolean((overviewAirports.length && app.mapArt?.on.hubs !== false) || hub?.kind === "airport"
+      || (data && (on.has(AIRPORTS) || on.has(STATIONS) || visibleRoutes().length))),
+    sig: () => `${revision}|${hubRevision}|${app.mapArt?.on.hubs !== false}`,
     draw(ctx, vp, _world, { Rpx }) {
       const visible = visibleRoutes(), endpoints = flightEndpoints(visible);
       drawHubs(ctx, visibleHubs(Rpx, endpoints), vp, Rpx, hub, imageFor, endpoints, selectedFlight(visible));
@@ -604,8 +703,19 @@ export function install(app) {
       const hits = visibleHubs(radius).filter(item => inView(hubGeometry(item, radius, scale), { x0: x, x1: x, y0: y, y1: y }));
       return hits.sort((a, b) => Math.hypot(x - a.xy[0], y - a.xy[1]) - Math.hypot(x - b.xy[0], y - b.xy[1]))[0];
     },
+    bannerRects(cam) {
+      const radius = app.w.grid.R * cam.scale;
+      return visibleHubs(radius).filter(item => item.kind === "airport").map(item => {
+        const [x, y] = cam.toScreen(...item.xy);
+        return [x - 10, y - 10, x + 11, y + 11];
+      });
+    },
     tooltip(item) { return `<b>${esc(title(item))}</b>`; },
-    click(item) { focusHub(item); return true; },
+    click(item) {
+      if (item.kind === "airport") focusAirportOnMap(item.id);
+      else focusHub(item);
+      return true;
+    },
   });
 
   app.registerOverlay({

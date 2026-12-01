@@ -92,6 +92,11 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     warm(ctx, vp, w, o) { hubs.draw(ctx, vp, w, o); },
     hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m) : tips.airport?.(it.data, m)) ?? null),
+    click(it) {
+      if (it.kind !== "airport" || !it.data.iata || !app?.transport) return false;
+      app.transport.selectAirport(it.data.iata);
+      return true;
+    },
   };
   const forts = {
     id: "forts", z: 66, minRpx: 8,

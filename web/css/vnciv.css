@@ -566,6 +566,25 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
   border-radius: var(--radius); background: var(--brand-midnight); color: var(--brand-paper);
   font-size: var(--fs-1); font-weight: var(--fw-3); pointer-events: none;
 }
+.transport-airport-summary {
+  position: fixed; z-index: 12; top: calc(var(--topbar-h) + var(--gap) + env(safe-area-inset-top));
+  left: calc(var(--rail-w) + var(--gap)); max-width: min(490px, calc(100vw - var(--rail-w) - 2 * var(--gap)));
+  padding: 4px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-2); color: var(--ink); box-shadow: 0 4px 16px rgb(16 27 42 / 23%);
+}
+.transport-airport-summary-top { display: flex; align-items: center; justify-content: space-between; }
+.transport-airport-summary button {
+  background: transparent; color: inherit; border: 0; border-radius: 8px; font: inherit;
+  min-height: var(--target); min-width: var(--target); cursor: pointer;
+}
+.transport-airport-summary button:focus-visible { outline: 2px solid var(--brand-dark-accent); outline-offset: -2px; }
+.transport-airport-summary button[data-act="details"] { display: grid; justify-items: start; padding: 5px 9px; text-align: left; }
+.transport-airport-summary button[data-act="close"] { flex: none; font-size: var(--fs-4); }
+.transport-airport-summary small { color: var(--ink-dim); font-size: var(--fs-1); }
+.transport-airport-summary ul {
+  display: flex; flex-wrap: wrap; gap: 5px 12px; margin: 3px 9px 5px; padding: 0; list-style: none; font-size: var(--fs-1);
+}
+.transport-airport-summary li { display: inline-flex; align-items: center; gap: 5px; }
 .transport-panel h2 { margin: 0; font-size: var(--fs-4); }
 .transport-panel h3 { margin: 0 0 6px; font-size: var(--fs-3); }
 .transport-panel p { margin: 6px 0; font-size: var(--fs-2); }
@@ -628,6 +647,9 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
 .transport-active-trip h4 { margin: 0 0 6px; font-size: var(--fs-2); }
 .transport-active-trip summary { min-height: var(--target); padding-block: 10px; cursor: pointer; }
 @media (max-width: 768px) {
+  .transport-airport-summary {
+    left: max(var(--gap), env(safe-area-inset-left)); max-width: calc(100vw - 2 * var(--gap) - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
   body.motion-on .transport-demo-badge { top: calc(var(--topbar-h) + 152px + env(safe-area-inset-top)); }
   body.vnciv .transport-panel.app-dock-right {
     top: auto; left: 0; right: 0; bottom: var(--bottom-bar); width: auto; max-width: none;

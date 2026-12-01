@@ -6,7 +6,7 @@
 - Mở danh mục 200 ga và điểm dừng. Có 138 vị trí trên bản đồ và 52 hành trình trong bản lưu lịch tàu 22/09/2026.
 - Bổ sung bộ kiểm tra lịch công bố theo nguồn và ngày hiệu lực. Bản mô phỏng Đà Nẵng giữ nhãn riêng. [Nguồn và phạm vi dữ liệu](docs/TRANSPORT.md)
 - Đường bay được chọn hiện thành đường nối thẳng theo màu hãng, có mũi tên và thẻ tên, mã sân bay ở hai đầu. Bảng giao thông thu lại khi chọn tuyến trên điện thoại.
-- Mỗi sân bay tách tuyến đến và đi, lọc theo hãng, có thể giữ bộ lọc khi mở bản đồ toàn màn hình. Bản lưu OpenFlights bổ sung 118 tuyến một chiều qua 19 sân bay đến tháng 06/2014.
+- Bấm ghim sân bay để thấy mạng bay trong nước với mũi tên từng chiều. Danh sách đến, đi và bộ lọc nằm trong phần chi tiết. Bản lưu OpenFlights bổ sung 118 tuyến một chiều qua 19 sân bay đến tháng 06/2014.
 
 ## 30/11/2026 · Mô hình 3D cho các địa điểm nổi bật
 
