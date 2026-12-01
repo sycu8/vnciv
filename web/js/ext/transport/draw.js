@@ -161,7 +161,7 @@ export function drawHubs(ctx, hubs, vp, radius, selected, imageFor, flightHubs, 
     }
     if (flight?.from === hub || flight?.to === hub) continue;
     if (hub.kind === "airport" && (flight || flightHubs.has(hub)) && !image) {
-      airportDot(ctx, hub, HUB_COLOR.airport, px, 4.5);
+      airportDot(ctx, hub, hub === selected ? BRAND.midnight : HUB_COLOR.airport, px, hub === selected ? 6 : 4.5);
       ctx.textAlign = "center";
       const text = hub.iata ? `${hub.name} (${hub.iata})` : hub.name;
       ctx.font = `700 ${11 * px}px "Myriad Pro", system-ui, sans-serif`;

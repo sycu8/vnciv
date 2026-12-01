@@ -40,6 +40,13 @@ class TestTransportPublish(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "public HTTPS URL"):
             validate(self.feed, self.hubs)
 
+    def test_explicit_terminal_codes_are_preserved_and_validated(self):
+        self.flight.update(fromTerminal="T3", toTerminal="T1")
+        self.assertEqual(validate(self.feed, self.hubs)["air"][0]["fromTerminal"], "T3")
+        self.flight["toTerminal"] = "<invalid>"
+        with self.assertRaisesRegex(ValueError, "invalid terminal code for toTerminal"):
+            validate(self.feed, self.hubs)
+
     def test_multiday_train_must_have_ordered_clock_minutes(self):
         train = {"id": "TEST1", "source": "https://example.org/train", "fromDate": "2026-12-01", "toDate": "2026-12-07",
                  "stops": [{"station": "hue", "arrival": 1390, "departure": 1410},

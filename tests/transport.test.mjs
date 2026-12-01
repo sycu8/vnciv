@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const source = await readFile(new URL("../web/js/ext/transport/model.js", import.meta.url), "utf8");
-const { airLanes, compileTransport, compiledAir, compiledRail, flightArrows, pathPoint, trainPosition } =
+const { airLanes, airlineStyle, airportTraffic, compileTransport, compiledAir, compiledRail, flightArrows, pathPoint, trainPosition } =
   await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const json = async name => JSON.parse(await readFile(new URL(`../web/data/${name}.json`, import.meta.url)));
@@ -62,6 +62,23 @@ test("selected flights run directly between airports, and shared lanes retain ai
   assert.equal(back.route.id, "VN-SGN-DAD");
   assert.equal(back.point.angle - out.point.angle, Math.PI);
   assert.notEqual(out.point.y, back.point.y);
+});
+
+test("historical air routes keep their two directions separate and cannot become published flights", async () => {
+  const history = await json("transport-air-history");
+  const carriers = Object.fromEntries(Object.entries(history.carriers).map(([code, name]) => [code, airlineStyle(code, name)]));
+  const routes = compiledAir(map, history.air, history.through, false, carriers);
+  assert.equal(routes.length, 118);
+  assert.equal(new Set(routes.flatMap(route => [route.from, route.to])).size, 19);
+  assert.equal(compiledAir(map, history.air, "2026-12-01", true, carriers).length, 0);
+  const vinh = map.byAirport.get("VII");
+  const { arrivals, departures } = airportTraffic(routes, vinh);
+  assert.equal(arrivals.length, 6);
+  assert.equal(departures.length, 6);
+  assert.ok(arrivals.every(route => route.to === vinh && !route.flights.length));
+  assert.ok(departures.every(route => route.from === vinh && !route.flights.length));
+  assert.ok(arrivals.some(route => route.id === "VJ-SGN-VII"));
+  assert.ok(departures.some(route => route.id === "VJ-VII-SGN"));
 });
 
 test("train position follows cumulative rail distance and holds at stops", () => {

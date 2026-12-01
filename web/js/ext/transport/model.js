@@ -144,6 +144,13 @@ export function compiledAir(transport, entries, date, published, carriers = CARR
   return [...routes.values()];
 }
 
+export function airportTraffic(routes, airport) {
+  return {
+    arrivals: routes.filter(route => route.to === airport),
+    departures: routes.filter(route => route.from === airport),
+  };
+}
+
 export function compiledRail(transport, entries, date, published) {
   const trips = [];
   // Long trains can still be running two calendar days after departure.

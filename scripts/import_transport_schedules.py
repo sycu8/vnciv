@@ -66,6 +66,10 @@ def validate(feed, hubs):
                         raise ValueError("invalid carrier or flight number")
                     if row["from"] == row["to"] or any(row[key] not in airports for key in ("from", "to")):
                         raise ValueError("route must connect two known scheduled domestic airports")
+                    for endpoint in ("fromTerminal", "toTerminal"):
+                        if endpoint in row and not (isinstance(row[endpoint], str)
+                                                   and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .-]{0,11}", row[endpoint])):
+                            raise ValueError(f"invalid terminal code for {endpoint}")
                     if not 0 <= minute(row["departure"]) < 1440 or minute(row["arrival"]) <= row["departure"]:
                         raise ValueError("arrival must follow the departure on the service day")
                     key = (carrier, number.replace(" ", ""), row["from"], row["to"])

@@ -571,7 +571,7 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
 .transport-panel p { margin: 6px 0; font-size: var(--fs-2); }
 .transport-panel section { margin-top: 14px; }
 .transport-head {
-  position: sticky; top: 0; z-index: 1; display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  position: sticky; top: -14px; z-index: 1; display: flex; gap: 12px; align-items: center; justify-content: space-between;
   margin: -14px -14px 8px; padding: 10px 14px 6px; background: var(--panel-2); border-bottom: 1px solid var(--line);
 }
 .transport-panel :is(button, select, input[type="date"]) {
@@ -597,7 +597,11 @@ body.vnciv .transport-panel { padding: 14px; color: var(--ink); background: var(
 .transport-hub img { width: min(155px, 100%); height: auto; }
 .transport-panel .transport-row { display: grid; width: 100%; justify-items: start; gap: 3px; margin: 4px 0; text-align: left; }
 .transport-panel button[aria-pressed="true"] { border-color: var(--brand-dark-accent); }
-.transport-flight-details, .transport-row[data-route] { scroll-margin-top: 82px; }
+.transport-direction { margin-top: 12px; }
+.transport-direction h4 { margin: 0 0 6px; font-size: var(--fs-2); }
+.transport-route-carrier { display: flex; align-items: center; gap: 6px; color: var(--ink-dim); font-size: var(--fs-1); }
+.transport-route-terminals { display: block; font-size: var(--fs-1); }
+.transport-airport-routes, .transport-flight-details, .transport-row[data-route] { scroll-margin-top: var(--transport-head-clearance, 82px); }
 .transport-air-callouts { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
 .transport-air-card {
   position: absolute; top: 0; left: 0; display: flex; align-items: center; width: max-content; max-width: 214px;

@@ -1,0 +1,602 @@
+{
+  "through": "2014-06",
+  "source": "https://github.com/jpatokal/openflights/blob/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/routes.dat",
+  "license": "https://github.com/jpatokal/openflights/blob/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data/LICENSE",
+  "carriers": {
+    "VN": "Vietnam Airlines",
+    "VJ": "Vietjet",
+    "BL": "Jetstar Pacific"
+  },
+  "air": [
+    {
+      "carrier": "BL",
+      "from": "BMV",
+      "to": "SGN"
+    },
+    {
+      "carrier": "BL",
+      "from": "BMV",
+      "to": "VII"
+    },
+    {
+      "carrier": "BL",
+      "from": "CXR",
+      "to": "SGN"
+    },
+    {
+      "carrier": "BL",
+      "from": "DAD",
+      "to": "HAN"
+    },
+    {
+      "carrier": "BL",
+      "from": "DAD",
+      "to": "SGN"
+    },
+    {
+      "carrier": "BL",
+      "from": "HAN",
+      "to": "DAD"
+    },
+    {
+      "carrier": "BL",
+      "from": "HAN",
+      "to": "SGN"
+    },
+    {
+      "carrier": "BL",
+      "from": "HPH",
+      "to": "SGN"
+    },
+    {
+      "carrier": "BL",
+      "from": "PQC",
+      "to": "SGN"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "BMV"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "CXR"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "DAD"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "HAN"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "HPH"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "PQC"
+    },
+    {
+      "carrier": "BL",
+      "from": "SGN",
+      "to": "VII"
+    },
+    {
+      "carrier": "BL",
+      "from": "VII",
+      "to": "BMV"
+    },
+    {
+      "carrier": "BL",
+      "from": "VII",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "BMV",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "BMV",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "CXR",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "CXR",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "DAD",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "DAD",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "DLI",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "DLI",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HAN",
+      "to": "BMV"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HAN",
+      "to": "CXR"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HAN",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HAN",
+      "to": "DLI"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HAN",
+      "to": "HUI"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HAN",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HPH",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HUI",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "HUI",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "PQC",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "BMV"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "CXR"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "DLI"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "HPH"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "HUI"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "PQC"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "UIH"
+    },
+    {
+      "carrier": "VJ",
+      "from": "SGN",
+      "to": "VII"
+    },
+    {
+      "carrier": "VJ",
+      "from": "UIH",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VJ",
+      "from": "VII",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "BMV",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "BMV",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "BMV",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "CXR",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "CXR",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "CXR",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "BMV"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "CXR"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "DLI"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "HPH"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "PXU"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "DAD",
+      "to": "VII"
+    },
+    {
+      "carrier": "VN",
+      "from": "DIN",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "DLI",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "DLI",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "DLI",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "BMV"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "CXR"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "DIN"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "DLI"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "HUI"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "PQC"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "PXU"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "TBB"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "UIH"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "VCA"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "VCL"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "VDH"
+    },
+    {
+      "carrier": "VN",
+      "from": "HAN",
+      "to": "VII"
+    },
+    {
+      "carrier": "VN",
+      "from": "HPH",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "HPH",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "HUI",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "HUI",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "PQC",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "PQC",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "PQC",
+      "to": "VCA"
+    },
+    {
+      "carrier": "VN",
+      "from": "PXU",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "PXU",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "PXU",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "BMV"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "CXR"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "DLI"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "HPH"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "HUI"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "PQC"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "PXU"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "THD"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "UIH"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "VDH"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "VII"
+    },
+    {
+      "carrier": "VN",
+      "from": "SGN",
+      "to": "VKG"
+    },
+    {
+      "carrier": "VN",
+      "from": "TBB",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "THD",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "UIH",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "UIH",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VCA",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VCA",
+      "to": "PQC"
+    },
+    {
+      "carrier": "VN",
+      "from": "VCL",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VDH",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VDH",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VII",
+      "to": "DAD"
+    },
+    {
+      "carrier": "VN",
+      "from": "VII",
+      "to": "HAN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VII",
+      "to": "SGN"
+    },
+    {
+      "carrier": "VN",
+      "from": "VKG",
+      "to": "SGN"
+    }
+  ]
+}
