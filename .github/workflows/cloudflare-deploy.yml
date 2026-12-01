@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: 645f37634a395b1095c80815f432c1ff4f63221f
+  RELEASE_SHA: 52e8167e289ffbc4b3c278ab5781501a45e7932e
 
 jobs:
   verify:
@@ -71,7 +71,8 @@ jobs:
           live="$(mktemp -d)"
           site=https://vnciv.orangecloud.vn
           challenged=0
-          for item in '/js/ext/transport/index.js|web/js/ext/transport/index.js' \
+          for item in '/data/national-indicators.json|web/data/national-indicators.json' \
+            '/js/ui/areaProfile.js|web/js/ui/areaProfile.js' '/js/ext/transport/index.js|web/js/ext/transport/index.js' \
             '/js/ext/transport/callouts.js|web/js/ext/transport/callouts.js' '/css/vnciv.css|web/css/vnciv.css' \
             '/|web/index.html' '/en/|web/en/index.html' '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
             '/data/transport-hubs.json|web/data/transport-hubs.json' \
