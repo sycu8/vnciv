@@ -1,60 +1,87 @@
 # VNciv
 
-**Fork of [vnm-civ](https://github.com/jarektkaczyk/vnm-civ) (MIT), itself derived from [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpathy (MIT).**
+**Khám phá Việt Nam trên bản đồ lục giác, theo cách bạn khám phá một bản đồ game chiến thuật.**
 
-The code stays MIT. See [LICENSE](LICENSE). What this map changes, in Vietnamese and English, is [web/CHANGES-FROM-UPSTREAM.md](web/CHANGES-FROM-UPSTREAM.md).
+VNciv là atlas tương tác song ngữ về **34 tỉnh, thành phố**. Phóng to để nhìn địa hình và cách các đô thị kết nối. Đổi lớp bản đồ để so sánh dân số, kinh tế, môi trường và nông nghiệp. Mỗi chỉ tiêu trong hồ sơ có năm và nguồn để bạn đối chiếu hoặc dùng trong một bài học.
 
-**Explore modern Vietnam through the interface of a hex-grid strategy game.**
+[**Mở bản đồ tiếng Việt**](https://vnciv.orangecloud.vn/) · [Explore in English](https://vnciv.orangecloud.vn/en/) · [Nhật ký cập nhật](CHANGELOG.md)
 
-Read the terrain, turn on a data lens, and pick a province to see how it compares with the country as a whole. VNciv is a bilingual interactive atlas of Vietnam's 34 provinces and centrally run cities, built around public data and the familiar tools of a strategy map.
+![Bản đồ VNciv khi phóng to vùng Hải Phòng và vịnh Bắc Bộ, với khu dân cư, đồng ruộng, rừng và cảng](docs/screenshots/overview/hai-phong-terrain.webp)
 
-[Explore the map in Vietnamese](https://vnciv.orangecloud.vn) · [Explore in English](https://vnciv.orangecloud.vn/en/)
+*Địa hình quanh Hải Phòng và vịnh Bắc Bộ trong VNciv.*
 
-![VNciv strategy atlas showing the hex map of Vietnam](web/brand/social-en.jpg)
+VNciv is a bilingual strategy-style atlas for exploring Vietnam’s provinces, landscapes, public statistics, landmarks and transport networks.
 
-[Changelog and screenshots](CHANGELOG.md)
+## Có thể khám phá gì?
 
-## Explore the map
+| Chủ đề | Trải nghiệm trên bản đồ |
+| --- | --- |
+| **Địa lý** | Phóng to để phân biệt kiểu rừng, đồng bằng, ruộng, khu dân cư và cảng. Bật lớp sông xuyên biên giới để lần theo sông Hồng và Mekong từ thượng nguồn tới Việt Nam. |
+| **Tỉnh, thành và cả nước** | Xem 35 chỉ tiêu trong hồ sơ từng địa phương, đối chiếu với cả nước theo năm và đọc chuỗi dân số 2020–2025. Mở trang **Cả nước** để xem GDP theo khu vực kinh tế và sản lượng của 10 nhóm cây trồng. |
+| **Địa điểm nổi bật** | Khám phá 128 địa điểm có mô hình 3D minh họa ở 34 tỉnh, thành. Chọn một địa điểm trong thẻ tỉnh để mở thông tin và phóng bản đồ tới vị trí đó. |
+| **Giao thông** | Bấm vào sân bay để xem các đường bay đến và đi có dữ liệu, phân biệt hãng bằng màu và hướng bằng mũi tên. Khám phá ga, đường ray, lịch tàu lưu trữ và mô phỏng đoàn tàu. |
+| **Lớp số liệu và cố vấn** | Đổi lớp để so sánh mật độ dân số, thu nhập, độ che phủ rừng hoặc các chỉ số PCI. Mở **Cố vấn** để đọc biểu đồ theo chủ đề, hoặc **Hoạt ảnh** để theo dõi đường đi của bão theo thời gian. |
 
-- **Read the terrain.** Zoom into Terrain to see forests, plains, fields and modelled neighbourhoods. Turn on roads, railways, ports and airports to see how settlements connect.
-- **Visit notable places.** Browse 128 illustrated landmarks across all 34 provinces and cities. Select a 3D preview in a province panel to zoom to the place and open its details.
-- **Explore transport.** Open the transport panel to see 3D airport and railway station models, airline layers and the Đà Nẵng timetable demo. [Transport guide and data sources](docs/TRANSPORT.md)
-- **Change the lens.** Compare population density, income, or forest cover across provinces. Explore PCI 2025 sub-indices, or switch to hex-level elevation, land cover, population, and typhoon layers.
-- **Consult the advisors.** Open one of twelve advisor views to compare regions and explore economic, demographic, infrastructure, or environmental indicators. The national defence briefing covers spending and personnel at the national level.
-- **Follow the evidence.** Open the encyclopedia to find each dataset's publisher, source table, URL, and file checksum.
+## Bắt đầu trong 5 bước
 
-## First map session
+1. **Tìm một nơi.** Gõ tên tỉnh, thành hay địa điểm, hoặc bấm tên trên bản đồ để mở thẻ thông tin.
+2. **Kéo và phóng to.** Dùng chuột hoặc hai ngón tay. Trên điện thoại, vuốt ngang thanh công cụ phía dưới để mở thêm mục.
+3. **So sánh một chỉ tiêu.** Chọn mật độ dân số hoặc thu nhập, mở hai tỉnh lần lượt và đọc phần đối chiếu theo năm. Thử với [hồ sơ TP.HCM](https://vnciv.orangecloud.vn/#state=79) hoặc [trang Cả nước](https://vnciv.orangecloud.vn/#pedia=Country%20overview).
+4. **Đọc nguồn.** Mở **Niên giám** để xem định nghĩa, năm dữ liệu và tài liệu công bố. Mục **Hướng dẫn** có thao tác từng bước và phím tắt.
+5. **Chia sẻ kết quả.** Dùng **Chia sẻ** để gửi đúng góc nhìn bản đồ hoặc lưu ảnh cho bài học, thuyết trình và thảo luận.
 
-1. **Find a place.** Search for Hà Nội or click its name on the map to open its panel and zoom to the city.
-2. **Compare a figure.** Look for the year next to the national value in the province panel. Both figures use that year.
-3. **Change the view.** Open the lens picker or switch on a map layer. Try **Animations → Typhoons** to explore a timeline.
-4. **Keep the view.** Use **Share** for a link or image, or open **Map guide** for the full walkthrough.
+![Hồ sơ TP.HCM mở bên cạnh bản đồ, hiển thị chỉ tiêu kinh tế và mức đối chiếu cả nước](docs/screenshots/overview/tp-hcm-profile.webp)
 
-## Run it
+*Một câu hỏi cho lớp học. Mật độ dân số và thu nhập kể những câu chuyện khác nhau như thế nào khi so sánh hai tỉnh trong cùng năm?*
 
-You need [uv](https://docs.astral.sh/uv/) (Python 3.11+). Nothing else.
+## Nguồn dữ liệu và phạm vi
+
+- **Thống kê.** Các bảng của Cục Thống kê và nguồn được dẫn trong Niên giám là cơ sở cho hồ sơ địa phương và cả nước. GDP cả nước công bố và tổng GRDP địa phương được ghi riêng. Với các nhóm cây trồng chỉ công bố số cả nước, bảng ghi rõ phạm vi dữ liệu.
+- **Giao thông.** Danh mục có 26 sân bay dân dụng và 200 ga, điểm dừng. Bản lưu đường bay OpenFlights ghi mốc 06/2014 và bản lưu lịch tàu ghi ngày 22/09/2026. Vị trí tàu được ước tính từ lịch và đoạn ray có dữ liệu. Các lớp lịch hiện có dùng dữ liệu lưu trữ và mô phỏng đã gắn nhãn. [Hướng dẫn và nguồn giao thông](docs/TRANSPORT.md)
+- **Địa hình và mô hình.** Vị trí được biểu diễn ở độ phân giải của lưới lục giác. Các mô hình địa danh, công trình và kiểu ruộng giúp nhận diện cảnh quan ở mức minh họa. [Danh mục nguồn máy đọc](web/data/sources.json)
+- **Bản xem trước đô thị và vành đai.** Bốn kiểu cảnh quan đô thị và phần vành đai Hà Nội, TP.HCM đang được xem trên nhánh riêng. Ảnh và phạm vi của bản mẫu được ghi trong [changelog](CHANGELOG.md#ban-xem-truoc-do-thi-va-duong-vanh-dai).
+
+[Xem hồ sơ cả nước](docs/screenshots/overview/national-profile.webp) · [Xem ảnh đường bay lưu trữ](docs/screenshots/overview/archived-flight-routes.webp) · [Xem thư viện mô hình 3D TP.HCM](docs/screenshots/landmark-atlas/tp-hcm-dia-diem.jpg)
+
+## Chạy trên máy
+
+Cần [uv](https://docs.astral.sh/uv/) và Python 3.11 trở lên. Repo chứa sẵn bộ dữ liệu đã dựng.
 
 ```bash
+git clone https://github.com/sycu8/vnciv.git
+cd vnciv
 uv run python -m pipeline serve --port 5975
 ```
 
-Open http://127.0.0.1:5975/ (Vietnamese) and http://127.0.0.1:5975/en/ (English). The built data in `web/data/` is included.
+Mở [giao diện tiếng Việt](http://127.0.0.1:5975/) hoặc [giao diện tiếng Anh](http://127.0.0.1:5975/en/).
+
+### Cấu trúc kỹ thuật
+
+| Thư mục | Vai trò |
+| --- | --- |
+| [`web/js/`](web/js/) và [`web/css/`](web/css/) | Giao diện hai ngôn ngữ bằng JavaScript ES modules, Canvas 2D và CSS. |
+| [`web/data/`](web/data/) và [`web/i18n/`](web/i18n/) | Dữ liệu JSON dựng sẵn và danh mục bản dịch. [Hợp đồng dữ liệu](docs/DATA_CONTRACTS.md) |
+| [`pipeline/`](pipeline/) và [`scripts/`](scripts/) | Thu thập, xử lý, dựng và kiểm tra dữ liệu bằng Python. |
+| [`assets/`](assets/) và [`docs/`](docs/) | Danh mục mô hình, tài liệu vận hành, ảnh minh họa và [bộ nhận diện](docs/brand/README.md). |
+
+### Kiểm thử
+
+Cài Node.js để chạy bộ kiểm thử giao thông. Kiểm tra liên kết cần truy cập mạng.
 
 ```bash
 uv run python -m unittest discover -s tests
+node --test tests/transport.test.mjs
 uv run python -m pipeline check
 uv run python scripts/linkcheck.py
 ```
 
-`pipeline check` fails if a string is missing in either language, if court language from the blocked list appears under `web/`, or if a file exceeds the Workers Static Assets limits.
-
-Production runs on Cloudflare Workers at [vnciv.orangecloud.vn](https://vnciv.orangecloud.vn). See the [deployment notes](docs/DEPLOY.md) for the release workflow.
-
-## Brand assets
-
-The [brand guide](docs/brand/README.md) includes the mark, lockups, social cards and palette.
+GitHub Actions kiểm tra dữ liệu, bản dịch VI/EN, quy tắc ngôn ngữ giao diện, giới hạn tệp và liên kết nguồn. Bản công khai được phục vụ dưới dạng tài nguyên tĩnh trên Cloudflare Workers. [CI](https://github.com/sycu8/vnciv/actions/workflows/ci.yml) · [Hướng dẫn triển khai](docs/DEPLOY.md)
 
 ## Credits
+
+**Fork of [vnm-civ](https://github.com/jarektkaczyk/vnm-civ) (MIT), itself derived from [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpathy (MIT).**
+
+The code stays MIT. See [LICENSE](LICENSE). What this map changes, in Vietnamese and English, is [web/CHANGES-FROM-UPSTREAM.md](web/CHANGES-FROM-UPSTREAM.md).
 
 - [vnm-civ](https://github.com/jarektkaczyk/vnm-civ) by Jarek Tkaczyk (MIT), via pol-civ.
 - [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpathy (MIT).
