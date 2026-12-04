@@ -499,13 +499,14 @@ async function main() {
     const rail = document.getElementById("rail");
     if (isMobile()) {
       const sheet = panelOpen || d.open;
-      const sheetTop = panelOpen ? panelEl.offsetTop : cam.h - rail.offsetHeight - Math.min(cam.h * 0.58, 520);
-      return { x0: 0, y0: top, x1: cam.w, y1: sheet ? sheetTop - 8 : cam.h - rail.offsetHeight - score - 8 };
+      const sheetTop = panelOpen ? panelEl.offsetTop : rail.offsetTop - Math.min(cam.h * 0.58, 520);
+      return { x0: 0, y0: top, x1: cam.w, y1: (sheet ? sheetTop : rail.offsetTop - score) - 8 };
     }
     const dl = Math.max(d.l, rail.offsetWidth);
     const dr = d.r;
     const x1 = cam.w - dr - (panelOpen && cam.w > 900 ? 420 : 0);
-    return { x0: Math.min(dl, Math.max(0, x1 - 160)), y0: top, x1, y1: cam.h - score - 20 };
+    const footerTop = document.getElementById("project-footer").offsetTop;
+    return { x0: Math.min(dl, Math.max(0, x1 - 160)), y0: top, x1, y1: footerTop - score - 20 };
   }
 
   // Fly so that world point (x, y) lands in the middle of the visible area at scale s.

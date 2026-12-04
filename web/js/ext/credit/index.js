@@ -7,12 +7,12 @@ import { t } from "../../i18n.js";
 
 const FADE_MS = 3000;
 const CSS = `
-.osm-credit { position: fixed; z-index: 12; left: calc(12px + var(--dock-left, 0px)); bottom: 0; padding: 1px 6px 2px;
+.osm-credit { position: fixed; z-index: 12; left: calc(12px + max(var(--rail-w, 0px), var(--dock-left, 0px))); bottom: var(--project-footer-h, 0px); padding: 1px 6px 2px;
   font-size: 11px; line-height: 1.3; color: #e8dcc0; background: rgba(12,18,28,.72); border-radius: 4px 4px 0 0;
   text-decoration: none; transition: opacity .6s ease; }
 .osm-credit:hover, .osm-credit:focus-visible { color: #ecd08e; text-decoration: underline; }
 .osm-credit.gone { opacity: 0; pointer-events: none; }
-@media (max-width: 700px) { .osm-credit { left: 8px; bottom: auto; top: calc(var(--topbar-h, 40px) + 6px); border-radius: 4px; } }
+@media (max-width: 768px) { .osm-credit { left: 8px; bottom: auto; top: calc(var(--topbar-h, 40px) + 6px); border-radius: 4px; } }
 `;
 
 export function install(app) {

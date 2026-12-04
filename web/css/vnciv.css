@@ -23,7 +23,8 @@
   --tile: 64px;
   --target: 44px;
   --bottom-tool-height: 56px;
-  --bottom-bar: calc(var(--bottom-tool-height) + 2 * var(--gap) + env(safe-area-inset-bottom));
+  --project-footer-h: calc(var(--target) + env(safe-area-inset-bottom));
+  --bottom-bar: calc(var(--bottom-tool-height) + 2 * var(--gap) + var(--project-footer-h));
   --kpi-height: 84px;
   --radius: 16px;
   --topbar-h: 64px;
@@ -64,7 +65,7 @@ body.vnciv { background: var(--baltic); color: var(--ink); }
 
 #rail {
   position: fixed; z-index: 14;
-  top: 0; left: 0; bottom: 0; width: var(--rail-w);
+  top: 0; left: 0; bottom: var(--project-footer-h); width: var(--rail-w);
   display: flex; flex-direction: column; gap: var(--gap);
   padding: 12px;
   background: var(--brand-midnight);
@@ -113,9 +114,27 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext):focus-visible {
 .rail-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .rail-tools .btn { min-width: 0; }
 
+#project-footer {
+  position: fixed; inset: auto 0 0; z-index: 14;
+  display: flex; align-items: center; justify-content: center;
+  height: var(--project-footer-h);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--brand-midnight); color: var(--brand-mist);
+  box-shadow: inset 0 1px var(--brand-line);
+  font-size: var(--fs-1);
+}
+#project-footer span { padding-inline-end: var(--gap); }
+#project-footer a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--target); min-height: var(--target); padding-inline: 6px;
+  color: var(--brand-paper); text-decoration: underline; text-underline-offset: 3px;
+}
+#project-footer a:hover, #project-footer a:focus-visible { color: var(--brand-signal); }
+#project-footer a:focus-visible { outline: 2px solid var(--brand-signal); outline-offset: -2px; }
+
 #scorecard {
   position: fixed; z-index: 12;
-  left: calc(var(--rail-w) + 16px); right: 16px; bottom: 16px;
+  left: calc(var(--rail-w) + 16px); right: 16px; bottom: calc(var(--project-footer-h) + 16px);
   display: grid; gap: var(--gap);
 }
 body.vnciv #btn-nation {
@@ -145,7 +164,7 @@ body.vnciv #btn-nation {
 
 #legend.legend {
   position: fixed; z-index: 12;
-  left: calc(var(--rail-w) + 16px); bottom: calc(16px + var(--score-h) + 16px);
+  left: calc(var(--rail-w) + 16px); bottom: calc(var(--project-footer-h) + var(--score-h) + 32px);
   width: min(420px, calc(100vw - var(--rail-w) - 32px));
   background: var(--panel-2); color: var(--ink);
   border: none; border-radius: var(--radius);
@@ -155,7 +174,7 @@ body.vnciv #btn-nation {
 .legend .desc, .lg-note, .lg-meta, .ticks { color: var(--ink-dim); font-size: var(--fs-1); }
 
 #city-panel {
-  top: var(--topbar-h); right: 0; bottom: 0; left: auto;
+  top: var(--topbar-h); right: 0; bottom: var(--project-footer-h); left: auto;
   width: min(420px, 100vw);
   border-radius: 0;
   background: var(--panel-2); color: var(--ink);
@@ -208,7 +227,7 @@ body.vnciv #btn-nation {
 .tooltip { background: var(--brand-midnight); color: var(--brand-paper); border: none; border-radius: 12px; font-size: var(--fs-2); }
 .tooltip b { color: #fff; font-family: var(--sans); }
 
-#minimap-wrap { left: auto; right: 16px; bottom: calc(16px + var(--score-h) + 16px); background: var(--panel-2); border-radius: 12px; }
+#minimap-wrap { left: auto; right: 16px; bottom: calc(var(--project-footer-h) + var(--score-h) + 32px); background: var(--panel-2); border-radius: 12px; }
 
 #pedia .modal-card, .help-card, .yield-report {
   background: var(--panel-2); color: var(--ink); border-radius: var(--radius);
@@ -356,12 +375,13 @@ body.vnciv .rail-tools .btn-ext .lbl { display: block; line-height: var(--lh); }
 body.vnciv .app-dock.app-dock-left {
   left: calc(var(--rail-w) + 12px);
   top: calc(var(--topbar-h) + 12px);
-  bottom: calc(var(--score-h) + 28px);
+  bottom: calc(var(--project-footer-h) + var(--score-h) + 28px);
   width: min(420px, calc(100vw - var(--rail-w) - 48px));
   height: auto;
   border-radius: var(--radius);
   z-index: 16;
 }
+body.vnciv .app-dock.app-dock-right { bottom: var(--project-footer-h); }
 body.vnciv .app-dock .adv-root {
   --adv: var(--brand-dark-accent);
   font-size: var(--fs-2);
@@ -451,12 +471,11 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext) :is(svg, .emoji) { flex: none; }
   #rail .search { display: none; }
   #rail {
     --tools-per-view: 4;
-    top: auto; left: 0; right: 0; bottom: 0; width: auto;
+    top: auto; left: 0; right: 0; bottom: var(--project-footer-h); width: auto;
     display: grid; grid-auto-flow: column;
     grid-auto-columns: calc((100% - (var(--tools-per-view) - 1) * var(--gap)) / var(--tools-per-view));
     align-items: center;
-    padding: var(--gap) max(var(--gap), env(safe-area-inset-right))
-      calc(var(--gap) + env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+    padding: var(--gap) max(var(--gap), env(safe-area-inset-right)) var(--gap) max(var(--gap), env(safe-area-inset-left));
     scroll-padding-inline: max(var(--gap), env(safe-area-inset-left)) max(var(--gap), env(safe-area-inset-right));
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; overflow-anchor: none;
     scrollbar-width: none;
