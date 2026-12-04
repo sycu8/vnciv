@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: 52e8167e289ffbc4b3c278ab5781501a45e7932e
+  RELEASE_SHA: c2775f0f7b96c08d5f8b4641af16ca5974934afb
 
 jobs:
   verify:
@@ -71,10 +71,12 @@ jobs:
           live="$(mktemp -d)"
           site=https://vnciv.orangecloud.vn
           challenged=0
-          for item in '/data/national-indicators.json|web/data/national-indicators.json' \
+          for item in '/|web/index.html' '/en/|web/en/index.html' \
+            '/css/vnciv.css|web/css/vnciv.css' '/js/main.js|web/js/main.js' \
+            '/data/national-indicators.json|web/data/national-indicators.json' \
             '/js/ui/areaProfile.js|web/js/ui/areaProfile.js' '/js/ext/transport/index.js|web/js/ext/transport/index.js' \
-            '/js/ext/transport/callouts.js|web/js/ext/transport/callouts.js' '/css/vnciv.css|web/css/vnciv.css' \
-            '/|web/index.html' '/en/|web/en/index.html' '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
+            '/js/ext/transport/callouts.js|web/js/ext/transport/callouts.js' \
+            '/brand/mark.png|web/brand/mark.png' '/css/brand.css|web/css/brand.css' \
             '/data/transport-hubs.json|web/data/transport-hubs.json' \
             '/data/transport-schedules.json|web/data/transport-schedules.json' \
             '/data/transport-air-history.json|web/data/transport-air-history.json' \
@@ -110,10 +112,21 @@ jobs:
               def __init__(self, path):
                   super().__init__()
                   self.tags = {}
+                  self.in_project_footer = False
+                  self.project_links = []
                   self.feed(Path(path).read_text(encoding="utf-8"))
 
               def handle_starttag(self, tag, attrs):
-                  self.tags.setdefault(tag, []).append(dict(attrs))
+                  attrs = dict(attrs)
+                  self.tags.setdefault(tag, []).append(attrs)
+                  if tag == "footer" and attrs.get("id") == "project-footer":
+                      self.in_project_footer = True
+                  if self.in_project_footer and tag == "a":
+                      self.project_links.append(tuple(attrs.get(name) for name in ("href", "target", "rel")))
+
+              def handle_endtag(self, tag):
+                  if tag == "footer":
+                      self.in_project_footer = False
 
           expected, served = map(Page, sys.argv[1:])
           fields = {"html": ("lang",), "body": ("class",), "canvas": ("id",),
@@ -122,9 +135,11 @@ jobs:
               for attrs in expected.tags.get(tag, []):
                   if not any(all(actual.get(name) == attrs.get(name) for name in names) for actual in served.tags.get(tag, [])):
                       sys.exit(f"::error title=Unexpected public page::Missing expected {tag} {dict((name, attrs.get(name)) for name in names)}")
-          print("Public HTML has the expected language, map and app entry points.")
+          if len(expected.project_links) != 3 or served.project_links != expected.project_links:
+              sys.exit("::error title=Unexpected public page::The author footer does not have the expected links.")
+          print("Public HTML has the expected language, app entry points and author footer.")
           PY
           done
           if (( challenged == 0 )); then
-            echo "::notice title=Public smoke test passed::Language routes, brand assets and transport files match the deployed release."
+            echo "::notice title=Public smoke test passed::Language routes, author footer and static assets match the deployed release."
           fi
