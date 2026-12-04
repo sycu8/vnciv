@@ -87,3 +87,7 @@ The code stays MIT. See [LICENSE](LICENSE). What this map changes, in Vietnamese
 - [usaciv](https://karpathy.ai/usaciv/) by Andrej Karpathy (MIT).
 
 The licence covers the code. The data belong to their publishers. OpenStreetMap data is © OpenStreetMap contributors, ODbL.
+
+## Tác giả dự án
+
+VNciv là dự án của **sycule**. [OrangeCloud](https://orangecloud.vn) · [LinkedIn](https://www.linkedin.com/in/sycule) · [Buy Me a Coffee](https://buymeacoffee.com/sycule)
