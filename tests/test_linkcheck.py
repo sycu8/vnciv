@@ -19,3 +19,22 @@ class TestPinnedGithubLinks(unittest.TestCase):
         with patch.object(linkcheck, "_request", side_effect=[(503, ""), (503, ""), (429, ""), (404, "")]):
             result = linkcheck.check(self.url, [])
         self.assertFalse(result["ok"])
+
+
+class TestProjectOwnerLinks(unittest.TestCase):
+    def test_automated_access_refusals_are_reported_separately(self):
+        with patch.object(linkcheck, "_request", side_effect=[(999, ""), (999, ""), (429, "")]):
+            result = linkcheck.check("https://www.linkedin.com/in/sycule", [])
+        self.assertFalse(result["ok"])
+        self.assertTrue(result["restricted"])
+
+    def test_missing_owner_page_and_restricted_source_still_fail(self):
+        cases = [
+            ("https://buymeacoffee.com/sycule", [(403, ""), (403, ""), (404, "")]),
+            ("https://www.openstreetmap.org/copyright", [(403, "")] * 3),
+        ]
+        for url, attempts in cases:
+            with self.subTest(url=url), patch.object(linkcheck, "_request", side_effect=attempts):
+                result = linkcheck.check(url, [])
+                self.assertFalse(result["ok"])
+                self.assertNotIn("restricted", result)

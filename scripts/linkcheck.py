@@ -6,6 +6,8 @@ User-Agent, User-Agent plus a cookie jar, then (only for hosts listed in
 linkcheck_js_allowlist.txt) a short headless Chrome load. Standard library only,
 apart from that optional browser.
 
+Restricted automated access to the three project-owner links is reported separately.
+
     uv run python scripts/linkcheck.py
 """
 
@@ -32,6 +34,12 @@ WIKIPEDIA_LOCK = Lock()
 HREF = re.compile(r"""https?://[^\s"'<>)\\]+""")
 GITHUB_BLOB = re.compile(r"https://github\.com/([^/?#]+/[^/?#]+)/blob/([0-9a-fA-F]{40}/[^?#]+)(?:[?#].*)?$")
 SKIP_SUFFIX = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico")
+PROJECT_OWNER_LINKS = {
+    "https://orangecloud.vn",
+    "https://www.linkedin.com/in/sycule",
+    "https://buymeacoffee.com/sycule",
+}
+ACCESS_RESTRICTIONS = {403, 429, 999}
 
 
 def collect() -> list[str]:
@@ -120,8 +128,10 @@ def _chrome(url: str) -> tuple[object, str]:
 
 def check(url: str, js_hosts: list[str]) -> dict:
     result = {"url": url}
+    access_restricted = True
     for name, ua, jar in (("A_plain", None, False), ("B_ua", UA, False), ("C_ua_cookie", UA, True)):
         status, ctype = _request(url, ua, jar)
+        access_restricted &= status in ACCESS_RESTRICTIONS
         result[name] = f"{status} {ctype}".strip()
         if _ok(status):
             result["ok"] = True
@@ -145,6 +155,8 @@ def check(url: str, js_hosts: list[str]) -> dict:
             result["method"] = "D_browser"
             return result
     result["ok"] = False
+    if url in PROJECT_OWNER_LINKS and access_restricted:
+        result["restricted"] = True
     return result
 
 
@@ -169,6 +181,7 @@ def main() -> int:
     print(f"{len(urls)} urls", flush=True)
     rows = []
     bad = 0
+    restricted = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
         futs = [
             pool.submit(check_wikipedia, url)
@@ -179,8 +192,15 @@ def main() -> int:
         for fut in as_completed(futs):
             row = fut.result()
             rows.append(row)
-            bad += not row["ok"]
-            print(("PASS " if row["ok"] else "FAIL ") + row["url"] + "  " + row.get("method", ""), flush=True)
+            if row["ok"]:
+                outcome = "PASS"
+            elif row.get("restricted"):
+                restricted += 1
+                outcome = "WARN"
+            else:
+                bad += 1
+                outcome = "FAIL"
+            print(f"{outcome} {row['url']}  {row.get('method', '')}", flush=True)
     rows.sort(key=lambda r: r["url"])
     (ROOT / "linkcheck_report.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     if os.environ.get("GITHUB_ACTIONS") == "true":
@@ -188,8 +208,11 @@ def main() -> int:
             if not row["ok"]:
                 attempts = ", ".join(value for method, value in row.items() if method[:2] in ("A_", "B_", "C_", "D_", "E_"))
                 message = f"{row['url']} ({attempts})".replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                print(f"::error title=Unreachable public link::{message}", flush=True)
-    print(f"{len(rows) - bad} pass, {bad} fail", flush=True)
+                if row.get("restricted"):
+                    print(f"::warning title=Project owner link restricts automated access::{message}", flush=True)
+                else:
+                    print(f"::error title=Unreachable public link::{message}", flush=True)
+    print(f"{len(rows) - bad - restricted} pass, {restricted} restricted, {bad} fail", flush=True)
     return 1 if bad else 0
 
 
