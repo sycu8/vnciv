@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VNciv public atlas API</title>
+  <meta name="description" content="Read VNciv's public province profiles and national statistics through its JSON API and MCP tools.">
+  <style>
+    body { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; color: #18283a; background: #f4f7f2; font: 1rem/1.55 system-ui, sans-serif; }
+    h1, h2 { line-height: 1.2; } a { color: #395518; } li { margin: .55rem 0; } code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <nav aria-label="VNciv"><a href="/">VNciv tiếng Việt</a> · <a href="/en/">English atlas</a></nav>
+  <main>
+    <h1>VNciv public atlas API</h1>
+    <p>Read profile data for all 34 provinces and centrally governed cities and the national figures shown in VNciv. The endpoints return JSON. No credentials are required.</p>
+    <h2>Read the atlas</h2>
+    <ul>
+      <li><a href="/api/v1/provinces"><code>GET /api/v1/provinces</code></a> lists provinces and cities. Search using <a href="/api/v1/provinces?q=Ha+Noi"><code>?q=Ha+Noi</code></a>.</li>
+      <li><a href="/api/v1/provinces/01"><code>GET /api/v1/provinces/{code}</code></a> returns a profile by its two-digit code.</li>
+      <li><a href="/api/v1/national"><code>GET /api/v1/national</code></a> returns Vietnam's published national figures and their source.</li>
+      <li><a href="/api/v1/status"><code>GET /api/v1/status</code></a> checks access to the province dataset.</li>
+    </ul>
+    <p>Figures are dated snapshots. Use the returned map and bibliography links when citing a statistic. GDP and GRDP are stored in Vietnamese đồng.</p>
+    <h2>Connect an agent</h2>
+    <p>Configure a Streamable HTTP MCP client with <code>https://vnciv.orangecloud.vn/mcp</code>. Call <code>tools/list</code> to discover its three read-only tools. Browsers with WebMCP support can access the same tools on either map page.</p>
+    <ul>
+      <li><a href="/docs/openapi.json">OpenAPI description</a></li>
+      <li><a href="/.well-known/api-catalog">API catalog</a></li>
+      <li><a href="/mcp/server-card">MCP Server Card</a></li>
+      <li><a href="/.well-known/agent-skills/index.json">Agent skills index</a></li>
+      <li><a href="/.well-known/ai-catalog.json">AI capability catalog</a></li>
+      <li><a href="/robots.txt">Content usage preferences</a></li>
+    </ul>
+  </main>
+</body>
+</html>

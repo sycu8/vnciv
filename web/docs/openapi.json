@@ -1,0 +1,105 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VNciv public atlas API",
+    "version": "1.0.0",
+    "description": "Read the public Vietnamese provincial and national data shown by VNciv. Values are dated snapshots."
+  },
+  "servers": [{"url": "https://vnciv.orangecloud.vn/api/v1"}],
+  "paths": {
+    "/provinces": {
+      "get": {
+        "operationId": "findProvinces",
+        "summary": "List or search Vietnam's provinces and centrally governed cities",
+        "parameters": [{
+          "name": "q", "in": "query",
+          "description": "Case- and accent-insensitive name, two-digit code, or abbreviation.",
+          "schema": {"type": "string", "maxLength": 100}
+        }],
+        "responses": {
+          "200": {
+            "description": "Matching provinces. An empty result has count 0.",
+            "content": {"application/json": {"schema": {
+              "type": "object", "required": ["count", "provinces"],
+              "properties": {
+                "count": {"type": "integer", "minimum": 0},
+                "provinces": {"type": "array", "items": {"$ref": "#/components/schemas/Province"}}
+              }
+            }}}
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/provinces/{code}": {
+      "get": {
+        "operationId": "getProvince",
+        "summary": "Read a province or city profile",
+        "parameters": [{"name": "code", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[0-9]{2}$"}}],
+        "responses": {
+          "200": {
+            "description": "Province with its published statistical profile and bibliography.",
+            "content": {"application/json": {"schema": {"allOf": [
+              {"$ref": "#/components/schemas/Province"},
+              {"type": "object", "required": ["profile", "sourcesUrl"], "properties": {
+                "profile": {"type": "object", "description": "The source record from the VNciv states dataset, including available years and population and GRDP values."},
+                "sourcesUrl": {"type": "string", "format": "uri"}
+              }}
+            ]}}}
+          },
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/national": {
+      "get": {
+        "operationId": "getNationalProfile",
+        "summary": "Read Vietnam's national indicators and published GDP",
+        "responses": {
+          "200": {"description": "National figures and sources.", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["name", "year", "source", "indicators", "gdp", "sourcesUrl", "mapUrl"],
+            "properties": {
+              "name": {"type": "string"}, "year": {"type": "integer"}, "source": {"type": "string"},
+              "indicators": {"type": "object"}, "gdp": {"type": "object"}, "totals": {"type": "object"},
+              "populationDate": {"type": "string"}, "vintage": {"type": "string"},
+              "sourcesUrl": {"type": "string", "format": "uri"}, "mapUrl": {"type": "string", "format": "uri"}
+            }
+          }}}},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "Check whether the province dataset is available",
+        "responses": {
+          "200": {"description": "Dataset available.", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["status", "provinces"],
+            "properties": {"status": {"const": "ok"}, "provinces": {"type": "integer"}}
+          }}}},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Province": {
+        "type": "object", "required": ["code", "name", "type", "mapUrl"],
+        "properties": {
+          "code": {"type": "string", "pattern": "^[0-9]{2}$"},
+          "name": {"type": "string"}, "abbreviation": {"type": "string"}, "type": {"type": "string"},
+          "mapUrl": {"type": "string", "format": "uri"}
+        }
+      }
+    },
+    "responses": {
+      "Error": {"description": "The request could not be fulfilled.", "content": {"application/json": {"schema": {
+        "type": "object", "required": ["error"], "properties": {"error": {"type": "string"}}
+      }}}}
+    }
+  }
+}

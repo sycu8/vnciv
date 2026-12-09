@@ -1,6 +1,6 @@
 # Deploy VNciv
 
-Production is a Cloudflare Worker with static assets only, on `https://vnciv.orangecloud.vn`. There is no Worker script. A request that matches a file in `web/` is served as that file. Anything else is `web/404.html`.
+Production is the `vnciv` Cloudflare Worker on `https://vnciv.orangecloud.vn`. Static files from `web/` serve the map and discovery documents. `worker.mjs` handles the public atlas API, MCP requests and discovery aliases using only the `ASSETS` binding. The static site uses `web/404.html` for missing pages.
 
 `wrangler.jsonc` sets `routes[].custom_domain: true` for `vnciv.orangecloud.vn`. Cloudflare creates the DNS record and the certificate when the hostname does not already have a CNAME. Do not deploy this Worker onto any other name. Do not change the Worker `ganh-muu-sinh`.
 
@@ -21,6 +21,7 @@ Before that deploy, run:
 
 ```bash
 uv run python -m unittest discover -s tests
+node --test tests/*.test.mjs
 uv run python -m pipeline check
 uv run python scripts/linkcheck.py
 ```
@@ -30,3 +31,13 @@ uv run python scripts/linkcheck.py
 Limits (Workers Static Assets, checked 29 November 2026): 20,000 files on the Free plan, 100,000 on Paid, 25 MiB per file.
 
 No cron in this edition. Data is rebuilt and committed, then deployed as static files.
+
+## Agent discovery
+
+The API documentation lives at `/docs/api/`. Start Wrangler for a local preview of APIs and discovery headers.
+
+```bash
+npx --yes wrangler@4.169.1 dev
+```
+
+`scripts/publish_dns_aid.py` uses Cloudflare credentials with Zone Read and DNS Edit to publish two ServiceMode SVCB pointers under `vnciv.orangecloud.vn`. It preserves existing conflicting records and checks whether the public resolver authenticated the records with DNSSEC. DNSSEC must be active on the authoritative zone and its DS must be published at the parent before validation will succeed.

@@ -1,0 +1,34 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "VNciv",
+    "documentationUrl": "https://vnciv.orangecloud.vn/docs/api/",
+    "logoUrl": "https://vnciv.orangecloud.vn/brand/mark.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:vnciv.orangecloud.vn:atlas:api",
+      "displayName": "VNciv public atlas API",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://vnciv.orangecloud.vn/docs/openapi.json",
+      "description": "Read public Vietnamese province profiles and national statistics.",
+      "representativeQueries": [
+        "List the 34 provinces and centrally governed cities of Vietnam.",
+        "What is the published population and GRDP of Hà Nội?",
+        "Find the year and source of Vietnam's national statistics."
+      ]
+    },
+    {
+      "identifier": "urn:air:vnciv.orangecloud.vn:atlas:mcp",
+      "displayName": "VNciv atlas tools",
+      "type": "application/mcp-server-card+json",
+      "url": "https://vnciv.orangecloud.vn/mcp/server-card",
+      "description": "Read-only MCP tools for the same public atlas data.",
+      "representativeQueries": [
+        "Find the province code for Đà Nẵng.",
+        "Mở số liệu dân số và GRDP của TP.HCM.",
+        "Read Vietnam’s published national GDP breakdown."
+      ]
+    }
+  ]
+}

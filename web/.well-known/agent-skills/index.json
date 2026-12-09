@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "explore-vnciv",
+      "type": "skill-md",
+      "description": "Look up Vietnam's provinces, cities and national statistics in the VNciv public atlas and cite their sources.",
+      "url": "/.well-known/agent-skills/explore-vnciv/SKILL.md",
+      "digest": "sha256:4e10cf651b6e685a06672854865253f7fd47d00262aa812895c77d9cbba17e47"
+    }
+  ]
+}

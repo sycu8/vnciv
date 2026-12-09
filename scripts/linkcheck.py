@@ -32,6 +32,7 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 WIKIPEDIA_UA = "VNciv-LinkCheck/1.0 (https://github.com/sycu8/vnciv)"
 WIKIPEDIA_LOCK = Lock()
 HREF = re.compile(r"""https?://[^\s"'<>)\\]+""")
+SCHEMA_ID = re.compile(r'"\$schema"\s*:\s*"[^"]*"')
 GITHUB_BLOB = re.compile(r"https://github\.com/([^/?#]+/[^/?#]+)/blob/([0-9a-fA-F]{40}/[^?#]+)(?:[?#].*)?$")
 SKIP_SUFFIX = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ico")
 PROJECT_OWNER_LINKS = {
@@ -58,6 +59,9 @@ def collect() -> list[str]:
         if path.name in {"sources.json", "lenses.json", "world.json"}:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
+        if path.suffix.lower() == ".json":
+            # A schema identifier can be opaque, including the Agent Skills discovery schema URI.
+            text = SCHEMA_ID.sub("", text)
         urls.extend(HREF.findall(text))
     clean = []
     seen = set()

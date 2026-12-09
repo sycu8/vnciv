@@ -55,6 +55,8 @@ uv run python -m pipeline serve --port 5975
 
 Mở [giao diện tiếng Việt](http://127.0.0.1:5975/) hoặc [giao diện tiếng Anh](http://127.0.0.1:5975/en/).
 
+Để chạy API, MCP và các header khám phá agent trên máy, dùng Wrangler theo [hướng dẫn triển khai](docs/DEPLOY.md#agent-discovery). [Tài liệu API công khai](https://vnciv.orangecloud.vn/docs/api/)
+
 ### Cấu trúc kỹ thuật
 
 | Thư mục | Vai trò |
@@ -70,7 +72,7 @@ Cài Node.js để chạy bộ kiểm thử giao thông. Kiểm tra liên kết 
 
 ```bash
 uv run python -m unittest discover -s tests
-node --test tests/transport.test.mjs
+node --test tests/*.test.mjs
 uv run python -m pipeline check
 uv run python scripts/linkcheck.py
 ```
