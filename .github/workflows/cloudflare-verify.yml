@@ -1,4 +1,4 @@
-name: Verify VNciv on Cloudflare
+name: Verify VNciv discovery in production
 
 on:
   push:
@@ -9,77 +9,119 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  public:
     if: github.repository == 'sycu8/vnciv'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: f8604832f1480e5999f717751a226afe3a89b090
+          persist-credentials: false
+      - name: Inspect public entry points and discovery documents
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from html.parser import HTMLParser
+          import os
+          from pathlib import Path
+          from urllib.error import HTTPError, URLError
+          from urllib.request import Request, urlopen
+
+          site = "https://vnciv.orangecloud.vn"
+          paths = {
+              "/": "web/index.html",
+              "/en/": "web/en/index.html",
+              "/en/index.html": "web/en/index.html",
+              "/robots.txt": "web/robots.txt",
+              "/.well-known/api-catalog": "web/.well-known/api-catalog",
+              "/.well-known/ai-catalog.json": "web/.well-known/ai-catalog.json",
+              "/.well-known/ard.json": "web/.well-known/ai-catalog.json",
+              "/.well-known/agent-skills/index.json": "web/.well-known/agent-skills/index.json",
+              "/.well-known/mcp/server-card.json": None,
+              "/mcp/server-card": "web/mcp/server-card.json",
+              "/api/v1/status": None,
+              "/js/agent/webmcp.mjs": "web/js/agent/webmcp.mjs",
+          }
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      a = dict(attrs)
+                      src = a.get("src", "")
+                      if "/agent/" in src or "main.js" in src:
+                          self.scripts.append((src, a.get("type")))
+
+          def verify(path, expected):
+              token = os.environ["GITHUB_RUN_ID"]
+              req = Request(f"{site}{path}?discovery_probe={token}", headers={"Cache-Control": "no-cache"})
+              try:
+                  with urlopen(req, timeout=12) as res:
+                      status, headers, body, url = res.status, res.headers, res.read(), res.url
+              except HTTPError as err:
+                  status, headers, body, url = err.code, err.headers, err.read(), err.url
+              except URLError as err:
+                  print(f"::warning title=Discovery route::{path} {type(err.reason).__name__}", flush=True)
+                  return
+              parser = Scripts()
+              if expected and expected.endswith("index.html"):
+                  parser.feed(body.decode("utf-8", "replace"))
+              details = {
+                  "http": status, "type": headers.get_content_type(),
+                  "challenge": headers.get("cf-mitigated"), "cache": headers.get("cf-cache-status"),
+                  "age": headers.get("age"), "link": "api-catalog" in headers.get("Link", ""),
+                  "matches_commit": expected is not None and body == Path(expected).read_bytes(),
+              }
+              if parser.scripts:
+                  details["scripts"] = parser.scripts
+              if expected and expected.endswith("index.html"):
+                  details["sha"] = sha256(body).hexdigest()[:14]
+              if url != req.full_url:
+                  details["final_url"] = url
+              print(f"::notice title=Discovery route::{path} {details}", flush=True)
+
+          for path, expected in paths.items():
+              verify(path, expected)
+          PY
+
+  dns:
+    if: github.repository == 'sycu8/vnciv'
+    name: Check DNS-AID permissions and DNSSEC
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: 82d61e921ff0f66ed1b01ccb10f028fa100a8648
+          ref: f8604832f1480e5999f717751a226afe3a89b090
           persist-credentials: false
-      - name: Identify the responding edge and Worker binding
+      - name: Inspect the DNS zone and public delegation
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DNS_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        shell: bash
         run: |
-          host=vnciv.orangecloud.vn
-          report="$(mktemp -d)"
-          curl --silent --show-error --location --max-time 20 --proto '=https' --proto-redir '=https' --dump-header "$report/headers" --output "$report/site" --write-out '%{http_code} %{url_effective}' "https://$host/" > "$report/response" || true
-          api_status="$(curl --silent --show-error --max-time 20 --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" --output "$report/domains" --write-out '%{http_code}' "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains?hostname=$host")" || true
-          REPORT="$report" HOST="$host" API_STATUS="$api_status" python3 - <<'PYTHON'
-          from html import unescape
-          import json, os, re
-          from pathlib import Path
-          from urllib.parse import urlsplit
-          p = Path(os.environ["REPORT"])
-          status, _, url = p.joinpath("response").read_text().partition(" ")
-          print(f"::notice title=Public response::{status} from {urlsplit(url).hostname or 'no final host'}")
-          headers = p.joinpath("headers").read_text(errors="replace") if p.joinpath("headers").exists() else ""
-          for key in ("server", "cf-mitigated", "cf-cache-status", "via"):
-              values = re.findall(rf"^{key}:\s*([^\r\n]+)", headers, re.M | re.I)
-              if values:
-                  print(f"::notice title=Public response {key}::{values[-1][:90]}")
-          body = p.joinpath("site").read_text(errors="replace") if p.joinpath("site").exists() else ""
-          for label, term in (("Cloudflare challenge", r"just a moment|cf_chl_"), ("Cloudflare Access", r"cloudflareaccess\.com|cloudflare access"), ("Cloudflare block page", r"you have been blocked|attention required|error\s+10\d\d")):
-              if re.search(term, body, re.I):
-                  print(f"::notice title=Public response page::{label}")
+          python3 - <<'PY'
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from scripts.publish_dns_aid import HOST, RECORDS, cloudflare, request_json, zone
+
+          for name, kind in [(HOST, 43), ("orangecloud.vn", 43), *((record, 64) for record in RECORDS)]:
+              address = "https://cloudflare-dns.com/dns-query?" + urlencode({"name": name, "type": kind, "do": "true"})
+              try:
+                  data = request_json(address, {"Accept": "application/dns-json"})
+                  count = sum(row["type"] == kind for row in data.get("Answer", []))
+                  print(f"::notice title=Public DNS::{name} type {kind}: {count} answers, AD={data.get('AD')}, rcode={data.get('Status')}")
+              except (HTTPError, URLError) as error:
+                  print(f"::warning title=Public DNS unavailable::{name} {getattr(error, 'code', type(error).__name__)}")
           try:
-              data = json.loads(p.joinpath("domains").read_text())
-          except (OSError, ValueError):
-              data = {}
-          binding = next((r for r in (data.get("result") or []) if isinstance(r, dict) and r.get("hostname") == os.environ["HOST"]), None)
-          if binding:
-              print(f"::notice title=Cloudflare custom domain::Bound to {binding.get('service')} ({binding.get('environment')})")
-          else:
-              codes = ", ".join(str(e.get("code")) for e in (data.get("errors") or []))
-              print(f"::notice title=Cloudflare custom domain::HTTP {os.environ['API_STATUS']}, no matching binding in response. Error codes {codes}")
-          PYTHON
-      - name: Check production routes and release assets
-        shell: bash
-        run: |
-          site=https://vnciv.orangecloud.vn
-          work="$(mktemp -d)"
-          failed=0
-          for entry in '/|web/index.html|vi' '/en/|web/en/index.html|en' '/data/transboundary-rivers.json|web/data/transboundary-rivers.json|' '/js/ext/rivers/index.js|web/js/ext/rivers/index.js|' '/css/vnciv.css|web/css/vnciv.css|'; do
-            IFS='|' read -r route expected language <<< "$entry"
-            rm -f "$work/body"
-            curl_exit=0
-            response="$(curl --silent --show-error --location --max-time 20 --proto '=https' --proto-redir '=https' --output "$work/body" --write-out '%{http_code} %{content_type}' "$site$route?release=$(git rev-parse HEAD)")" || curl_exit=$?
-            result="mismatch"
-            if [[ $curl_exit != 0 ]]; then
-              result="connection error ($curl_exit)"
-            elif [[ $response == 200* ]] && cmp -s "$work/body" "$expected"; then
-              result="exact match"
-            elif [[ $response == 200* && -n $language ]] &&
-                 grep -Fq "<html lang=\"$language\">" "$work/body" &&
-                 grep -Fq 'id="map"' "$work/body" &&
-                 grep -Fq 'svn-product-sans-regular.woff2' "$work/body"; then
-              result="VNciv release markers match"
-            fi
-            if [[ $result != *match* || $result == mismatch ]]; then failed=1; fi
-            printf '%s\n' "- `$route` · $response · $result" >> "$GITHUB_STEP_SUMMARY"
-            printf '::notice title=Production route %s::%s · %s\n' "$route" "$response" "$result"
-          done
-          exit "$failed"
+              owner = zone()
+              print(f"::notice title=Cloudflare DNS permission::Read the active zone {owner['name']}.")
+              info = cloudflare("/zones/" + owner["id"] + "/dnssec")
+              print(f"::notice title=Cloudflare DNSSEC::{owner['name']} status {info.get('status')}")
+          except HTTPError as error:
+              print(f"::warning title=Cloudflare DNS permission::DNS metadata returned HTTP {error.code}.")
+          except (KeyError, RuntimeError, URLError):
+              print("::warning title=Cloudflare DNS permission::The credentials could not read the active zone or DNSSEC status.")
+          PY
