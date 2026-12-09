@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: c2775f0f7b96c08d5f8b4641af16ca5974934afb
+  RELEASE_SHA: f8604832f1480e5999f717751a226afe3a89b090
 
 jobs:
   verify:
@@ -27,9 +27,26 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
       - run: uv run --locked python -m unittest discover -s tests
-      - run: node --test tests/transport.test.mjs
+      - run: node --test tests/*.test.mjs
       - run: uv run --locked python -m pipeline check
       - run: uv run --locked python scripts/linkcheck.py
+      - name: Test the discovery endpoints on Wrangler
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          log="$(mktemp)"
+          npx --yes wrangler@4.169.1 dev --local --ip 127.0.0.1 --port 8787 > "$log" 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..45}; do
+            if curl -fsS http://127.0.0.1:8787/api/v1/status > /dev/null 2>&1; then
+              python3 scripts/smoke_agent_discovery.py http://127.0.0.1:8787
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$log"
+          exit 1
 
   deploy:
     needs: verify
@@ -143,3 +160,33 @@ jobs:
           if (( challenged == 0 )); then
             echo "::notice title=Public smoke test passed::Language routes, author footer and static assets match the deployed release."
           fi
+      - name: Verify public agent discovery
+        run: python3 scripts/smoke_agent_discovery.py https://vnciv.orangecloud.vn --allow-cloudflare-challenge
+
+  dns-aid:
+    name: Publish and verify DNS-AID
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - name: Inspect public DNSSEC delegation
+        run: |
+          python3 - <<'PY'
+          from urllib.parse import urlencode
+          from scripts.publish_dns_aid import HOST, RECORDS, request_json
+
+          for name, record_type in [(HOST, 43), ("orangecloud.vn", 43), *((record, 64) for record in RECORDS)]:
+              query = urlencode({"name": name, "type": record_type, "do": "true"})
+              data = request_json("https://cloudflare-dns.com/dns-query?" + query, {"Accept": "application/dns-json"})
+              count = sum(row["type"] == record_type for row in data.get("Answer", []))
+              print(f"::notice title=Public DNS preflight::{name} type {record_type}: {count} answers, AD={data.get('AD')}")
+          PY
+      - name: Publish SVCB pointers and verify DNSSEC
+        run: python3 scripts/publish_dns_aid.py
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DNS_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
