@@ -6,6 +6,7 @@ on:
     paths: [.github/workflows/cloudflare-deploy.yml]
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -14,6 +15,7 @@ concurrency:
 
 env:
   RELEASE_SHA: f8604832f1480e5999f717751a226afe3a89b090
+  CI_RUN_ID: '48307040679'
 
 jobs:
   verify:
@@ -29,7 +31,17 @@ jobs:
       - run: uv run --locked python -m unittest discover -s tests
       - run: node --test tests/*.test.mjs
       - run: uv run --locked python -m pipeline check
-      - run: uv run --locked python scripts/linkcheck.py
+      - name: Verify full CI already passed for the exact release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" |
+            jq -e --arg sha "$RELEASE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .head_sha == $sha and .repository.full_name == $repo and
+              .path == ".github/workflows/ci.yml" and .status == "completed" and .conclusion == "success"
+            ' > /dev/null
+          printf 'Full CI passed for %s in run %s\n' "$RELEASE_SHA" "$CI_RUN_ID"
       - name: Test the discovery endpoints on Wrangler
         env:
           WRANGLER_SEND_METRICS: 'false'
