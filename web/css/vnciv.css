@@ -23,7 +23,7 @@
   --tile: 64px;
   --target: 44px;
   --bottom-tool-height: 56px;
-  --project-footer-h: calc(var(--target) + env(safe-area-inset-bottom));
+  --project-footer-h: calc(64px + env(safe-area-inset-bottom));
   --bottom-bar: calc(var(--bottom-tool-height) + 2 * var(--gap) + var(--project-footer-h));
   --kpi-height: 84px;
   --radius: 16px;
@@ -122,6 +122,15 @@ body.vnciv #rail :is(.lens-btn, .btn, .btn-ext):focus-visible {
   background: var(--brand-midnight); color: var(--brand-mist);
   box-shadow: inset 0 1px var(--brand-line);
   font-size: var(--fs-1);
+}
+.project-credits, .project-badges { display: flex; align-items: center; justify-content: center; }
+.project-badges { gap: var(--gap); padding-inline: var(--gap); max-width: 100%; }
+#project-footer .project-badges a { padding: 0; min-width: 0; }
+.project-badges img { display: block; max-width: 100%; height: 64px; object-fit: contain; }
+@media (max-width: 960px) {
+  :root { --project-footer-h: calc(2 * var(--target) + env(safe-area-inset-bottom)); }
+  #project-footer { flex-direction: column; }
+  .project-badges img { width: auto; height: auto; max-height: var(--target); }
 }
 #project-footer span { padding-inline-end: var(--gap); }
 #project-footer a {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob: https://unikorn.vn/api/widgets/badge/vnciv https://unikorn.vn/api/widgets/badge/vnciv/rank; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'">
   <title>VNciv · Việt Nam trên bản đồ chiến thuật</title>
   <meta name="description" content="Khám phá Việt Nam trên bản đồ lục giác. So sánh 34 tỉnh, thành phố bằng số liệu công khai.">
   <!-- Canonical and social URLs use SITE_URL from js/app/share.js. -->
@@ -116,11 +116,21 @@
     <div class="help-card panel" role="dialog" aria-modal="true" aria-labelledby="help-title"></div>
   </div>
 
-  <footer id="project-footer" aria-label="Tác giả dự án">
-    <span>Dự án của sycule</span>
-    <a href="https://orangecloud.vn" target="_blank" rel="noopener">OrangeCloud</a>
-    <a href="https://www.linkedin.com/in/sycule" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="https://buymeacoffee.com/sycule" target="_blank" rel="noopener">Buy Me a Coffee</a>
+  <footer id="project-footer" aria-label="Thông tin dự án">
+    <div class="project-credits">
+      <span>Dự án của sycule</span>
+      <a href="https://orangecloud.vn" target="_blank" rel="noopener">OrangeCloud</a>
+      <a href="https://www.linkedin.com/in/sycule" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://buymeacoffee.com/sycule" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <div class="project-badges">
+      <a href="https://unikorn.vn/p/vnciv?ref=embed-vnciv" target="_blank" rel="noopener">
+        <img src="https://unikorn.vn/api/widgets/badge/vnciv/rank?theme=light&amp;type=daily" alt="VNCIV – Vietnam Interactive Map - Daily" width="250" height="64">
+      </a>
+      <a href="https://unikorn.vn/p/vnciv?ref=embed-vnciv" target="_blank" rel="noopener">
+        <img src="https://unikorn.vn/api/widgets/badge/vnciv?theme=light" alt="VNCIV – Vietnam Interactive Map trên Unikorn.vn" width="256" height="64">
+      </a>
+    </div>
   </footer>
 
   <div id="loading"><span class="ld-title">VNciv</span><i>Đang dựng bản đồ...</i></div>
