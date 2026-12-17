@@ -12,4 +12,6 @@ Use this skill when a question involves an administrative unit or a figure publi
 3. Include the source and year in the answer. Use the national indicator year and province-specific years when provided. Compare figures only when their unit, scope, and year agree. Preserve missing values.
 4. Link the returned `mapUrl` and consult `sourcesUrl` for the bibliography. Follow the site's published content usage preferences.
 
+For a game or comparison, use `get_province_snapshot` with no arguments or `GET /api/v1/provinces/snapshot`. Only current codes are valid for lookups. For selected bilingual places, use `get_province_landmarks` with a code or `GET /api/v1/provinces/{code}/landmarks`. Use the catalog URL when the item has no source URL.
+
 The API reference is at `/docs/api/`. The published datasets are snapshots from their named sources.

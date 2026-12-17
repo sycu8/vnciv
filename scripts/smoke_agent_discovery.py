@@ -55,7 +55,12 @@ def verify(base):
 
     initial = rpc("initialize", {"protocolVersion": "2025-11-25"})
     assert initial["serverInfo"] == card["serverInfo"]
-    assert len(rpc("tools/list")["tools"]) == 3
+    names = {tool["name"] for tool in rpc("tools/list")["tools"]}
+    assert {"find_provinces", "get_province", "get_national_profile", "get_province_snapshot", "get_province_landmarks"} <= names
+    snapshot = rpc("tools/call", {"name": "get_province_snapshot", "arguments": {}})["structuredContent"]
+    assert snapshot["count"] == 34 and snapshot == document("/api/v1/provinces/snapshot")
+    places = rpc("tools/call", {"name": "get_province_landmarks", "arguments": {"code": "48"}})["structuredContent"]
+    assert places["count"] > 0 and places == document("/api/v1/provinces/48/landmarks")
     assert rpc("tools/call", {"name": "get_province", "arguments": {"code": "01"}})["structuredContent"]["name"] == "Hà Nội"
 
 

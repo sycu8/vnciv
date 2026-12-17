@@ -1,5 +1,12 @@
 const noArguments = { type: "object", properties: {}, additionalProperties: false };
 
+const provinceCode = {
+  type: "object",
+  properties: { code: { type: "string", pattern: "^[0-9]{2}$", description: "Two-digit province code, e.g. 01 for Hà Nội." } },
+  required: ["code"],
+  additionalProperties: false,
+};
+
 export const tools = [
   {
     name: "find_provinces",
@@ -14,12 +21,19 @@ export const tools = [
   {
     name: "get_province",
     description: "Read a province or city profile with population and GRDP. Use find_provinces to get its code.",
-    inputSchema: {
-      type: "object",
-      properties: { code: { type: "string", pattern: "^[0-9]{2}$", description: "Two-digit province code, e.g. 01 for Hà Nội." } },
-      required: ["code"],
-      additionalProperties: false,
-    },
+    inputSchema: provinceCode,
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "get_province_snapshot",
+    description: "Read all 34 provinces and cities in one call, with population, area, density, GRDP estimates, years and former provinces.",
+    inputSchema: noArguments,
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "get_province_landmarks",
+    description: "List VNciv landmarks in a province or city, with Vietnamese and English names, descriptions and coordinates. Use find_provinces for the code.",
+    inputSchema: provinceCode,
     annotations: { readOnlyHint: true },
   },
   {
@@ -38,9 +52,11 @@ export function toolPath(name, args = {}) {
         (typeof args.query !== "string" || args.query.length > 100))) return null;
     return "/api/v1/provinces" + (args.query ? "?" + new URLSearchParams({ q: args.query }) : "");
   }
-  if (name === "get_province") {
-    return keys.length === 1 && typeof args.code === "string" && /^[0-9]{2}$/.test(args.code)
-      ? `/api/v1/provinces/${args.code}` : null;
+  if (name === "get_province_snapshot" && keys.length === 0) return "/api/v1/provinces/snapshot";
+  if (name === "get_province" || name === "get_province_landmarks") {
+    if (keys.length !== 1 || typeof args.code !== "string" || !/^[0-9]{2}$/.test(args.code)) return null;
+    const path = `/api/v1/provinces/${args.code}`;
+    return name === "get_province" ? path : path + "/landmarks";
   }
   return name === "get_national_profile" && keys.length === 0 ? "/api/v1/national" : null;
 }

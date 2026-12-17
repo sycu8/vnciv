@@ -28,12 +28,55 @@ const summary = (province) => ({
   mapUrl: `${SITE}/#state=${province.fips}`,
 });
 
+async function provinceSnapshot(assets, url) {
+  const [states, nation, counties] = await Promise.all([
+    readStates(assets, url),
+    readAsset(assets, url, "/data/nation.json"),
+    readAsset(assets, url, "/data/counties.json"),
+  ]);
+  const codeIndex = counties.columns.indexOf("geoid");
+  const nameIndex = counties.columns.indexOf("name");
+  const formerNames = new Map(counties.rows.map((row) => [row[codeIndex], row[nameIndex]]));
+  const provinces = states.map((state) => ({
+    ...summary(state),
+    population: state.population,
+    areaKm2: state.area_km2,
+    peoplePerKm2: state.density,
+    grdpVnd: state.gdp,
+    grdpYear: state.gdp_year,
+    grdpEstimated: state.gdp_estimated,
+    formerProvinces: state.former.map((code) => ({ code, name: formerNames.get(code) })),
+  }));
+  return {
+    count: provinces.length, populationYear: nation.years.population, vintage: nation.vintage,
+    grdpMethod: nation.gdp_vintage, sourcesUrl: `${SITE}/data/sources.json`, provinces,
+  };
+}
+
+async function provinceLandmarks(assets, url, province) {
+  const [catalog, vi] = await Promise.all([
+    readAsset(assets, url, "/data/landmarks.json"),
+    readAsset(assets, url, "/i18n/vi.json"),
+  ]);
+  const landmarks = catalog.items.filter((item) => item.province === province.fips).map((item) => ({
+    id: item.id, category: item.category,
+    name: { vi: vi[item.name] ?? null, en: item.name },
+    description: { vi: vi[item.description] ?? null, en: item.description },
+    latitude: item.lat, longitude: item.lon, sourceUrl: item.source ?? null,
+  }));
+  return {
+    province: summary(province), count: landmarks.length, landmarks,
+    catalogUrl: `${SITE}/data/landmarks.json`,
+  };
+}
+
 async function atlas(url, assets) {
   const path = url.pathname;
   if (path === API) return {
     name: "VNciv public atlas",
     documentation: `${SITE}/docs/api/`,
     provinces: `${SITE}${API}/provinces`,
+    snapshot: `${SITE}${API}/provinces/snapshot`,
     national: `${SITE}${API}/national`,
     status: `${SITE}${API}/status`,
   };
@@ -51,20 +94,25 @@ async function atlas(url, assets) {
       sourcesUrl: `${SITE}/data/sources.json`, mapUrl: `${SITE}/#pedia=Country%20overview`,
     };
   }
+  if (path === API + "/provinces/snapshot") return provinceSnapshot(assets, url);
   if (path === API + "/provinces") {
     const q = url.searchParams.get("q") ?? "";
     if (q.length > 100) throw new HttpError(400, "The query must be at most 100 characters.");
-    const query = fold(q);
+    const query = fold(q).replace(/^(?:thanh pho|tinh|tp)[.\s]+(?=\S)/, "");
+    const compact = query.replace(/[.\s]/g, "");
     const states = await readStates(assets, url);
     const provinces = states.filter((state) => !query || state.fips === query ||
-      fold(state.abbr) === query || fold(state.name).includes(query)).map(summary);
+      fold(state.abbr) === query || fold(state.name).includes(query) ||
+      (state.fips === "79" && ["tphcm", "hcmc", "hcm", "saigon"].includes(compact))).map(summary);
     return { count: provinces.length, provinces };
   }
-  const code = /^\/api\/v1\/provinces\/([0-9]{2})$/.exec(path)?.[1];
-  if (code) {
+  const match = /^\/api\/v1\/provinces\/([0-9]{2})(\/landmarks)?$/.exec(path);
+  if (match) {
+    const [, code, landmarks] = match;
     const states = await readStates(assets, url);
     const province = states.find((state) => state.fips === code);
     if (!province) throw new HttpError(404, "Province code not found.");
+    if (landmarks) return provinceLandmarks(assets, url, province);
     return {
       ...summary(province), profile: province, sourcesUrl: `${SITE}/data/sources.json`,
     };

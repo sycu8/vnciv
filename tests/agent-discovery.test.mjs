@@ -35,7 +35,7 @@ test("catalogs advertise implemented services and the shipped skill digest", asy
   assert.ok((await read(docs.pathname + "index.html")).includes("VNciv public atlas API"));
   const spec = await parse(description.pathname);
   assert.equal(spec.openapi, "3.1.0");
-  for (const path of ["/provinces", "/provinces/{code}", "/national", "/status"]) assert.ok(spec.paths[path].get);
+  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/status"]) assert.ok(spec.paths[path].get);
 
   const index = await parse("/.well-known/agent-skills/index.json");
   assert.equal(index.$schema, "https://schemas.agentskills.io/discovery/0.2.0/schema.json");
@@ -85,7 +85,10 @@ test("MCP card and runtime agree and execute real read-only tools", async () => 
   const notification = await send({ jsonrpc: "2.0", method: "notifications/initialized" }, headers);
   assert.equal(notification.status, 202);
   const list = await send({ jsonrpc: "2.0", id: 2, method: "tools/list" }, headers);
-  assert.equal((await list.json()).result.tools.length, 3);
+  const names = (await list.json()).result.tools.map((tool) => tool.name);
+  assert.deepEqual(names.sort(), [
+    "find_provinces", "get_national_profile", "get_province", "get_province_landmarks", "get_province_snapshot",
+  ]);
   const call = await send({
     jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_province", arguments: { code: "01" } },
   }, headers);
@@ -95,4 +98,46 @@ test("MCP card and runtime agree and execute real read-only tools", async () => 
   assert.equal((await get("/mcp")).status, 405);
   const oversized = await send({ jsonrpc: "2.0", id: 5, method: "ping", params: { value: "a".repeat(65536) } });
   assert.equal(oversized.status, 413);
+});
+
+test("MCP and cross-origin game clients share one province and landmark catalog", async () => {
+  async function call(name, args) {
+    const response = await send({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
+    return response.json();
+  }
+  for (const query of ["TP.HCM", "Thành phố Hồ Chí Minh", "HCMC", "Sài Gòn"]) {
+    const { result } = await call("find_provinces", { query });
+    assert.deepEqual(result.structuredContent.provinces.map((p) => p.code), ["79"]);
+  }
+  const response = await get("/api/v1/provinces/snapshot");
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
+  const snapshot = await response.json();
+  assert.deepEqual((await call("get_province_snapshot", {})).result.structuredContent, snapshot);
+  assert.equal(snapshot.count, 34);
+  assert.equal(snapshot.populationYear, (await parse("/data/nation.json")).years.population);
+  const former = snapshot.provinces.flatMap((p) => p.formerProvinces);
+  assert.equal(new Set(former.map((p) => p.code)).size, 63);
+  assert.ok(former.every((p) => p.name));
+  const catalog = await parse("/data/landmarks.json");
+  const ids = new Set();
+  for (const province of snapshot.provinces) {
+    const { code } = province;
+    const places = await (await get(`/api/v1/provinces/${code}/landmarks`)).json();
+    assert.equal(places.province.code, code);
+    assert.ok(places.count > 0);
+    assert.equal(places.count, places.landmarks.length);
+    for (const place of places.landmarks) {
+      assert.equal(catalog.items.find((item) => item.id === place.id).province, code);
+      assert.ok(place.name.vi && place.name.en && place.description.vi && place.description.en);
+      assert.ok(Number.isFinite(place.latitude) && Number.isFinite(place.longitude));
+      ids.add(place.id);
+    }
+  }
+  assert.equal(ids.size, catalog.items.length);
+  const daNang = (await call("get_province_landmarks", { code: "48" })).result.structuredContent;
+  assert.ok(daNang.landmarks.some((p) => p.name.vi === "Cầu Rồng"));
+  assert.equal((await call("get_province_snapshot", { code: "01" })).error.code, -32602);
+  assert.equal((await call("get_province_landmarks", { code: 1 })).error.code, -32602);
+  assert.equal((await call("get_province_landmarks", { code: "99" })).result.isError, true);
+  assert.equal((await get("/api/v1/provinces/99/landmarks")).status, 404);
 });
