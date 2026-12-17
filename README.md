@@ -43,6 +43,20 @@ VNciv is a bilingual strategy-style atlas for exploring Vietnam’s provinces, l
 
 [Xem hồ sơ cả nước](docs/screenshots/overview/national-profile.webp) · [Xem ảnh đường bay lưu trữ](docs/screenshots/overview/archived-flight-routes.webp) · [Xem thư viện mô hình 3D TP.HCM](docs/screenshots/landmark-atlas/tp-hcm-dia-diem.jpg)
 
+## Dùng dữ liệu trong game và ứng dụng
+
+Kết nối MCP qua Streamable HTTP tại `https://vnciv.orangecloud.vn/mcp`. Game trên trình duyệt có thể gọi trực tiếp API JSON tại `https://vnciv.orangecloud.vn/api/v1`. Cả hai đều chỉ đọc và không cần khóa API.
+
+| Công cụ MCP | Đối số mẫu | Đường dẫn GET |
+| --- | --- | --- |
+| `find_provinces` | `{"query":"TP.HCM"}` | `/provinces?q=TP.HCM` |
+| `get_province` | `{"code":"79"}` | `/provinces/79` |
+| `get_province_snapshot` | `{}` | `/provinces/snapshot` |
+| `get_province_landmarks` | `{"code":"48"}` | `/provinces/48/landmarks` |
+| `get_national_profile` | `{}` | `/national` |
+
+Dữ liệu MCP và API được dựng riêng theo phiên bản VNciv. Dùng trường `revision` để đối chiếu các bản ghi cùng đợt phát hành. Tải bảng 34 tỉnh, thành một lần khi bắt đầu trò chơi. Giữ mã dưới dạng chuỗi như `"01"`. Để tạo câu hỏi địa lý, chọn một địa danh trong `landmarks` và lấy đáp án từ `province.name`. Khi so sánh số liệu, kiểm tra năm và cờ ước tính GRDP. [Ví dụ JavaScript](web/docs/api/index.html)
+
 ## Chạy trên máy
 
 Cần [uv](https://docs.astral.sh/uv/) và Python 3.11 trở lên. Repo chứa sẵn bộ dữ liệu đã dựng.

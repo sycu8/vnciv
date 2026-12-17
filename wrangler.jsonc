@@ -1,5 +1,6 @@
 {
   "name": "vnciv",
+  "build": { "command": "node scripts/build-atlas.mjs" },
   "main": "worker.mjs",
   "compatibility_date": "2026-11-28",
   "assets": {

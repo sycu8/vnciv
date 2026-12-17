@@ -189,7 +189,7 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=8) as pool:
         futs = [
             pool.submit(check_wikipedia, url)
-            if (urlsplit(url).hostname or "").endswith(".wikipedia.org")
+            if (urlsplit(url).hostname or "").endswith((".wikipedia.org", ".wikimedia.org"))
             else pool.submit(check, url, hosts)
             for url in urls
         ]

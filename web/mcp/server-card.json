@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "vn.orangecloud.vnciv/atlas",
   "title": "VNciv public atlas",
-  "version": "1.0.0",
-  "description": "Read public data for Vietnam and its provinces and cities.",
+  "version": "1.1.0",
+  "description": "Read national and provincial profiles, all 34 provinces in one snapshot, and bilingual landmarks.",
   "websiteUrl": "https://vnciv.orangecloud.vn/docs/api/",
   "repository": {"url": "https://github.com/sycu8/vnciv", "source": "github"},
   "remotes": [

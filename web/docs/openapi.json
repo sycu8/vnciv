@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VNciv public atlas API",
-    "version": "1.0.0",
-    "description": "Read the public Vietnamese provincial and national data shown by VNciv. Values are dated snapshots."
+    "version": "1.1.0",
+    "description": "VNciv data release. Data responses carry a dataset label and a revision shared by MCP and REST."
   },
   "servers": [{"url": "https://vnciv.orangecloud.vn/api/v1"}],
   "paths": {
@@ -43,11 +43,46 @@
             "content": {"application/json": {"schema": {"allOf": [
               {"$ref": "#/components/schemas/Province"},
               {"type": "object", "required": ["profile", "sourcesUrl"], "properties": {
-                "profile": {"type": "object", "description": "The source record from the VNciv states dataset, including available years and population and GRDP values."},
+                "profile": {"type": "object", "description": "VNciv statistical profile with dated population and GRDP values."},
                 "sourcesUrl": {"type": "string", "format": "uri"}
               }}
             ]}}}
           },
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/provinces/snapshot": {
+      "get": {
+        "operationId": "getProvinceSnapshot",
+        "summary": "Read a compact snapshot of all provinces and cities",
+        "responses": {
+          "200": {"description": "Statistical snapshot with former province mappings.", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["count", "populationYear", "sourcesUrl", "provinces"],
+            "properties": {
+              "count": {"type": "integer"}, "populationYear": {"type": "integer"}, "revision": {"type": "string"}, "sourcesUrl": {"type": "string", "format": "uri"},
+              "provinces": {"type": "array", "items": {"$ref": "#/components/schemas/ProvinceStats"}}
+            }
+          }}}},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/provinces/{code}/landmarks": {
+      "get": {
+        "operationId": "getProvinceLandmarks",
+        "summary": "List bilingual landmarks in a province or city",
+        "parameters": [{"name": "code", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[0-9]{2}$"}}],
+        "responses": {
+          "200": {"description": "Selected landmarks in VNciv.", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["province", "count", "landmarks", "sourcesUrl"],
+            "properties": {
+              "province": {"$ref": "#/components/schemas/Province"}, "count": {"type": "integer"},
+              "sourcesUrl": {"type": "string", "format": "uri"},
+              "landmarks": {"type": "array", "items": {"$ref": "#/components/schemas/Landmark"}}
+            }
+          }}}},
           "404": {"$ref": "#/components/responses/Error"},
           "503": {"$ref": "#/components/responses/Error"}
         }
@@ -87,6 +122,35 @@
   },
   "components": {
     "schemas": {
+      "ProvinceStats": {
+        "allOf": [
+          {"$ref": "#/components/schemas/Province"},
+          {
+            "type": "object",
+            "required": ["population", "areaKm2", "peoplePerKm2", "grdpVnd", "grdpYear", "grdpEstimated", "formerProvinces"],
+            "properties": {
+              "population": {"type": "integer"}, "areaKm2": {"type": "number"}, "peoplePerKm2": {"type": "number"},
+              "grdpVnd": {"type": "number"}, "grdpYear": {"type": "integer"}, "grdpEstimated": {"type": "boolean"},
+              "formerProvinces": {"type": "array", "items": {
+                "type": "object", "required": ["code", "name"],
+                "properties": {"code": {"type": "string"}, "name": {"type": "string"}}
+              }}
+            }
+          }
+        ]
+      },
+      "BilingualText": {
+        "type": "object", "required": ["vi", "en"],
+        "properties": {"vi": {"type": ["string", "null"]}, "en": {"type": "string"}}
+      },
+      "Landmark": {
+        "type": "object", "required": ["id", "category", "name", "description", "latitude", "longitude"],
+        "properties": {
+          "id": {"type": "string"}, "category": {"type": "string"},
+          "name": {"$ref": "#/components/schemas/BilingualText"}, "description": {"$ref": "#/components/schemas/BilingualText"},
+          "latitude": {"type": "number"}, "longitude": {"type": "number"}
+        }
+      },
       "Province": {
         "type": "object", "required": ["code", "name", "type", "mapUrl"],
         "properties": {

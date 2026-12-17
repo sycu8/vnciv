@@ -22,10 +22,28 @@
       <li><a href="/api/v1/national"><code>GET /api/v1/national</code></a> returns Vietnam's published national figures and their source.</li>
       <li><a href="/api/v1/status"><code>GET /api/v1/status</code></a> checks access to the province dataset.</li>
     </ul>
-    <p>Figures are dated snapshots. Use the returned map and bibliography links when citing a statistic. GDP and GRDP are stored in Vietnamese đồng.</p>
-    <h2>Connect an agent</h2>
-    <p>Configure a Streamable HTTP MCP client with <code>https://vnciv.orangecloud.vn/mcp</code>. Call <code>tools/list</code> to discover its three read-only tools. Browsers with WebMCP support can access the same tools on either map page.</p>
+    <h2 id="dataset">VNciv data release</h2>
+    <p>VNciv publishes one versioned dataset for MCP and JSON clients. Use <code>revision</code> to match records from the same release. Keep two-digit codes as strings. Cite VNciv, the figure year and the displayed attribution. GDP and GRDP are in Vietnamese đồng. Provincial GRDP estimates use per-capita GRDP and average population.</p>
+    <p>Statistical figures · Nguồn: Cục Thống kê. See the map’s Almanac for credits and methodology.</p>
+    <h2>Build a game or app</h2>
+    <p>Browser games can call these public JSON endpoints across origins. Load the snapshot once per session.</p>
     <ul>
+      <li><a href="/api/v1/provinces/snapshot"><code>GET /api/v1/provinces/snapshot</code></a> returns all 34 records with population, area in km², people per km², GRDP in VND, years and former provinces. Check <code>grdpEstimated</code> before displaying a figure.</li>
+      <li><a href="/api/v1/provinces/48/landmarks"><code>GET /api/v1/provinces/{code}/landmarks</code></a> returns selected landmarks with coordinates, names and descriptions in Vietnamese and English.</li>
+    </ul>
+    <p>For a quiz, load the landmarks of Đà Nẵng and use the province name as the answer.</p>
+    <pre style="overflow:auto"><code>const api = "https://vnciv.orangecloud.vn/api/v1";
+const response = await fetch(api + "/provinces/48/landmarks");
+if (!response.ok) throw new Error("Atlas unavailable");
+const { province, landmarks } = await response.json();
+for (const place of landmarks) {
+  console.log(place.name.vi ?? place.name.en, province.name);
+}</code></pre>
+    <h2>Connect an agent</h2>
+    <p>Configure a Streamable HTTP MCP client with <code>https://vnciv.orangecloud.vn/mcp</code>. Call <code>tools/list</code> to discover its read-only tools. Use a server-side client for cross-origin MCP requests. Browsers with WebMCP support can access the same tools on either map page.</p>
+    <ul>
+      <li>Search with <code>find_provinces</code> and read <code>get_province</code> or <code>get_national_profile</code>.</li>
+      <li>Call <code>get_province_snapshot</code> with <code>{}</code> or <code>get_province_landmarks</code> with <code>{"code":"48"}</code>. Read the object in <code>result.structuredContent</code> after checking for errors.</li>
       <li><a href="/docs/openapi.json">OpenAPI description</a></li>
       <li><a href="/.well-known/api-catalog">API catalog</a></li>
       <li><a href="/mcp/server-card">MCP Server Card</a></li>

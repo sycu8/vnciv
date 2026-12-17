@@ -63,7 +63,7 @@ export async function mount(ctx) {
       <section class="def-card">
         <h3>${esc(name(paper))}</h3>
         <p>${esc(note(paper))}</p>
-        ${paper.url ? `<p><a href="${esc(paper.url)}" target="_blank" rel="noopener">${esc(t("Official page"))}</a></p>` : ""}
+        ${paper.url ? `<p><a href="${esc(paper.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : ""}
       </section>
     </div>`;
   return {};
