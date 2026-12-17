@@ -32,7 +32,7 @@ class VnWorldPop(Source):
         id="vn_worldpop",
         title="WorldPop Global2 population 2025, Viet Nam, 1 km, constrained, UN-adjusted (R2025A)",
         publisher="WorldPop, University of Southampton",
-        homepage="https://www.worldpop.org/",
+        homepage="https://hub.worldpop.org/geodata/summary?id=79279",
         license="CC BY 4.0. Bondarenko, M. et al. (2025), Global2 R2025A, WorldPop, University of Southampton",
         description="Estimated residents of 2025 on a 1 km grid, placed only where buildings are mapped and "
         "adjusted to the United Nations national total. Each hex sums the cells inside it.",

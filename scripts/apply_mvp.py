@@ -348,7 +348,7 @@ def build_defense():
             "name_en": "Viet Nam National Defence (2019)",
             "name_vi": "Quốc phòng Việt Nam (2019)",
             "year": 2019,
-            "url": "https://mod.gov.vn/en/intro/vnd/sa-en-dod-dp/sa-en-dv-mf-stqp/17493317-e8da-4830-ba9d-75d7b39df332",
+            "url": "https://mod.gov.vn/wcm/connect/08963129-c9cf-4c86-9b5c-81a9e2b14455/2019vietnamnationaldefence.pdf?mod=ajperes",
             "note_en": "The 2019 defence white paper is the Ministry of National Defence's public statement of policy. This map does not quote it: the full text was not read into the build. Open the official page.",
             "note_vi": "Sách trắng quốc phòng 2019 là văn bản công khai của Bộ Quốc phòng về chính sách. Bản đồ này không trích dẫn vì toàn văn chưa được đọc vào bản dựng. Mở trang chính thức.",
         },

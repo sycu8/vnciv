@@ -14,9 +14,9 @@ from ..core.source import Source, SourceInfo
 from . import vn_admin_units as U
 from ._pdf import Pdf, merge_cells
 
-URL = "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf"
+DOWNLOAD_URL = "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf"
 FILE = "2025/NG-TOAN-QUOC-2025-1.pdf"
-PAGE = "https://www.nso.gov.vn/default/2026/07/nien-giam-thong-ke-2025/"
+URL = "https://www.nso.gov.vn/default/2026/07/nien-giam-thong-ke-2025/"
 APPENDIX_FROM = 1157  # page index of the first appendix table (after the appendix contents)
 APPENDIX_TO = 1532
 YEARS = ["2020", "2021", "2022", "2023", "2024", "2025"]
@@ -129,7 +129,7 @@ class VnNsoYearbook(Source):
         id="vn_nso_yearbook",
         title="Statistical Yearbook of Viet Nam 2025, appendix of the 34 provinces",
         publisher="National Statistics Office of Viet Nam (NSO, C\u1ee5c Th\u1ed1ng k\u00ea), Ministry of Finance",
-        homepage=PAGE,
+        homepage=URL,
         license="NSO terms: free to reuse with the source named (\"Ngu\u1ed3n: C\u1ee5c Th\u1ed1ng k\u00ea\"); no open licence is named.",
         description="The appendix of the Statistical Yearbook 2025 gives the main indicators of the 34 provinces "
         "and centrally run cities, 2020-2025, on the borders of 1 July 2025 (2025 figures are preliminary, GRDP "
@@ -140,7 +140,7 @@ class VnNsoYearbook(Source):
     )
 
     def fetch(self, force=False):
-        self.download(URL, FILE, force=force, expect_binary=True)
+        self.download(DOWNLOAD_URL, FILE, force=force, expect_binary=True)
 
     def process(self):
         pdf = Pdf((self.raw_dir / FILE).read_bytes())

@@ -25,8 +25,11 @@ def build() -> None:
         names = sorted(manifest) if used is None else [f for f in sorted(used) if f in manifest]
         if used is not None and len(names) < len(used):
             print(f"    ! {s.id}: {len(used) - len(names)} used file(s) missing from manifest")
+        # Cite the publication record when the original binary link has expired.
+        # The download manifest retains the original URL and file digest.
+        publication = s.info.homepage if s.id in {"vn_nso_yearbook", "vn_worldpop"} else None
         files = [
-            {"file": name, "url": m["url"], "retrieved": m["retrieved"], "sha256": m["sha256"], "bytes": m["bytes"]}
+            {"file": name, "url": publication or m["url"], "retrieved": m["retrieved"], "sha256": m["sha256"], "bytes": m["bytes"]}
             for name in names
             for m in [manifest[name]]
         ]
