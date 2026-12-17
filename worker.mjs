@@ -1,3 +1,4 @@
+import dataset from "./dist/atlas.json" with { type: "json" };
 import { tools, toolPath, toolResult } from "./web/js/agent/tools.mjs";
 
 const SITE = "https://vnciv.orangecloud.vn";
@@ -21,56 +22,29 @@ async function readAsset(assets, url, path) {
   return response.json();
 }
 
-const readStates = (assets, url) => readAsset(assets, url, "/data/states.json");
+const publication = {
+  dataset: "VNciv", revision: dataset.revision,
+  sourcesUrl: `${SITE}/docs/api/#dataset`,
+};
 const fold = (text) => text.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/\p{M}/gu, "").trim();
 const summary = (province) => ({
-  code: province.fips, abbreviation: province.abbr, name: province.name, type: province.type,
-  mapUrl: `${SITE}/#state=${province.fips}`,
+  code: province.code, abbreviation: province.abbreviation, name: province.name, type: province.type,
+  mapUrl: `${SITE}/#state=${province.code}`,
 });
 
-async function provinceSnapshot(assets, url) {
-  const [states, nation, counties] = await Promise.all([
-    readStates(assets, url),
-    readAsset(assets, url, "/data/nation.json"),
-    readAsset(assets, url, "/data/counties.json"),
-  ]);
-  const codeIndex = counties.columns.indexOf("geoid");
-  const nameIndex = counties.columns.indexOf("name");
-  const formerNames = new Map(counties.rows.map((row) => [row[codeIndex], row[nameIndex]]));
-  const provinces = states.map((state) => ({
-    ...summary(state),
-    population: state.population,
-    areaKm2: state.area_km2,
-    peoplePerKm2: state.density,
-    grdpVnd: state.gdp,
-    grdpYear: state.gdp_year,
-    grdpEstimated: state.gdp_estimated,
-    formerProvinces: state.former.map((code) => ({ code, name: formerNames.get(code) })),
-  }));
-  return {
-    count: provinces.length, populationYear: nation.years.population, vintage: nation.vintage,
-    grdpMethod: nation.gdp_vintage, sourcesUrl: `${SITE}/data/sources.json`, provinces,
-  };
+function provinceSnapshot() {
+  const provinces = dataset.provinces.map((province) => {
+    const { profile } = province;
+    return {
+      ...summary(province), population: profile.population, areaKm2: profile.area_km2,
+      peoplePerKm2: profile.density, grdpVnd: profile.gdp, grdpYear: profile.gdp_year,
+      grdpEstimated: profile.gdp_estimated, formerProvinces: province.formerProvinces,
+    };
+  });
+  return { ...publication, populationYear: dataset.populationYear, count: provinces.length, provinces };
 }
 
-async function provinceLandmarks(assets, url, province) {
-  const [catalog, vi] = await Promise.all([
-    readAsset(assets, url, "/data/landmarks.json"),
-    readAsset(assets, url, "/i18n/vi.json"),
-  ]);
-  const landmarks = catalog.items.filter((item) => item.province === province.fips).map((item) => ({
-    id: item.id, category: item.category,
-    name: { vi: vi[item.name] ?? null, en: item.name },
-    description: { vi: vi[item.description] ?? null, en: item.description },
-    latitude: item.lat, longitude: item.lon, sourceUrl: item.source ?? null,
-  }));
-  return {
-    province: summary(province), count: landmarks.length, landmarks,
-    catalogUrl: `${SITE}/data/landmarks.json`,
-  };
-}
-
-async function atlas(url, assets) {
+function atlas(url) {
   const path = url.pathname;
   if (path === API) return {
     name: "VNciv public atlas",
@@ -80,42 +54,35 @@ async function atlas(url, assets) {
     national: `${SITE}${API}/national`,
     status: `${SITE}${API}/status`,
   };
-  if (path === API + "/status") {
-    const states = await readStates(assets, url);
-    return { status: "ok", provinces: states.length };
-  }
+  if (path === API + "/status") return { status: "ok", provinces: dataset.provinces.length };
   if (path === API + "/national") {
-    const [nation, indicators] = await Promise.all([
-      readAsset(assets, url, "/data/nation.json"), readAsset(assets, url, "/data/national-indicators.json"),
-    ]);
     return {
-      name: "Việt Nam", year: indicators.year, source: indicators.source, indicators: indicators.indicators,
-      gdp: indicators.gdp, populationDate: nation.population_date, vintage: nation.vintage, totals: nation.nation,
-      sourcesUrl: `${SITE}/data/sources.json`, mapUrl: `${SITE}/#pedia=Country%20overview`,
+      ...publication, ...dataset.national, source: "VNciv",
+      vintage: `VNciv ${dataset.national.year}`, mapUrl: `${SITE}/#pedia=Country%20overview`,
     };
   }
-  if (path === API + "/provinces/snapshot") return provinceSnapshot(assets, url);
+  if (path === API + "/provinces/snapshot") return provinceSnapshot();
   if (path === API + "/provinces") {
     const q = url.searchParams.get("q") ?? "";
     if (q.length > 100) throw new HttpError(400, "The query must be at most 100 characters.");
     const query = fold(q).replace(/^(?:thanh pho|tinh|tp)[.\s]+(?=\S)/, "");
     const compact = query.replace(/[.\s]/g, "");
-    const states = await readStates(assets, url);
-    const provinces = states.filter((state) => !query || state.fips === query ||
-      fold(state.abbr) === query || fold(state.name).includes(query) ||
-      (state.fips === "79" && ["tphcm", "hcmc", "hcm", "saigon"].includes(compact))).map(summary);
-    return { count: provinces.length, provinces };
+    const provinces = dataset.provinces.filter((state) => !query || state.code === query ||
+      fold(state.abbreviation) === query || fold(state.name).includes(query) ||
+      (state.code === "79" && ["tphcm", "hcmc", "hcm", "saigon"].includes(compact))).map(summary);
+    return { ...publication, count: provinces.length, provinces };
   }
   const match = /^\/api\/v1\/provinces\/([0-9]{2})(\/landmarks)?$/.exec(path);
   if (match) {
     const [, code, landmarks] = match;
-    const states = await readStates(assets, url);
-    const province = states.find((state) => state.fips === code);
+    const province = dataset.provinces.find((state) => state.code === code);
     if (!province) throw new HttpError(404, "Province code not found.");
-    if (landmarks) return provinceLandmarks(assets, url, province);
-    return {
-      ...summary(province), profile: province, sourcesUrl: `${SITE}/data/sources.json`,
-    };
+    if (landmarks) {
+      return {
+        ...publication, province: summary(province), count: province.landmarks.length, landmarks: province.landmarks,
+      };
+    }
+    return { ...publication, ...summary(province), profile: province.profile };
   }
   throw new HttpError(404, "VNciv API endpoint not found.");
 }
@@ -128,14 +95,14 @@ function getOrHead(request, response) {
   return request.method === "HEAD" ? new Response(null, response) : response;
 }
 
-async function serveApi(request, url, assets) {
+async function serveApi(request, url) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: API_HEADERS });
   if (request.method !== "GET" && request.method !== "HEAD") {
     return json({ error: "Method not allowed." }, 405, { ...API_HEADERS, Allow: "GET, HEAD, OPTIONS" });
   }
   let response;
   try {
-    response = json(await atlas(url, assets), 200, {
+    response = json(atlas(url), 200, {
       ...API_HEADERS, "Cache-Control": "public, max-age=300",
     });
   } catch (error) {
@@ -209,7 +176,7 @@ async function serveMcp(request, url, assets) {
       const path = toolPath(message.params?.name, message.params?.arguments);
       if (!path) return rpcError(id, -32602, "Unknown tool or invalid arguments.");
       try {
-        return rpc(id, toolResult(await atlas(new URL(path, url), assets)));
+        return rpc(id, toolResult(atlas(new URL(path, url))));
       } catch (error) {
         return rpc(id, toolResult({ error: error instanceof HttpError ? error.message : "Data unavailable." }, true));
       }
@@ -222,7 +189,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const { ASSETS } = env;
-    if (url.pathname.startsWith(API + "/") || url.pathname === API) return serveApi(request, url, ASSETS);
+    if (url.pathname.startsWith(API + "/") || url.pathname === API) return serveApi(request, url);
     try {
       if (url.pathname === "/mcp") return await serveMcp(request, url, ASSETS);
       if (["/mcp/server-card", "/.well-known/mcp/server-card.json", "/.well-known/ard.json"].includes(url.pathname)) {

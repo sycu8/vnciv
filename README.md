@@ -55,7 +55,7 @@ Kết nối MCP qua Streamable HTTP tại `https://vnciv.orangecloud.vn/mcp`. Ga
 | `get_province_landmarks` | `{"code":"48"}` | `/provinces/48/landmarks` |
 | `get_national_profile` | `{}` | `/national` |
 
-Tải bảng 34 tỉnh, thành một lần khi bắt đầu trò chơi. Giữ mã dưới dạng chuỗi như `"01"`. Để tạo câu hỏi địa lý, chọn một địa danh trong `landmarks` và lấy đáp án từ `province.name`. Khi so sánh số liệu, kiểm tra năm và cờ ước tính GRDP. [Ví dụ JavaScript](web/docs/api/index.html)
+Dữ liệu MCP và API được dựng riêng theo phiên bản VNciv. Dùng trường `revision` để đối chiếu các bản ghi cùng đợt phát hành. Tải bảng 34 tỉnh, thành một lần khi bắt đầu trò chơi. Giữ mã dưới dạng chuỗi như `"01"`. Để tạo câu hỏi địa lý, chọn một địa danh trong `landmarks` và lấy đáp án từ `province.name`. Khi so sánh số liệu, kiểm tra năm và cờ ước tính GRDP. [Ví dụ JavaScript](web/docs/api/index.html)
 
 ## Chạy trên máy
 

@@ -32,6 +32,10 @@ Limits (Workers Static Assets, checked 29 November 2026): 20,000 files on the Fr
 
 No cron in this edition. Data is rebuilt and committed, then deployed as static files.
 
+## VNciv data release
+
+Wrangler runs `node scripts/build-atlas.mjs` before bundling. The builder projects approved metrics and bilingual landmarks into `dist/atlas.json` and checks the 34 current and 63 former province codes. Run it manually before bundling outside Wrangler. A failed build must stop the release. The generated file is part of the Worker bundle, outside the public static assets. The two public data interfaces return a common revision. The interactive map retains its public assets and credits.
+
 ## Agent discovery
 
 The API documentation lives at `/docs/api/`. Start Wrangler for a local preview of APIs and discovery headers.

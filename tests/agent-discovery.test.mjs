@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import worker from "../worker.mjs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/build-atlas.mjs", import.meta.url))]);
+const { default: worker } = await import("../worker.mjs");
 
 const site = "https://vnciv.orangecloud.vn";
 const web = new URL("../web/", import.meta.url);
@@ -140,4 +144,35 @@ test("MCP and cross-origin game clients share one province and landmark catalog"
   assert.equal((await call("get_province_landmarks", { code: 1 })).error.code, -32602);
   assert.equal((await call("get_province_landmarks", { code: "99" })).result.isError, true);
   assert.equal((await get("/api/v1/provinces/99/landmarks")).status, 404);
+});
+
+test("public tools and REST use only the built VNciv release, including their text output", async () => {
+  const isolated = { ASSETS: { fetch: () => { throw new Error("Unexpected map asset access"); } } };
+  const cases = [
+    ["find_provinces", {}, "/provinces"],
+    ["get_province_snapshot", {}, "/provinces/snapshot"],
+    ["get_province", { code: "01" }, "/provinces/01"],
+    ["get_province_landmarks", { code: "01" }, "/provinces/01/landmarks"],
+    ["get_national_profile", {}, "/national"],
+  ];
+  const release = JSON.parse(await readFile(new URL("../dist/atlas.json", import.meta.url)));
+  assert.doesNotMatch(JSON.stringify(release), /https?:|\/data\/|sourceUrl|capitals_ref|sha256|\.pdf/i);
+  for (const [name, args, path] of cases) {
+    const api = await worker.fetch(new Request(site + "/api/v1" + path), isolated);
+    assert.equal(api.status, 200);
+    const data = await api.json();
+    assert.equal(data.dataset, "VNciv");
+    assert.equal(data.revision, release.revision);
+    const request = new Request(site + "/mcp", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+    });
+    const { result } = await (await worker.fetch(request, isolated)).json();
+    assert.deepEqual(result.structuredContent, data);
+    assert.deepEqual(JSON.parse(result.content[0].text), data);
+    for (const url of JSON.stringify(data).match(/https?:[^"]+/g) ?? []) {
+      assert.equal(new URL(url).origin, site);
+      assert.ok(["/", "/docs/api/"].includes(new URL(url).pathname));
+    }
+  }
 });
