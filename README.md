@@ -57,6 +57,7 @@ Kết nối MCP qua Streamable HTTP tại `https://vnciv.orangecloud.vn/mcp`. Ga
 | `get_province_landmarks` | `{"code":"48"}` | `/provinces/48/landmarks` |
 | `get_game_map` | `{}` | `/game-map` |
 | `get_province_game` | `{"code":"48"}` | `/provinces/48/game` |
+| `get_annual_series` | `{"code":"48","from":2016,"to":2025}` | `/annual?code=48&from=2016&to=2025` |
 | `get_history` | `{"at":"2016"}` | `/history?at=2016` |
 | `get_national_profile` | `{}` | `/national` |
 
@@ -65,6 +66,10 @@ Dữ liệu MCP và API được dựng riêng theo phiên bản VNciv. Dùng tr
 Bản đồ game mô phỏng địa hình và quan hệ liền kề theo cạnh ô lục giác. Dữ liệu điện và giao thông chỉ tính các cơ sở và kết nối đã ghi nhận. Đường bay là dữ liệu lưu trữ đến tháng 6/2014.
 
 [Cổng nhà phát triển](https://vnciv.orangecloud.vn/developers) cấp khóa dự án tùy chọn. Gửi `Authorization: Bearer YOUR_API_KEY` trên máy chủ để thống kê lượt gọi REST và MCP trong 30 ngày. Dùng khóa quản trị riêng để xem thống kê, đổi khóa hoặc xóa dự án.
+
+Xem chuỗi số liệu 2006–2026 tại `/developers#annual`. Mã `VN` trả số liệu cả nước. Giá trị `null` nghĩa là chưa có số liệu so sánh được. Xem [phương pháp tổng hợp](atlas/README.md).
+
+Báo cáo quản trị tại `/admin` yêu cầu Cloudflare Access cho cả đường dẫn này và các đường dẫn con. Đặt `ACCESS_ISSUER` và `ACCESS_AUD` theo ứng dụng Access. Worker xác minh chữ ký trước khi đọc D1. Báo cáo chỉ tính lượt gọi có khóa dự án.
 
 Dùng `/api/v1/history` để liệt kê các mốc. Tham số `at` nhận năm hoặc ngày ISO từ 2006-01-01 đến 2026-12-18. `provinces` phản ánh danh mục từng thời kỳ, `annual.regions` theo 34 địa bàn hiện nay. Căn cứ gồm Quyết định 124/2004/QĐ-TTg và các nghị quyết 15/2008/QH12, 175/2024/QH15, 202/2025/QH15, 30/2026/QH16, 36/2026/QH16, 39/2026/QH16.
 

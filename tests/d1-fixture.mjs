@@ -12,7 +12,7 @@ export function fixture() {
           return {
             first: () => statement.get(...args),
             all: () => ({ results: statement.all(...args) }),
-            run: () => ({ meta: statement.run(...args) }),
+            run: () => statement.columns().length ? { results: statement.all(...args) } : { meta: statement.run(...args) },
           };
         },
       };

@@ -37,6 +37,19 @@ export const tools = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "get_annual_series",
+    description: "Annual economy, population, resources, energy and transport from 2006 through 2026. Omit code for Vietnam or use a current two-digit region code. Missing values are null. The latest year is partial.",
+    inputSchema: {
+      type: "object", additionalProperties: false,
+      properties: {
+        code: { type: "string", pattern: "^(VN|[0-9]{2})$" },
+        from: { type: "integer", minimum: 2006, maximum: 2026 },
+        to: { type: "integer", minimum: 2006, maximum: 2026 },
+      },
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "get_history",
     description: "VNciv timeline since 2006. Supply at as YYYY or YYYY-MM-DD for the administrative roster and separate annual indicators on today’s 34-region grid. Missing metrics are null.",
     inputSchema: {
@@ -74,6 +87,13 @@ export function toolPath(name, args = {}) {
     return "/api/v1/provinces" + (args.query ? "?" + new URLSearchParams({ q: args.query }) : "");
   }
   if (name === "get_province_snapshot" && keys.length === 0) return "/api/v1/provinces/snapshot";
+  if (name === "get_annual_series") {
+    if (keys.some((key) => key === "code"
+      ? typeof args.code !== "string" || !/^(VN|[0-9]{2})$/.test(args.code)
+      : !["from", "to"].includes(key) || !Number.isInteger(args[key]) || args[key] < 2006 || args[key] > 2026)
+      || args.from > args.to) return null;
+    return "/api/v1/annual" + (keys.length ? "?" + new URLSearchParams(args) : "");
+  }
   if (name === "get_history") {
     if (!keys.length) return "/api/v1/history";
     if (keys.length === 1 && typeof args.at === "string" && /^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$/.test(args.at)) {

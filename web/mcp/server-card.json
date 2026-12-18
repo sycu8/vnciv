@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "vn.orangecloud.vnciv/atlas",
   "title": "VNciv Data Platform",
-  "version": "1.3.0",
-  "description": "Read national and provincial profiles, all 34 provinces in one snapshot, bilingual landmarks, strategy game maps and provincial history since 2006.",
+  "version": "1.4.0",
+  "description": "Read national and provincial profiles, all 34 provinces in one snapshot, bilingual landmarks, strategy game maps and annual provincial indicators and history since 2006.",
   "websiteUrl": "https://vnciv.orangecloud.vn/docs/api/",
   "repository": {"url": "https://github.com/sycu8/vnciv", "source": "github"},
   "remotes": [

@@ -2,12 +2,33 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VNciv Data Platform",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "VNciv data release. Data responses carry a dataset label and a revision shared by MCP and REST."
   },
   "servers": [{"url": "https://vnciv.orangecloud.vn/api/v1"}],
   "security": [{}, {"projectKey": []}],
   "paths": {
+    "/annual": {
+      "get": {
+        "operationId": "getAnnualSeries",
+        "summary": "Annual VNciv indicators on current boundaries. Null marks a missing observation.",
+        "parameters": [
+          {"name":"code","in":"query","schema":{"type":"string","pattern":"^(VN|[0-9]{2})$","default":"VN"}},
+          {"name":"from","in":"query","schema":{"type":"integer","minimum":2006,"maximum":2026,"default":2006}},
+          {"name":"to","in":"query","schema":{"type":"integer","minimum":2006,"maximum":2026,"default":2026}}
+        ],
+        "responses": {
+          "200": {"description": "Inclusive time series with national or current province geography.",
+            "content": {"application/json": {"schema": {
+              "type":"object","required":["code","name","geography","through","revision","series","count"],
+              "properties":{"series":{"type":"array","items":{"type":"object","required":["year","population","mappedPowerSites"],
+                "properties":{"year":{"type":"integer"}},"additionalProperties":{"type":["number","null"]}}}}
+            }}}},
+          "400": {"$ref":"#/components/responses/Error"},
+          "404": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
     "/history": {
       "get": {
         "operationId": "getHistory",

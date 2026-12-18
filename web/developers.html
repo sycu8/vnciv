@@ -20,13 +20,14 @@
   <aside>
     <small>Nhà phát triển</small>
     <a href="#connect">Kết nối</a>
+    <a href="#annual">Số liệu theo năm</a>
     <a href="#history">Lịch sử địa giới</a>
     <a href="#register">Đăng ký dự án</a>
     <a href="#manage">Thống kê và khóa</a>
   </aside>
   <article>
     <section id="connect">
-      <small>VNciv / Developers &nbsp; · &nbsp; v1.3</small>
+      <small>VNciv / Developers &nbsp; · &nbsp; v1.4</small>
       <h1>Dữ liệu Việt Nam cho ứng dụng của bạn</h1>
       <p class="lede">Tra cứu tỉnh, thành, danh thắng và bản đồ game. Bạn có thể gọi ngay REST hoặc MCP miễn phí. Đăng ký dự án để theo dõi số lượt gọi riêng.</p>
       <div class="endpoints">
@@ -34,6 +35,21 @@
         <div><small>MCP · HTTP</small><code>https://vnciv.orangecloud.vn/mcp</code><button data-copy>Chép URL</button></div>
       </div>
       <div class="links"><a href="#register" class="primary">Nhận API key</a><a href="/docs/api/vi/#sdk">Tải SDK</a><a href="/docs/openapi.json">OpenAPI</a></div>
+    </section>
+    <section id="annual">
+      <small>2006 – 2026</small>
+      <h2>Số liệu theo năm</h2>
+      <p>So sánh cùng địa bàn qua các năm. Dấu gạch ngang thể hiện năm chưa có số liệu. Năm 2025 có số liệu sơ bộ, năm 2026 mới có một phần dữ liệu.</p>
+      <div class="pickers">
+        <label>Địa bàn<select id="region"><option value="VN">Việt Nam</option></select></label>
+        <label>Chỉ tiêu<select id="metric"></select></label>
+      </div>
+      <div class="result">
+        <strong id="measure" role="status">Đang tải…</strong>
+        <div id="bars"></div>
+        <a href="/api/v1/annual" id="annualJson">Xem JSON ↗</a>
+      </div>
+      <p>Dữ liệu cấp tỉnh theo 34 địa bàn hiện nay. Với Hà Nội và Phú Thọ, xem địa bàn cũ năm 2006–2007 trong <code>annual.preTransfer</code> của API lịch sử. <a href="/docs/api/vi/#annual">Đơn vị và phạm vi dữ liệu</a></p>
     </section>
     <section id="history">
       <small>2006 – 2026</small>

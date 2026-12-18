@@ -18,6 +18,8 @@ export function createVNciv(base = "https://vnciv.orangecloud.vn/api/v1", apiKey
     province: (code, signal) => get(provincePath(code), signal),
     snapshot: (signal) => get("/provinces/snapshot", signal),
     landmarks: (code, signal) => get(provincePath(code) + "/landmarks", signal),
+    annual: (code = "VN", from = 2006, to = 2026, signal) =>
+      get("/annual?" + new URLSearchParams({ code, from, to }), signal),
     history: (at, signal) => get("/history" + (at == null ? "" : "?" + new URLSearchParams({ at })), signal),
     national: (signal) => get("/national", signal),
     gameMap: (signal) => get("/game-map", signal),

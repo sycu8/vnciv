@@ -47,6 +47,8 @@ public sealed class VNcivClient
         => Get("/provinces/snapshot", token);
     public Task<string> LandmarksAsync(string code, CancellationToken token = default(CancellationToken))
         => Get(ProvincePath(code) + "/landmarks", token);
+    public Task<string> AnnualAsync(string code = "VN", int from = 2006, int to = 2026, CancellationToken token = default(CancellationToken))
+        => Get("/annual?code=" + Uri.EscapeDataString(code) + "&from=" + from + "&to=" + to, token);
     public Task<string> HistoryAsync(string at = null, CancellationToken token = default(CancellationToken))
         => Get(at == null ? "/history" : "/history?at=" + Uri.EscapeDataString(at), token);
     public Task<string> NationalAsync(CancellationToken token = default(CancellationToken))

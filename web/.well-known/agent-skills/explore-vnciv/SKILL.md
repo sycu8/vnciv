@@ -16,4 +16,6 @@ For a game or comparison, use `get_province_snapshot` with no arguments or `GET 
 
 For strategy games, use `get_game_map` or `GET /api/v1/game-map` for all 34 regions. For one region use `get_province_game` with its code or `GET /api/v1/provinces/{code}/game`. Treat shared hex edges as approximate game adjacency only. Power and transport coverage is partial. Historical flight links through June 2014 cannot answer current schedule questions.
 
+For annual comparisons from 2006 to 2026, use `get_annual_series` or `GET /api/v1/annual?code=VN`. Use current codes for regions. Keep nulls as gaps. For the separate 2006 and 2007 territories, consult `annual.preTransfer` from `get_history`. Treat 2025 as preliminary and 2026 as partial.
+
 The VNciv Data Platform guides are at `/docs/api/` (English) and `/docs/api/vi/` (Tiếng Việt). The published datasets are snapshots from their named sources.

@@ -6,11 +6,15 @@
   "d1_databases": [
     { "binding": "DEVELOPERS", "database_name": "vnciv-developers", "database_id": "cefd521e-4fa4-4c63-8786-0bf851da5197" }
   ],
+  "vars": {
+    "ACCESS_ISSUER": "https://cloudspacevn.cloudflareaccess.com",
+    "ACCESS_AUD": "70ee5c93d310528f189f22a1e63f238042b5a3889f0b8e4e929f0655a0e2843f"
+  },
   "assets": {
     "directory": "./web",
     "not_found_handling": "404-page",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/mcp", "/mcp/server-card", "/.well-known/mcp/server-card.json", "/.well-known/ard.json"]
+    "run_worker_first": ["/admin", "/admin/*", "/api/*", "/mcp", "/mcp/server-card", "/.well-known/mcp/server-card.json", "/.well-known/ard.json"]
   },
   "routes": [
     { "pattern": "vnciv.orangecloud.vn", "custom_domain": true }
