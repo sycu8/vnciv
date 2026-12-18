@@ -1,0 +1,69 @@
+@import url("/css/typography.css");
+:root { color-scheme: light; --ink: #101b2a; --muted: #495f71; --green: #d8f76c; --border: #d7e0df; }
+* { box-sizing: border-box }
+body { margin: 0; background: #f7f9f6; color: var(--ink); font: 17px/1.57 "SVN-Product Sans", system-ui, sans-serif }
+header, main, footer { width: min(1136px, 92%); margin: auto }
+header, .controls, .bar, .brand, nav { display: flex; align-items: center; gap: 14px }
+header, .bar { justify-content: space-between }
+header { padding: 20px 0; border-bottom: 1px solid var(--border) }
+a { color: #186153; text-underline-offset: 4px }
+.brand, nav a, aside a { color: inherit; text-decoration: none }
+.brand { font-size: 21px; font-weight: bold; gap: 10px }
+.brand img { border-radius: 9px }
+nav { font-size: 15px }
+nav a[aria-current] { font-weight: bold; box-shadow: inset 0 -3px #a4c639 }
+main { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 5%; padding-top: 48px }
+aside { position: sticky; top: 36px; align-self: start; display: grid; gap: 13px; color: var(--muted); font-size: 16px }
+aside a:hover, nav a:hover { text-decoration: underline }
+small, .method { font: bold 12px/1.6 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #246553 }
+h1, h2, h3, p { margin: 0 0 16px }
+h1 { font-size: clamp(34px,4.3vw,60px); letter-spacing: -.04em; line-height: 1.1; margin-top: 10px }
+h2 { font-size: 31px; line-height: 1.23; letter-spacing: -.02em }
+h3 { margin-top: 24px; font-size: 21px }
+p, dd { color: var(--muted); max-width: 78ch }
+.lede { font-size: 20px; max-width: 64ch }
+section { scroll-margin-top: 26px; padding: 38px 0 24px; border-bottom: 1px solid var(--border) }
+section:first-child { padding-top: 0 }
+code, pre { font: 14px/1.65 ui-monospace, "SFMono-Regular", Consolas, monospace }
+code { overflow-wrap: anywhere; color: #105847 }
+pre, .console { color: #e1ecec; background: var(--ink); border-radius: 12px; overflow: auto }
+pre { padding: 20px; margin: 16px 0 }
+pre code { color: inherit; overflow-wrap: normal }
+.console { margin: 20px 0 }
+.console pre { margin: 0; height: 292px; padding-top: 10px; color: #d1e3ef }
+.controls, .bar { flex-wrap: wrap; padding: 16px 20px }
+.controls { background: #223448 }
+.bar { padding-bottom: 0 }
+.bar code, .bar a { color: var(--green); font-size: 14px }
+select, button { font: inherit; border: none; border-radius: 7px; padding: 9px 16px; cursor: pointer; min-width: 0 }
+select { flex: 1; background: #fff; color: var(--ink) }
+button { font-weight: bold; background: var(--green); color: var(--ink) }
+button:disabled { opacity: .7 }
+#status { color: #c4d7e6; font-size: 14px }
+.route { display: grid; gap: 3px 20px; grid-template-columns: 1fr 1fr; padding: 14px 0; border-top: 1px solid var(--border) }
+.route strong { grid-column: 1/-1 }
+.route a { text-decoration: none }
+.route a:hover { text-decoration: underline }
+.route code { font-size: 13px }
+dt { font-weight: bold }
+dd { margin: 4px 0 16px }
+footer { padding: 30px 0 50px; display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 15px }
+@media(max-width: 840px) {
+  main { display: block; padding-top: 16px }
+  aside { display: flex; position: static; flex-wrap: wrap; padding-bottom: 22px; gap: 6px 18px; font-size: 15px }
+  aside small { display: none }
+}
+@media(max-width: 610px) {
+  header { padding: 14px 0 }
+  .brand { font-size: 17px; gap: 6px }
+  nav { gap: 10px }
+  nav .map { display: none }
+  .route { grid-template-columns: 1fr }
+  .controls, .bar { gap: 10px; padding: 12px }
+  .bar { padding-bottom: 0 }
+  .controls label { width: 100% }
+  select, button { padding: 8px 10px; font-size: 16px }
+  pre { padding: 12px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere }
+  pre code { overflow-wrap: anywhere }
+  .lede { font-size: 18px }
+}

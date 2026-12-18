@@ -8,7 +8,7 @@
   "entries": [
     {
       "identifier": "urn:air:vnciv.orangecloud.vn:atlas:api",
-      "displayName": "VNciv public atlas API",
+      "displayName": "VNciv Data Platform",
       "type": "application/vnd.oai.openapi+json",
       "url": "https://vnciv.orangecloud.vn/docs/openapi.json",
       "description": "Read public Vietnamese province profiles and national statistics.",
@@ -26,7 +26,7 @@
       "description": "Read-only MCP tools for the same public atlas data.",
       "representativeQueries": [
         "Find the province code for Đà Nẵng.",
-        "Get all 34 province records for a strategy game.",
+        "Get terrain, neighboring provinces, mapped power and transport for a strategy game.",
         "List landmarks in Đà Nẵng for a bilingual geography quiz.",
         "Mở số liệu dân số và GRDP của TP.HCM.",
         "Read Vietnam’s published national GDP breakdown."

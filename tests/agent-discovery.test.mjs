@@ -36,10 +36,10 @@ test("catalogs advertise implemented services and the shipped skill digest", asy
   const [description, docs, status] = ["service-desc", "service-doc", "status"].map((relation) => new URL(api[relation][0].href));
   assert.equal((await get(new URL(api.anchor).pathname)).status, 200);
   assert.equal((await get(status.pathname)).status, 200);
-  assert.ok((await read(docs.pathname + "index.html")).includes("VNciv public atlas API"));
+  assert.ok((await read(docs.pathname + "index.html")).includes("VNciv Data Platform"));
   const spec = await parse(description.pathname);
   assert.equal(spec.openapi, "3.1.0");
-  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/status"]) assert.ok(spec.paths[path].get);
+  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/game-map", "/provinces/{code}/game", "/status"]) assert.ok(spec.paths[path].get);
 
   const index = await parse("/.well-known/agent-skills/index.json");
   assert.equal(index.$schema, "https://schemas.agentskills.io/discovery/0.2.0/schema.json");
@@ -91,7 +91,8 @@ test("MCP card and runtime agree and execute real read-only tools", async () => 
   const list = await send({ jsonrpc: "2.0", id: 2, method: "tools/list" }, headers);
   const names = (await list.json()).result.tools.map((tool) => tool.name);
   assert.deepEqual(names.sort(), [
-    "find_provinces", "get_national_profile", "get_province", "get_province_landmarks", "get_province_snapshot",
+    "find_provinces", "get_game_map", "get_national_profile", "get_province",
+    "get_province_game", "get_province_landmarks", "get_province_snapshot",
   ]);
   const call = await send({
     jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_province", arguments: { code: "01" } },
@@ -154,6 +155,8 @@ test("public tools and REST use only the built VNciv release, including their te
     ["get_province", { code: "01" }, "/provinces/01"],
     ["get_province_landmarks", { code: "01" }, "/provinces/01/landmarks"],
     ["get_national_profile", {}, "/national"],
+    ["get_game_map", {}, "/game-map"],
+    ["get_province_game", { code: "48" }, "/provinces/48/game"],
   ];
   const release = JSON.parse(await readFile(new URL("../dist/atlas.json", import.meta.url)));
   assert.doesNotMatch(JSON.stringify(release), /https?:|\/data\/|sourceUrl|capitals_ref|sha256|\.pdf/i);
@@ -173,6 +176,58 @@ test("public tools and REST use only the built VNciv release, including their te
     for (const url of JSON.stringify(data).match(/https?:[^"]+/g) ?? []) {
       assert.equal(new URL(url).origin, site);
       assert.ok(["/", "/docs/api/"].includes(new URL(url).pathname));
+    }
+  }
+});
+
+test("game regions preserve terrain totals, shared edges and mapped coverage", async () => {
+  const game = await (await get("/api/v1/game-map")).json();
+  const world = await parse("/data/world.json");
+  const byCode = new Map(game.provinces.map((p) => [p.code, p]));
+  assert.equal(game.count, 34);
+  assert.equal(byCode.size, game.count);
+  assert.equal(game.flightsThrough, "2014-06");
+  assert.equal(game.adjacency, "shared-hex-edge");
+  let sites = 0;
+  for (const [i, state] of world.states.entries()) {
+    const code = state.fips;
+    const region = byCode.get(code);
+    const one = await (await get(`/api/v1/provinces/${code}/game`)).json();
+    assert.equal(one.revision, game.revision);
+    assert.deepEqual(one.province, region);
+    assert.equal(Object.values(region.terrain).reduce((a, b) => a + b), world.owner.filter((v) => v === i).length);
+    for (const other of region.neighbors) {
+      assert.notEqual(code, other);
+      assert.ok(byCode.get(other).neighbors.includes(code));
+    }
+    for (const mode of ["roads", "rail"]) {
+      for (const other of region.transport[mode]) {
+        assert.ok(region.neighbors.includes(other));
+        assert.ok(byCode.get(other).transport[mode].includes(code));
+      }
+    }
+    assert.ok(region.transport.historicalFlightsTo.every((other) => other !== code && byCode.has(other)));
+    for (const group of region.power) {
+      assert.ok(group.capacityMW >= 0 && group.sites > 0);
+      sites += group.sites;
+    }
+  }
+  assert.equal(sites, (await parse("/data/resources.json")).items.length);
+  assert.ok(byCode.get("48").transport.airports.includes("DAD"));
+  assert.equal((await get("/api/v1/provinces/99/game")).status, 404);
+  assert.equal((await get("/api/v1/provinces/1/game")).status, 404);
+});
+
+test("both integration guides link every tool and client", async () => {
+  const list = await send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+  const { tools } = (await list.json()).result;
+  for (const [lang, dir] of [["vi", "vi/"], ["en", ""]]) {
+    const guide = (await read("/docs/api/" + dir + "index.html")).toString();
+    assert.ok(guide.includes(`<html lang="${lang}">`));
+    for (const { name } of tools) assert.ok(guide.includes(name));
+    for (const file of ["vnciv.mjs", "vnciv.py", "VNcivClient.cs"]) {
+      assert.ok(guide.includes(`href="/sdk/${file}"`));
+      assert.ok((await read("/sdk/" + file)).length);
     }
   }
 });

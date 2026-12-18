@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Look up Vietnam's provinces, cities and national statistics in the VNciv public atlas and cite their sources.",
       "url": "/.well-known/agent-skills/explore-vnciv/SKILL.md",
-      "digest": "sha256:5cf0463209d2dbf7e98611104fa985f3988c2587e75fb25383e9199874f2c3c6"
+      "digest": "sha256:db6820b8af437396f60fa08f553a831be617455e775ad774ec9bcbbe8327f917"
     }
   ]
 }

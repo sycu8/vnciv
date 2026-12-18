@@ -43,7 +43,9 @@ VNciv is a bilingual strategy-style atlas for exploring Vietnam’s provinces, l
 
 [Xem hồ sơ cả nước](docs/screenshots/overview/national-profile.webp) · [Xem ảnh đường bay lưu trữ](docs/screenshots/overview/archived-flight-routes.webp) · [Xem thư viện mô hình 3D TP.HCM](docs/screenshots/landmark-atlas/tp-hcm-dia-diem.jpg)
 
-## Dùng dữ liệu trong game và ứng dụng
+## VNciv Data Platform
+
+[Hướng dẫn tích hợp tiếng Việt](https://vnciv.orangecloud.vn/docs/api/vi/) · [English integration guide](https://vnciv.orangecloud.vn/docs/api/) · [JavaScript](web/sdk/vnciv.mjs) · [Python](web/sdk/vnciv.py) · [C# cho .NET và Unity native](web/sdk/VNcivClient.cs)
 
 Kết nối MCP qua Streamable HTTP tại `https://vnciv.orangecloud.vn/mcp`. Game trên trình duyệt có thể gọi trực tiếp API JSON tại `https://vnciv.orangecloud.vn/api/v1`. Cả hai đều chỉ đọc và không cần khóa API.
 
@@ -53,9 +55,13 @@ Kết nối MCP qua Streamable HTTP tại `https://vnciv.orangecloud.vn/mcp`. Ga
 | `get_province` | `{"code":"79"}` | `/provinces/79` |
 | `get_province_snapshot` | `{}` | `/provinces/snapshot` |
 | `get_province_landmarks` | `{"code":"48"}` | `/provinces/48/landmarks` |
+| `get_game_map` | `{}` | `/game-map` |
+| `get_province_game` | `{"code":"48"}` | `/provinces/48/game` |
 | `get_national_profile` | `{}` | `/national` |
 
-Dữ liệu MCP và API được dựng riêng theo phiên bản VNciv. Dùng trường `revision` để đối chiếu các bản ghi cùng đợt phát hành. Tải bảng 34 tỉnh, thành một lần khi bắt đầu trò chơi. Giữ mã dưới dạng chuỗi như `"01"`. Để tạo câu hỏi địa lý, chọn một địa danh trong `landmarks` và lấy đáp án từ `province.name`. Khi so sánh số liệu, kiểm tra năm và cờ ước tính GRDP. [Ví dụ JavaScript](web/docs/api/index.html)
+Dữ liệu MCP và API được dựng riêng theo phiên bản VNciv. Dùng trường `revision` để đối chiếu các bản ghi cùng đợt phát hành. Tải bảng 34 tỉnh, thành một lần khi bắt đầu trò chơi. Giữ mã dưới dạng chuỗi như `"01"`. Để tạo câu hỏi địa lý, chọn một địa danh trong `landmarks` và lấy đáp án từ `province.name`. Khi so sánh số liệu, kiểm tra năm và cờ ước tính GRDP.
+
+Bản đồ game mô phỏng địa hình và quan hệ liền kề theo cạnh ô lục giác. Dữ liệu điện và giao thông chỉ tính các cơ sở và kết nối đã ghi nhận. Đường bay là dữ liệu lưu trữ đến tháng 6/2014.
 
 ## Chạy trên máy
 

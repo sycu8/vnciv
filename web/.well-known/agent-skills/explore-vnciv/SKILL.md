@@ -14,4 +14,6 @@ Use this skill when a question involves an administrative unit or a figure publi
 
 For a game or comparison, use `get_province_snapshot` with no arguments or `GET /api/v1/provinces/snapshot`. Only current codes are valid for lookups. For selected bilingual places, use `get_province_landmarks` with a code or `GET /api/v1/provinces/{code}/landmarks`. Check that records share a VNciv revision before combining them.
 
-The API reference is at `/docs/api/`. The published datasets are snapshots from their named sources.
+For strategy games, use `get_game_map` or `GET /api/v1/game-map` for all 34 regions. For one region use `get_province_game` with its code or `GET /api/v1/provinces/{code}/game`. Treat shared hex edges as approximate game adjacency only. Power and transport coverage is partial. Historical flight links through June 2014 cannot answer current schedule questions.
+
+The VNciv Data Platform guides are at `/docs/api/` (English) and `/docs/api/vi/` (Tiếng Việt). The published datasets are snapshots from their named sources.

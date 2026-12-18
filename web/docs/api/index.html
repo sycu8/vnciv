@@ -3,54 +3,135 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VNciv public atlas API</title>
-  <meta name="description" content="Read VNciv's public province profiles and national statistics through its JSON API and MCP tools.">
-  <style>
-    body { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; color: #18283a; background: #f4f7f2; font: 1rem/1.55 system-ui, sans-serif; }
-    h1, h2 { line-height: 1.2; } a { color: #395518; } li { margin: .55rem 0; } code { overflow-wrap: anywhere; }
-  </style>
+  <title>Integration guide · VNciv Data Platform</title>
+  <meta name="description" content="Use data from all 34 provinces and cities of Vietnam in games, apps and AI assistants. Read-only REST and MCP access requires no API key.">
+  <link rel="canonical" href="https://vnciv.orangecloud.vn/docs/api/">
+  <link rel="alternate" hreflang="vi" href="https://vnciv.orangecloud.vn/docs/api/vi/">
+  <link rel="alternate" hreflang="en" href="https://vnciv.orangecloud.vn/docs/api/">
+  <link rel="icon" href="/brand/favicon.png">
+  <link rel="stylesheet" href="/docs/api/docs.css">
+  <script type="module" src="/docs/api/docs.js"></script>
 </head>
 <body>
-  <nav aria-label="VNciv"><a href="/">VNciv tiếng Việt</a> · <a href="/en/">English atlas</a></nav>
-  <main>
-    <h1>VNciv public atlas API</h1>
-    <p>Read profile data for all 34 provinces and centrally governed cities and the national figures shown in VNciv. The endpoints return JSON. No credentials are required.</p>
-    <h2>Read the atlas</h2>
-    <ul>
-      <li><a href="/api/v1/provinces"><code>GET /api/v1/provinces</code></a> lists provinces and cities. Search using <a href="/api/v1/provinces?q=Ha+Noi"><code>?q=Ha+Noi</code></a>.</li>
-      <li><a href="/api/v1/provinces/01"><code>GET /api/v1/provinces/{code}</code></a> returns a profile by its two-digit code.</li>
-      <li><a href="/api/v1/national"><code>GET /api/v1/national</code></a> returns Vietnam's published national figures and their source.</li>
-      <li><a href="/api/v1/status"><code>GET /api/v1/status</code></a> checks access to the province dataset.</li>
-    </ul>
-    <h2 id="dataset">VNciv data release</h2>
-    <p>VNciv publishes one versioned dataset for MCP and JSON clients. Use <code>revision</code> to match records from the same release. Keep two-digit codes as strings. Cite VNciv, the figure year and the displayed attribution. GDP and GRDP are in Vietnamese đồng. Provincial GRDP estimates use per-capita GRDP and average population.</p>
-    <p>Statistical figures · Nguồn: Cục Thống kê. See the map’s Almanac for credits and methodology.</p>
-    <h2>Build a game or app</h2>
-    <p>Browser games can call these public JSON endpoints across origins. Load the snapshot once per session.</p>
-    <ul>
-      <li><a href="/api/v1/provinces/snapshot"><code>GET /api/v1/provinces/snapshot</code></a> returns all 34 records with population, area in km², people per km², GRDP in VND, years and former provinces. Check <code>grdpEstimated</code> before displaying a figure.</li>
-      <li><a href="/api/v1/provinces/48/landmarks"><code>GET /api/v1/provinces/{code}/landmarks</code></a> returns selected landmarks with coordinates, names and descriptions in Vietnamese and English.</li>
-    </ul>
-    <p>For a quiz, load the landmarks of Đà Nẵng and use the province name as the answer.</p>
-    <pre style="overflow:auto"><code>const api = "https://vnciv.orangecloud.vn/api/v1";
-const response = await fetch(api + "/provinces/48/landmarks");
-if (!response.ok) throw new Error("Atlas unavailable");
-const { province, landmarks } = await response.json();
-for (const place of landmarks) {
-  console.log(place.name.vi ?? place.name.en, province.name);
+<header>
+  <a class="brand" href="/en/"><img src="/brand/mark.png" width="34" height="34" alt="">VNciv Data Platform</a>
+  <nav><a class="map" href="/en/">Atlas ↗</a>
+    <a href="/docs/api/vi/" hreflang="vi" lang="vi">VI</a>
+    <a href="/docs/api/" aria-current="page" lang="en">EN</a>
+  </nav>
+</header>
+<main>
+<aside><small>Contents</small>
+  <a href="#start">Quick start</a>
+  <a href="#game">Game data</a>
+  <a href="#api">API reference</a>
+  <a href="#sdk">SDK</a>
+  <a href="#mcp">MCP</a>
+  <a href="#dataset">Releases and credits</a>
+</aside>
+<article>
+<section id="start">
+  <small>REST v1 &nbsp; / &nbsp; MCP &nbsp; / &nbsp; SDK</small>
+  <h1>Integration guide</h1>
+  <p class="lede">Use data from all 34 provinces and cities of Vietnam in games, apps and AI assistants. Read-only REST and MCP access requires no API key.</p>
+  <form class="console" data-loading="Loading…" data-error="Could not load the response. Try again.">
+    <div class="controls">
+      <label for="province">Province or city</label>
+      <select id="province"><option value="48">48 · Đà Nẵng</option></select>
+      <button type="submit">Run request</button>
+    </div>
+    <div class="bar"><a href="/api/v1/provinces/48/game" id="route">GET /api/v1/provinces/48/game</a><span id="status" role="status"></span></div>
+    <pre id="response" tabindex="0" aria-label="Response"></pre>
+  </form>
+  <p>Run this command to fetch the full game map. Browser apps can call REST directly using CORS.</p>
+  <pre tabindex="0"><code>curl -fsS https://vnciv.orangecloud.vn/api/v1/game-map</code></pre>
+</section>
+<section id="game"><h2>Game data</h2>
+  <p>At the start of a session, fetch <a href="/api/v1/game-map">/game-map</a> and <a href="/api/v1/provinces/snapshot">/provinces/snapshot</a>. Join the two lists on <code>code</code> when both share the same <code>revision</code>. Keep codes as two-digit strings, such as <code>"01"</code>.</p>
+  <dl>
+    <dt><code>terrain</code></dt><dd>Counts of flat, hill, mountain and peak hexes. Use them for movement costs. Hex counts do not measure area in km².</dd>
+    <dt><code>neighbors</code></dt><dd>Province codes sharing a hex edge in the game. These approximate connections are for simulation only and cannot establish legal boundaries.</dd>
+    <dt><code>power</code></dt><dd>Site count and capacity (MW) by hydro, solar, wind, biomass, coal and gas. Coverage is limited to mapped sites. An empty list may indicate missing coverage.</dd>
+    <dt><code>transport.roads · transport.rail</code></dt><dd>Unique province codes directly connected by a mapped road or rail segment across the grid boundary.</dd>
+    <dt><code>transport.airports · transport.stations</code></dt><dd>IATA airport codes and the number of rail stations assigned to the province. Some airports have no scheduled service.</dd>
+    <dt><code>transport.historicalFlightsTo</code></dt><dd>Destination province codes from a directional archive through June 2014. Do not use these for current schedules.</dd>
+  </dl>
+</section>
+<section id="api"><h2>API reference</h2>
+  <p><code>https://vnciv.orangecloud.vn/api/v1</code> · <a href="/docs/openapi.json">OpenAPI 3.1</a></p>
+  <p>Open any path for sample JSON. Each row includes the corresponding MCP tool and arguments. Replace 48 with your province code.</p>
+  <div class="route"><strong>Search by name, code or abbreviation. Omit q for all regions.</strong>
+    <a href="/api/v1/provinces?q=Da+Nang"><code>GET /provinces?q=Da+Nang</code></a><code>find_provinces {"query":"Da Nang"}</code>
+  </div>
+  <div class="route"><strong>Statistical profile of one region</strong>
+    <a href="/api/v1/provinces/48"><code>GET /provinces/48</code></a><code>get_province {"code":"48"}</code>
+  </div>
+  <div class="route"><strong>Population, area (km²), density, GRDP and former provinces</strong>
+    <a href="/api/v1/provinces/snapshot"><code>GET /provinces/snapshot</code></a><code>get_province_snapshot {}</code>
+  </div>
+  <div class="route"><strong>Landmarks with coordinates and bilingual descriptions</strong>
+    <a href="/api/v1/provinces/48/landmarks"><code>GET /provinces/48/landmarks</code></a><code>get_province_landmarks {"code":"48"}</code>
+  </div>
+  <div class="route"><strong>Game map of all 34 regions</strong>
+    <a href="/api/v1/game-map"><code>GET /game-map</code></a><code>get_game_map {}</code>
+  </div>
+  <div class="route"><strong>Game data for one region</strong>
+    <a href="/api/v1/provinces/48/game"><code>GET /provinces/48/game</code></a><code>get_province_game {"code":"48"}</code>
+  </div>
+  <div class="route"><strong>National indicators and GDP</strong>
+    <a href="/api/v1/national"><code>GET /national</code></a><code>get_national_profile {}</code>
+  </div>
+  <p><a href="/api/v1/status">GET /status</a> · Check availability. On failure, inspect the <code>error</code> field. HTTP 400 means q exceeds 100 characters, 404 indicates an unknown code or path and 405 an unsupported method. Retry later on 503.</p>
+</section>
+<section id="sdk"><h2>SDK</h2>
+  <p>Download one file into your project. Each client covers all seven operations. The examples fetch game data for Đà Nẵng.</p>
+  <h3>JavaScript · <a download href="/sdk/vnciv.mjs">vnciv.mjs ↓</a></h3>
+  <p>Use an ES module in a browser or Node.js 18+. Optionally pass an AbortSignal as the final argument.</p>
+  <pre tabindex="0"><code>import { createVNciv } from "./vnciv.mjs";
+const client = createVNciv();
+const { province } = await client.provinceGame("48");
+console.log(province.name, province.neighbors);</code></pre>
+  <h3>Python 3 · <a download href="/sdk/vnciv.py">vnciv.py ↓</a></h3>
+  <p>Save the file next to your Python script. Only the standard library is required.</p>
+  <pre tabindex="0"><code>from vnciv import VNciv
+
+client = VNciv(timeout=20)
+region = client.province_game("48")["province"]
+print(region["name"], region["neighbors"])</code></pre>
+  <h3>C# · .NET / Unity · <a download href="/sdk/VNcivClient.cs">VNcivClient.cs ↓</a></h3>
+  <p>Add the file to your .NET project or Unity Assets for native builds. Inside an async method reuse your application’s HttpClient. The result is a JSON string. For Unity WebGL, call REST with UnityWebRequest.</p>
+  <pre tabindex="0"><code>var client = new VNcivClient(http);
+string json = await client.ProvinceGameAsync("48");
+System.Console.WriteLine(json);</code></pre>
+  <p>For the full game map, call <code>gameMap()</code>, <code>game_map()</code> or <code>GameMapAsync()</code>.</p>
+</section>
+<section id="mcp"><h2>MCP</h2>
+  <p>Add a remote server using Streamable HTTP. Connect server-side for cross-origin MCP calls. Both atlas pages also support WebMCP in compatible browsers.</p>
+  <pre tabindex="0"><code>https://vnciv.orangecloud.vn/mcp</code></pre>
+  <p>After initialization call <code>tools/list</code> to discover the tools, then send this example request.</p>
+<pre tabindex="0"><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_province_game",
+    "arguments": { "code": "48" }
+  }
 }</code></pre>
-    <h2>Connect an agent</h2>
-    <p>Configure a Streamable HTTP MCP client with <code>https://vnciv.orangecloud.vn/mcp</code>. Call <code>tools/list</code> to discover its read-only tools. Use a server-side client for cross-origin MCP requests. Browsers with WebMCP support can access the same tools on either map page.</p>
-    <ul>
-      <li>Search with <code>find_provinces</code> and read <code>get_province</code> or <code>get_national_profile</code>.</li>
-      <li>Call <code>get_province_snapshot</code> with <code>{}</code> or <code>get_province_landmarks</code> with <code>{"code":"48"}</code>. Read the object in <code>result.structuredContent</code> after checking for errors.</li>
-      <li><a href="/docs/openapi.json">OpenAPI description</a></li>
-      <li><a href="/.well-known/api-catalog">API catalog</a></li>
-      <li><a href="/mcp/server-card">MCP Server Card</a></li>
-      <li><a href="/.well-known/agent-skills/index.json">Agent skills index</a></li>
-      <li><a href="/.well-known/ai-catalog.json">AI capability catalog</a></li>
-      <li><a href="/robots.txt">Content usage preferences</a></li>
-    </ul>
-  </main>
+  <p>Check <code>error</code> and <code>result.isError</code> before reading <code>result.structuredContent</code>.</p>
+</section>
+<section id="dataset"><h2>Releases and credits</h2>
+  <p>REST and MCP share one normalized VNciv dataset. Cite VNciv, the figure year and the attribution on the map. GDP and GRDP are in Vietnamese đồng. Check grdpYear and grdpEstimated. Estimates use per-capita GRDP and average population.</p>
+  <p>Statistical attribution · Nguồn: Cục Thống kê. <a href="/en/">See credits and methods in the map’s Almanac ↗</a></p>
+</section>
+</article>
+</main>
+<footer>
+  <a href="/.well-known/api-catalog">API catalog</a>
+  <a href="/mcp/server-card">MCP Server Card</a>
+  <a href="/.well-known/agent-skills/index.json">Agent skills</a>
+  <a href="/.well-known/ai-catalog.json">AI catalog</a>
+  <a href="/robots.txt">Content usage</a>
+</footer>
 </body>
 </html>

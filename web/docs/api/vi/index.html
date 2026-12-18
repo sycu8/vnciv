@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hướng dẫn tích hợp · VNciv Data Platform</title>
+  <meta name="description" content="Đưa dữ liệu 34 tỉnh, thành Việt Nam vào game, ứng dụng và trợ lý AI qua REST hoặc MCP. Dịch vụ chỉ đọc, không cần khóa API.">
+  <link rel="canonical" href="https://vnciv.orangecloud.vn/docs/api/vi/">
+  <link rel="alternate" hreflang="vi" href="https://vnciv.orangecloud.vn/docs/api/vi/">
+  <link rel="alternate" hreflang="en" href="https://vnciv.orangecloud.vn/docs/api/">
+  <link rel="icon" href="/brand/favicon.png">
+  <link rel="stylesheet" href="/docs/api/docs.css">
+  <script type="module" src="/docs/api/docs.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/brand/mark.png" width="34" height="34" alt="">VNciv Data Platform</a>
+  <nav><a class="map" href="/">Bản đồ ↗</a>
+    <a href="/docs/api/vi/" aria-current="page" lang="vi">VI</a>
+    <a href="/docs/api/" hreflang="en" lang="en">EN</a>
+  </nav>
+</header>
+<main>
+<aside><small>Nội dung</small>
+  <a href="#start">Bắt đầu</a>
+  <a href="#game">Dữ liệu game</a>
+  <a href="#api">Tra cứu API</a>
+  <a href="#sdk">SDK</a>
+  <a href="#mcp">MCP</a>
+  <a href="#dataset">Phiên bản và trích dẫn</a>
+</aside>
+<article>
+<section id="start">
+  <small>REST v1 &nbsp; / &nbsp; MCP &nbsp; / &nbsp; SDK</small>
+  <h1>Hướng dẫn tích hợp</h1>
+  <p class="lede">Đưa dữ liệu 34 tỉnh, thành Việt Nam vào game, ứng dụng và trợ lý AI qua REST hoặc MCP. Dịch vụ chỉ đọc, không cần khóa API.</p>
+  <form class="console" data-loading="Đang tải…" data-error="Chưa tải được dữ liệu. Hãy thử lại.">
+    <div class="controls">
+      <label for="province">Chọn tỉnh, thành</label>
+      <select id="province"><option value="48">48 · Đà Nẵng</option></select>
+      <button type="submit">Gọi API</button>
+    </div>
+    <div class="bar"><a href="/api/v1/provinces/48/game" id="route">GET /api/v1/provinces/48/game</a><span id="status" role="status"></span></div>
+    <pre id="response" tabindex="0" aria-label="Kết quả"></pre>
+  </form>
+  <p>Chạy lệnh sau để tải toàn bộ bản đồ game. API hỗ trợ gọi trực tiếp từ trình duyệt qua CORS.</p>
+  <pre tabindex="0"><code>curl -fsS https://vnciv.orangecloud.vn/api/v1/game-map</code></pre>
+</section>
+<section id="game"><h2>Dữ liệu game</h2>
+  <p>Đầu mỗi ván, tải <a href="/api/v1/game-map">/game-map</a> và <a href="/api/v1/provinces/snapshot">/provinces/snapshot</a>. Ghép hai bảng theo <code>code</code> khi cùng <code>revision</code>. Giữ mã ở dạng chuỗi hai chữ số, ví dụ <code>"01"</code>.</p>
+  <dl>
+    <dt><code>terrain</code></dt><dd>Số ô lục giác theo địa hình bằng phẳng, đồi, núi và đỉnh cao. Dùng để tính chi phí di chuyển. Đơn vị là ô, không quy đổi trực tiếp ra km².</dd>
+    <dt><code>neighbors</code></dt><dd>Các tỉnh có ô chung cạnh trên bản đồ game. Đây là quan hệ gần đúng cho mô phỏng, không thể dùng để xác định địa giới pháp lý.</dd>
+    <dt><code>power</code></dt><dd>Số cơ sở và tổng công suất (MW) theo thủy điện, mặt trời, gió, sinh khối, nhiệt điện than và khí. Chỉ tính các cơ sở VNciv đã ghi nhận. Danh sách trống có thể do thiếu dữ liệu.</dd>
+    <dt><code>transport.roads · transport.rail</code></dt><dd>Mã tỉnh nối trực tiếp bằng đoạn đường bộ hoặc đường sắt trên lưới game. Mỗi mã chỉ xuất hiện một lần cho từng loại đường.</dd>
+    <dt><code>transport.airports · transport.stations</code></dt><dd>Mã sân bay IATA và số ga đã gán được cho tỉnh. Sân bay có thể chưa có chuyến bay theo lịch.</dd>
+    <dt><code>transport.historicalFlightsTo</code></dt><dd>Mã tỉnh đến theo chiều bay lưu trữ đến tháng 6/2014. Không dùng để tra lịch bay hiện tại.</dd>
+  </dl>
+</section>
+<section id="api"><h2>Tra cứu API</h2>
+  <p><code>https://vnciv.orangecloud.vn/api/v1</code> · <a href="/docs/openapi.json">OpenAPI 3.1</a></p>
+  <p>Mở từng đường dẫn để xem JSON mẫu. Bên cạnh là tên công cụ MCP và đối số tương ứng. Thay 48 bằng mã tỉnh cần tra.</p>
+  <div class="route"><strong>Tìm theo tên, mã hoặc viết tắt. Bỏ q để lấy tất cả.</strong>
+    <a href="/api/v1/provinces?q=Da+Nang"><code>GET /provinces?q=Da+Nang</code></a><code>find_provinces {"query":"Da Nang"}</code>
+  </div>
+  <div class="route"><strong>Hồ sơ thống kê của một tỉnh, thành</strong>
+    <a href="/api/v1/provinces/48"><code>GET /provinces/48</code></a><code>get_province {"code":"48"}</code>
+  </div>
+  <div class="route"><strong>Dân số, diện tích (km²), mật độ, GRDP và tỉnh cũ</strong>
+    <a href="/api/v1/provinces/snapshot"><code>GET /provinces/snapshot</code></a><code>get_province_snapshot {}</code>
+  </div>
+  <div class="route"><strong>Danh thắng, tọa độ và mô tả hai ngôn ngữ</strong>
+    <a href="/api/v1/provinces/48/landmarks"><code>GET /provinces/48/landmarks</code></a><code>get_province_landmarks {"code":"48"}</code>
+  </div>
+  <div class="route"><strong>Bản đồ game của cả 34 tỉnh, thành</strong>
+    <a href="/api/v1/game-map"><code>GET /game-map</code></a><code>get_game_map {}</code>
+  </div>
+  <div class="route"><strong>Dữ liệu game của một tỉnh, thành</strong>
+    <a href="/api/v1/provinces/48/game"><code>GET /provinces/48/game</code></a><code>get_province_game {"code":"48"}</code>
+  </div>
+  <div class="route"><strong>Chỉ tiêu cả nước và GDP</strong>
+    <a href="/api/v1/national"><code>GET /national</code></a><code>get_national_profile {}</code>
+  </div>
+  <p><a href="/api/v1/status">GET /status</a> · Kiểm tra dịch vụ. Nếu gặp lỗi, đọc trường <code>error</code>. Mã 400 khi q dài hơn 100 ký tự, 404 khi sai mã hoặc đường dẫn, 405 khi sai phương thức. Thử lại sau nếu gặp 503.</p>
+</section>
+<section id="sdk"><h2>SDK</h2>
+  <p>Tải một tệp phù hợp vào dự án. Mỗi SDK hỗ trợ cả bảy thao tác trên. Ví dụ dưới đây lấy dữ liệu game của Đà Nẵng.</p>
+  <h3>JavaScript · <a download href="/sdk/vnciv.mjs">vnciv.mjs ↓</a></h3>
+  <p>Dùng mô-đun ES trên trình duyệt hoặc Node.js 18 trở lên. Có thể truyền AbortSignal ở đối số cuối.</p>
+  <pre tabindex="0"><code>import { createVNciv } from "./vnciv.mjs";
+const client = createVNciv();
+const { province } = await client.provinceGame("48");
+console.log(province.name, province.neighbors);</code></pre>
+  <h3>Python 3 · <a download href="/sdk/vnciv.py">vnciv.py ↓</a></h3>
+  <p>Đặt tệp cạnh chương trình Python. Chỉ cần thư viện chuẩn.</p>
+  <pre tabindex="0"><code>from vnciv import VNciv
+
+client = VNciv(timeout=20)
+region = client.province_game("48")["province"]
+print(region["name"], region["neighbors"])</code></pre>
+  <h3>C# · .NET / Unity · <a download href="/sdk/VNcivClient.cs">VNcivClient.cs ↓</a></h3>
+  <p>Thêm tệp vào dự án .NET hoặc Assets của Unity cho bản chạy native. Trong phương thức async, dùng lại HttpClient của ứng dụng. Kết quả là chuỗi JSON. Với Unity WebGL, gọi REST qua UnityWebRequest.</p>
+  <pre tabindex="0"><code>var client = new VNcivClient(http);
+string json = await client.ProvinceGameAsync("48");
+System.Console.WriteLine(json);</code></pre>
+  <p>Để lấy toàn bộ bản đồ, gọi <code>gameMap()</code>, <code>game_map()</code> hoặc <code>GameMapAsync()</code>.</p>
+</section>
+<section id="mcp"><h2>MCP</h2>
+  <p>Thêm máy chủ từ xa qua Streamable HTTP. Khi gọi từ tên miền khác, kết nối qua máy chủ ứng dụng. Hai trang bản đồ cũng hỗ trợ WebMCP trên trình duyệt tương thích.</p>
+  <pre tabindex="0"><code>https://vnciv.orangecloud.vn/mcp</code></pre>
+  <p>Sau khi khởi tạo, gọi <code>tools/list</code> để xem công cụ, rồi gửi yêu cầu mẫu sau.</p>
+<pre tabindex="0"><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_province_game",
+    "arguments": { "code": "48" }
+  }
+}</code></pre>
+  <p>Kiểm tra <code>error</code> và <code>result.isError</code> trước khi đọc <code>result.structuredContent</code>.</p>
+</section>
+<section id="dataset"><h2>Phiên bản và trích dẫn</h2>
+  <p>MCP và REST dùng chung bộ dữ liệu VNciv đã chuẩn hóa. Ghi rõ VNciv, năm số liệu và nguồn hiển thị trên bản đồ. GDP và GRDP tính bằng đồng Việt Nam. Kiểm tra grdpYear và grdpEstimated. GRDP ước tính dựa trên GRDP bình quân đầu người và dân số trung bình.</p>
+  <p>Nguồn thống kê · Nguồn: Cục Thống kê. <a href="/">Xem nguồn và phương pháp trên bản đồ ↗</a></p>
+</section>
+</article>
+</main>
+<footer>
+  <a href="/.well-known/api-catalog">Danh mục API</a>
+  <a href="/mcp/server-card">MCP Server Card</a>
+  <a href="/.well-known/agent-skills/index.json">Kỹ năng cho tác nhân AI</a>
+  <a href="/.well-known/ai-catalog.json">Danh mục AI</a>
+  <a href="/robots.txt">Quy định sử dụng</a>
+</footer>
+</body>
+</html>
