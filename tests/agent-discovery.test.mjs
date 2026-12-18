@@ -39,7 +39,7 @@ test("catalogs advertise implemented services and the shipped skill digest", asy
   assert.ok((await read(docs.pathname + "index.html")).includes("VNciv Data Platform"));
   const spec = await parse(description.pathname);
   assert.equal(spec.openapi, "3.1.0");
-  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/game-map", "/history", "/provinces/{code}/game", "/status"]) assert.ok(spec.paths[path].get);
+  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/game-map", "/history", "/annual", "/provinces/{code}/game", "/status"]) assert.ok(spec.paths[path].get);
 
   const index = await parse("/.well-known/agent-skills/index.json");
   assert.equal(index.$schema, "https://schemas.agentskills.io/discovery/0.2.0/schema.json");
@@ -91,7 +91,7 @@ test("MCP card and runtime agree and execute real read-only tools", async () => 
   const list = await send({ jsonrpc: "2.0", id: 2, method: "tools/list" }, headers);
   const names = (await list.json()).result.tools.map((tool) => tool.name);
   assert.deepEqual(names.sort(), [
-    "find_provinces", "get_game_map", "get_history", "get_national_profile", "get_province",
+    "find_provinces", "get_annual_series", "get_game_map", "get_history", "get_national_profile", "get_province",
     "get_province_game", "get_province_landmarks", "get_province_snapshot",
   ]);
   const call = await send({
@@ -157,6 +157,8 @@ test("public tools and REST use only the built VNciv release, including their te
     ["get_national_profile", {}, "/national"],
     ["get_history", { at: "2016" }, "/history?at=2016"],
     ["get_history", {}, "/history"],
+    ["get_annual_series", {}, "/annual"],
+    ["get_annual_series", { code: "48", from: 2016, to: 2025 }, "/annual?code=48&from=2016&to=2025"],
     ["get_game_map", {}, "/game-map"],
     ["get_province_game", { code: "48" }, "/provinces/48/game"],
   ];
@@ -252,7 +254,9 @@ test("history respects the boundary and city transition dates and separates indi
   const original = await readAt("2006");
   assert.deepEqual(original.provinces.find((p) => p.name === "Hà Tây").currentCodes, ["01"]);
   assert.equal(original.provinces.filter((p) => p.partialTransfer).length, 2);
-  assert.ok(original.annual.regions.every((p) => p.population === null && p.meanNightLight === null));
+  assert.ok(original.annual.regions.every((p) => p.meanNightLight === null));
+  assert.deepEqual(original.annual.regions.filter((p) => p.population === null).map((p) => p.code), ["01", "25"]);
+  assert.equal(original.annual.preTransfer.find((p) => p.code === "28").population, 2742400);
   assert.ok((await readAt("2016")).annual.regions.every((p) => Number.isFinite(p.meanNightLight)));
   assert.ok((await readAt("2025")).annual.regions.every((p) => p.population > 0));
   assert.equal((await readAt("2026")).annual.generationTWh, null);
@@ -304,4 +308,38 @@ test("project credentials isolate usage, survive rotation and support deletion",
   for (let i = 0; i < 8; i++) await call(register, null, project);
   assert.equal((await call(register, null, project)).status, 429);
   sqlite.close();
+});
+
+test("annual data reconciles every year on the current grid without inventing historical splits", async () => {
+  const load = async (q) => (await get("/api/v1/" + q)).json();
+  const national = await load("annual");
+  assert.equal(national.count, 21);
+  assert.equal(national.series.at(-1).population, null);
+  assert.equal(national.series.at(-1).gdpGrowthPct, null);
+  assert.equal(national.series[0].population, 83313000);
+  assert.equal(national.series[0].riceTonnes, 35849500);
+  const all = (await load("provinces")).provinces;
+  for (const province of all) {
+    const result = await load("annual?code=" + province.code);
+    assert.equal(result.series.length, 21);
+    assert.equal(result.series[19].population, (await load("provinces/" + province.code)).profile.population);
+    assert.ok(result.series.every((p) => p.mappedPowerSites >= 0));
+    assert.equal(result.series[20].retailBillionVnd, null);
+    assert.equal(result.series[0].grdpGrowthPct, null);
+  }
+  for (const point of national.series) {
+    const data = await load("history?at=" + point.year);
+    assert.deepEqual(data.annual.national, Object.fromEntries(Object.entries(point).filter(([k]) => k !== "year")));
+    if (point.year === 2026) continue;
+    const regions = [...data.annual.regions, ...data.annual.preTransfer];
+    for (const field of ["population", "riceTonnes", "fisheryTonnes", "retailBillionVnd"]) {
+      const sum = regions.reduce((n, p) => n + (p[field] ?? 0), 0);
+      assert.ok(Math.abs(sum - point[field]) <= Math.max(5, point[field] * .0001), point.year + " " + field);
+    }
+  }
+  assert.equal((await load("annual?code=48&from=2016&to=2018")).series.length, 3);
+  for (const q of ["from=2005", "to=2027", "from=2016&to=2014", "from=2e03"]) {
+    assert.equal((await get("/api/v1/annual?" + q)).status, 400);
+  }
+  assert.equal((await get("/api/v1/annual?code=28")).status, 404);
 });

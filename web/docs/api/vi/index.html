@@ -24,6 +24,7 @@
 <aside><small>Nội dung</small>
   <a href="#start">Bắt đầu</a>
   <a href="#game">Dữ liệu game</a>
+  <a href="#annual">Số liệu theo năm</a>
   <a href="#history">Lịch sử địa giới</a>
   <a href="#api">Tra cứu API</a>
   <a href="#sdk">SDK</a>
@@ -59,10 +60,17 @@
     <dt><code>transport.historicalFlightsTo</code></dt><dd>Mã tỉnh đến theo chiều bay lưu trữ đến tháng 6/2014. Không dùng để tra lịch bay hiện tại.</dd>
   </dl>
 </section>
+<section id="annual"><h2>Số liệu theo năm</h2>
+  <p>Chọn VN cho cả nước hoặc mã hai chữ số hiện tại. Khoảng năm bao gồm hai đầu, mặc định 2006–2026. Năm 2025 có số liệu sơ bộ, 2026 mới có một phần dữ liệu. Giá trị null là chưa có số liệu.</p>
+  <p>Từ 2006–2025 có dân số trung bình (người), bán lẻ và dịch vụ tiêu dùng theo giá hiện hành (tỷ đồng), lúa và thủy sản (tấn), hành khách (lượt). Giai đoạn trước 2020 cộng các tỉnh cũ theo địa bàn hiện tại. Với Hà Nội và Phú Thọ năm 2006–2007, dùng annual.preTransfer tại /history để xem riêng Hà Nội, Hà Tây, Phú Thọ, Vĩnh Phúc và Hòa Bình.</p>
+  <p>Từ 2020 có thêm dân số đô thị, tăng trưởng GRDP thực (%), GRDP bình quân (triệu đồng), sản lượng gỗ (m³), siêu thị, nước hợp vệ sinh (%), hàng hóa vận chuyển (tấn) và diện tích sàn nhà ở hoàn thành (m² đến 2024). Vận tải địa phương không tính doanh nghiệp nhà nước do Trung ương quản lý.</p>
+  <p>Cả nước có GDP danh nghĩa (tỷ đồng), tăng trưởng GDP thực (%), diện tích rừng (km²) và thuê bao băng rộng cố định trên 100 dân. Số liệu có thể thay đổi giữa các niên giám.</p>
+  <p>JavaScript <code>client.annual("48", 2016, 2025)</code> · Python <code>client.annual("48", 2016, 2025)</code> · C# <code>client.AnnualAsync("48", 2016, 2025)</code></p>
+</section>
 <section id="history"><h2>Lịch sử địa giới</h2>
   <p>Bỏ at để xem dòng thời gian. Truyền năm hoặc ngày từ 01/01/2006 đến 18/12/2026. Với năm, VNciv lấy ngày cuối cùng có dữ liệu. <a href="/api/v1/history?at=2006">2006</a> · <a href="/api/v1/history?at=2016">2016</a> · <a href="/api/v1/history?at=2026">2026</a></p>
   <p><code>provinces</code> là danh sách tại mốc đã chọn. Đối chiếu bằng currentCodes, không ghép thẳng mã cũ. partialTransfer đánh dấu trường hợp chỉ chuyển một phần địa bàn.</p>
-  <p><code>annual.regions</code> luôn theo 34 địa bàn hiện nay. Dân số có từ 2020–2025, chỉ số ánh sáng đêm trung bình theo ô từ 2014–2024. mappedPowerSites chỉ đếm cơ sở đã định vị có năm bắt đầu, trừ cơ sở đã dừng. generationTWh là sản lượng điện cả nước đến 2025. Số liệu tính cả năm, không nội suy giá trị null.</p>
+  <p><code>annual.regions</code> luôn theo 34 địa bàn hiện nay. Dân số có từ 2006–2025, chỉ số ánh sáng đêm trung bình theo ô từ 2014–2024. mappedPowerSites chỉ đếm cơ sở đã định vị có năm bắt đầu, trừ cơ sở đã dừng. generationTWh là sản lượng điện cả nước đến 2025. Số liệu tính cả năm, không nội suy giá trị null.</p>
   <p>JavaScript <code>client.history("2016")</code> · Python <code>client.history("2016")</code> · C# <code>client.HistoryAsync("2016")</code></p>
 </section>
 <section id="api"><h2>Tra cứu API</h2>
@@ -92,10 +100,14 @@
   <div class="route"><strong>Lịch sử địa giới</strong>
     <a href="/api/v1/history?at=2008-08-01"><code>GET /history?at=2008-08-01</code></a><code>get_history {"at":"2008-08-01"}</code>
   </div>
+  <div class="route"><strong>Số liệu theo năm</strong>
+    <a href="/api/v1/annual?code=48&amp;from=2016"><code>GET /annual?code=48&amp;from=2016</code></a>
+    <code>get_annual_series {"code":"48","from":2016}</code>
+  </div>
   <p><a href="/api/v1/status">GET /status</a> · Kiểm tra dịch vụ. Nếu gặp lỗi, đọc trường <code>error</code>. Mã 400 khi q dài hơn 100 ký tự, 404 khi sai mã hoặc đường dẫn, 405 khi sai phương thức. Thử lại sau nếu gặp 503.</p>
 </section>
 <section id="sdk"><h2>SDK</h2>
-  <p>Tải một tệp phù hợp vào dự án. Mỗi SDK hỗ trợ cả tám thao tác trên. Ví dụ dưới đây lấy dữ liệu game của Đà Nẵng.</p>
+  <p>Tải một tệp phù hợp vào dự án. Mỗi SDK hỗ trợ cả chín thao tác trên. Ví dụ dưới đây lấy dữ liệu game của Đà Nẵng.</p>
   <p>Trên máy chủ, truyền API key của dự án bằng <code>createVNciv(undefined, key)</code>, <code>VNciv(api_key=key)</code>, <code>new VNcivClient(http, apiKey: key)</code>. Khóa sai hoặc đã đổi trả về HTTP 401.</p>
   <h3>JavaScript · <a download href="/sdk/vnciv.mjs">vnciv.mjs ↓</a></h3>
   <p>Dùng mô-đun ES trên trình duyệt hoặc Node.js 18 trở lên. Có thể truyền AbortSignal ở đối số cuối.</p>

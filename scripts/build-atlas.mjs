@@ -1,3 +1,4 @@
+import { startYears } from "../annual.mjs";
 // Build the public VNciv release outside the static asset directory.
 import { buildHistory } from "./history.mjs";
 import { buildGameMap } from "./game-map.mjs";
@@ -89,7 +90,28 @@ for (const place of places) {
 }
 
 const [energy, timelapse] = await Promise.all([read("data/energy.json"), read("data/timelapse.json")]);
+const annual = JSON.parse(await readFile(new URL("../atlas/annual.json", import.meta.url)));
+assert.deepEqual(Object.keys(annual.regions).sort(), ["VN", ...provinces.map((p) => p.code)].sort());
+for (const [code, record] of Object.entries(annual.regions)) {
+  assert.equal(Object.keys(record).length, code === "VN" ? 16 : 13);
+  for (const [field, values] of Object.entries(record)) {
+    assert.ok(Object.hasOwn(startYears, field) && Array.isArray(values));
+    assert.equal(values.length, (field === "housingCompletedM2" ? 2025 : 2026) - startYears[field]);
+    assert.ok(values.every((v) => v === null || Number.isFinite(v)));
+  }
+  if (code !== "VN") {
+    const p = provinces.find((p) => p.code === code);
+    for (const [year, n] of Object.entries(p.profile.pop_series)) assert.equal(record.population[year - 2006], n);
+  }
+}
+for (const row of Object.values(annual.preTransfer)) {
+  assert.deepEqual(Object.keys(row).sort(), ["01", "17", "25", "26", "28"]);
+  for (const record of Object.values(row)) {
+    assert.ok(Object.entries(record).every(([key, value]) => startYears[key] === 2006 && Number.isFinite(value)));
+  }
+}
 const release = {
+  annual,
   history: buildHistory(provinces, world, energy, timelapse.nightlights),
   gameMetadata: {
     adjacency: "shared-hex-edge",

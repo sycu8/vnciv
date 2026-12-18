@@ -156,3 +156,63 @@ $("#remove").onclick = () => {
     });
   }
 };
+
+const labels = {
+  population: "Dân số (người)", urbanPopulation: "Dân số đô thị (người)", retailBillionVnd: "Bán lẻ và dịch vụ (tỷ đồng)",
+  grdpPerCapitaMillionVnd: "GRDP bình quân (triệu đồng)", grdpGrowthPct: "Tăng trưởng GRDP (%)",
+  gdpBillionVnd: "GDP (tỷ đồng)", gdpGrowthPct: "Tăng trưởng GDP (%)", gdpPerCapitaMillionVnd: "GDP bình quân (triệu đồng)",
+  riceTonnes: "Lúa (tấn)", fisheryTonnes: "Thủy sản (tấn)", woodM3: "Gỗ khai thác (m³)", forestKm2: "Diện tích rừng (km²)",
+  passengerTrips: "Vận tải hành khách (lượt)", freightTonnes: "Hàng hóa vận chuyển (tấn)",
+  housingCompletedM2: "Sàn nhà ở hoàn thành (m²)", supermarkets: "Siêu thị", safeWaterPct: "Nước hợp vệ sinh (%)",
+  fixedBroadbandPer100: "Băng rộng cố định (thuê bao/100 dân)", generationTWh: "Sản lượng điện (TWh)",
+  mappedPowerSites: "Cơ sở điện đã ghi nhận", meanNightLight: "Ánh sáng đêm trung bình theo ô",
+};
+let annual, requestNumber = 0;
+function renderAnnual() {
+  const metric = $("#metric").value;
+  const values = annual.series.map((row) => row[metric]).filter(Number.isFinite);
+  const min = Math.min(0, ...values), max = Math.max(1, ...values);
+  show("#measure", annual.name + " · " + labels[metric]);
+  $("#bars").replaceChildren(...annual.series.map((row) => {
+    const line = document.createElement("div"), bar = document.createElement("meter"), label = document.createElement("span");
+    line.textContent = row.year;
+    bar.min = min;
+    bar.max = max;
+    if (Number.isFinite(row[metric])) {
+      bar.value = row[metric];
+      label.textContent = row[metric].toLocaleString("vi-VN");
+      bar.setAttribute("aria-label", String(row.year));
+    } else {
+      bar.hidden = true;
+      label.textContent = "—";
+    }
+    line.append(bar.hidden ? document.createElement("span") : bar, label);
+    return line;
+  }));
+}
+async function loadAnnual() {
+  const n = ++requestNumber;
+  const path = "/api/v1/annual?code=" + encodeURIComponent($("#region").value);
+  $("#annualJson").href = path;
+  $("#metric").disabled = true;
+  $("#bars").replaceChildren();
+  show("#measure", "Đang tải…");
+  try {
+    const data = await (await fetch(path)).json();
+    if (requestNumber !== n) return;
+    annual = data;
+    const previous = $("#metric").value;
+    $("#metric").replaceChildren(...Object.keys(labels).filter((key) => key in data.series[0])
+      .map((key) => new Option(labels[key], key, false, key === previous)));
+    $("#metric").disabled = false;
+    renderAnnual();
+  } catch {
+    if (requestNumber === n) show("#measure", "Chưa tải được số liệu. Vui lòng chọn lại địa bàn.");
+  }
+}
+$("#region").onchange = loadAnnual;
+$("#metric").onchange = renderAnnual;
+fetch("/api/v1/provinces").then((r) => r.json()).then(({ provinces }) => {
+  for (const { code, name } of provinces) $("#region").add(new Option(name, code));
+}).catch(() => { $("#region").disabled = true; });
+loadAnnual();

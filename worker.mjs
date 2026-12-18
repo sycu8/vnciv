@@ -1,3 +1,5 @@
+import { indicators } from "./annual.mjs";
+import { serveAdmin } from "./admin/index.mjs";
 import { serveDeveloper, withProject } from "./developers.mjs";
 import dataset from "./dist/atlas.json" with { type: "json" };
 import { tools, toolPath, toolResult } from "./web/js/agent/tools.mjs";
@@ -49,6 +51,34 @@ function gameRecord(province) {
   return { code: province.code, name: province.name, ...province.game };
 }
 
+function annualPoint(code, year) {
+  const { metrics, generationTWh } = dataset.history.series[year];
+  const data = indicators(dataset.annual, code, year);
+  if (code === "VN") return {
+    ...data, generationTWh,
+    mappedPowerSites: Object.values(metrics).reduce((n, m) => n + m.mappedPowerSites, 0),
+  };
+  return { ...metrics[code], ...data };
+}
+
+function annualSeries(params) {
+  const code = params.get("code") ?? "VN";
+  if (!/^(?:VN|[0-9]{2})$/.test(code) || !Object.hasOwn(dataset.annual.regions, code)) {
+    throw new HttpError(404, "Unknown region. Use VN or a current two-digit code.");
+  }
+  const from = params.get("from") ?? "2006", to = params.get("to") ?? "2026";
+  if (![from, to].every((v) => /^[0-9]{4}$/.test(v) && v >= "2006" && v <= "2026") || from > to) {
+    throw new HttpError(400, "Use an inclusive range within 2006–2026.");
+  }
+  const series = [];
+  for (let year = Number(from); year <= Number(to); year++) {
+    series.push({ year, ...annualPoint(code, year) });
+  }
+  const name = code === "VN" ? "Việt Nam" : dataset.provinces.find((p) => p.code === code).name;
+  return { ...publication, code, name, geography: code === "VN" ? "national" : "VNciv-34",
+    through: dataset.history.through, count: series.length, series };
+}
+
 function history(date) {
   const { through, milestones, timeline, rosters, series } = dataset.history;
   if (date === null) {
@@ -61,13 +91,16 @@ function history(date) {
   }
   const event = timeline.findLast((item) => item.date <= asOf);
   const year = Number(asOf.slice(0, 4));
-  const { metrics, generationTWh } = series[year];
+  const { generationTWh } = series[year];
   const provinces = rosters[event.roster];
   return {
     ...publication, asOf, count: provinces.length, provinces,
     annual: {
       year, geography: "VNciv-34", generationTWh,
-      regions: dataset.provinces.map(({ code, name }) => ({ code, name, ...metrics[code] })),
+      national: annualPoint("VN", year),
+      regions: dataset.provinces.map(({ code, name }) => ({ code, name, ...annualPoint(code, year) })),
+      preTransfer: Object.entries(dataset.annual.preTransfer[year] ?? {}).map(([code, data]) =>
+        ({ code, name: provinces.find((p) => p.code === code).name, ...data })),
     },
   };
 }
@@ -78,6 +111,7 @@ function atlas(url) {
     name: "VNciv Data Platform",
     developers: SITE + "/developers",
     history: SITE + API + "/history",
+    annual: SITE + API + "/annual",
     gameMap: `${SITE}${API}/game-map`,
     documentation: `${SITE}/docs/api/`,
     documentationVi: `${SITE}/docs/api/vi/`,
@@ -86,6 +120,7 @@ function atlas(url) {
     national: `${SITE}${API}/national`,
     status: `${SITE}${API}/status`,
   };
+  if (path === API + "/annual") return annualSeries(url.searchParams);
   if (path === API + "/history") return history(url.searchParams.get("at"));
   if (path === API + "/status") return { status: "ok", provinces: dataset.provinces.length };
   if (path === API + "/national") {
@@ -229,6 +264,7 @@ async function serveMcp(request, url, assets, meter = {}) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return serveAdmin(request, env);
     const { ASSETS } = env;
     try {
       if (url.pathname.startsWith("/api/developers/")) return await serveDeveloper(request, env.DEVELOPERS, readMessage);

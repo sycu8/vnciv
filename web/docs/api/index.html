@@ -24,6 +24,7 @@
 <aside><small>Contents</small>
   <a href="#start">Quick start</a>
   <a href="#game">Game data</a>
+  <a href="#annual">Annual indicators</a>
   <a href="#history">Province history</a>
   <a href="#api">API reference</a>
   <a href="#sdk">SDK</a>
@@ -59,10 +60,17 @@
     <dt><code>transport.historicalFlightsTo</code></dt><dd>Destination province codes from a directional archive through June 2014. Do not use these for current schedules.</dd>
   </dl>
 </section>
+<section id="annual"><h2>Annual indicators</h2>
+  <p>Use VN for national data or a current two-digit region code. The inclusive range defaults to 2006–2026. Some 2025 figures are preliminary and 2026 is partial. Null indicates a missing value.</p>
+  <p>The 2006–2025 series covers average population, retail and consumer services (current billion VND), paddy and fishery output (tonnes) and passenger trips. Earlier units are summed to current boundaries before 2020. For Hà Nội and Phú Thọ in 2006–2007, read annual.preTransfer in /history for separate Hà Nội, Hà Tây, Phú Thọ, Vĩnh Phúc and Hòa Bình figures.</p>
+  <p>From 2020, additional fields cover urban population, real GRDP growth (%), GRDP per capita (million VND), timber (m³), supermarkets, hygienic water access (%), freight (tonnes) and completed residential floor area (m² through 2024). Provincial transport excludes centrally managed state enterprises.</p>
+  <p>National fields include nominal GDP (billion VND), real GDP growth (%), forest area (km²) and fixed broadband subscriptions per 100 people. Yearbook revisions can affect comparisons.</p>
+  <p>JavaScript <code>client.annual("48", 2016, 2025)</code> · Python <code>client.annual("48", 2016, 2025)</code> · C# <code>client.AnnualAsync("48", 2016, 2025)</code></p>
+</section>
 <section id="history"><h2>Province history</h2>
   <p>Omit at for the timeline. Supply a year or ISO date from 2006-01-01 to 2026-12-18. A year selects the last covered day. <a href="/api/v1/history?at=2006">2006</a> · <a href="/api/v1/history?at=2016">2016</a> · <a href="/api/v1/history?at=2026">2026</a></p>
   <p><code>provinces</code> lists units at that date. Use currentCodes instead of matching historical codes directly. partialTransfer marks a partial territorial transfer.</p>
-  <p><code>annual.regions</code> always uses today’s 34 regions. Population covers 2020–2025 and mean night light per hex covers 2014–2024. mappedPowerSites counts mapped sites with known start years excluding retired sites. generationTWh covers national electricity output through 2025. Metrics are annual. Missing values remain null.</p>
+  <p><code>annual.regions</code> always uses today’s 34 regions. Population covers 2006–2025 and mean night light per hex covers 2014–2024. mappedPowerSites counts mapped sites with known start years excluding retired sites. generationTWh covers national electricity output through 2025. Metrics are annual. Missing values remain null.</p>
   <p>JavaScript <code>client.history("2016")</code> · Python <code>client.history("2016")</code> · C# <code>client.HistoryAsync("2016")</code></p>
 </section>
 <section id="api"><h2>API reference</h2>
@@ -92,10 +100,14 @@
   <div class="route"><strong>Province history</strong>
     <a href="/api/v1/history?at=2008-08-01"><code>GET /history?at=2008-08-01</code></a><code>get_history {"at":"2008-08-01"}</code>
   </div>
+  <div class="route"><strong>Annual indicators</strong>
+    <a href="/api/v1/annual?code=48&amp;from=2016"><code>GET /annual?code=48&amp;from=2016</code></a>
+    <code>get_annual_series {"code":"48","from":2016}</code>
+  </div>
   <p><a href="/api/v1/status">GET /status</a> · Check availability. On failure, inspect the <code>error</code> field. HTTP 400 means q exceeds 100 characters, 404 indicates an unknown code or path and 405 an unsupported method. Retry later on 503.</p>
 </section>
 <section id="sdk"><h2>SDK</h2>
-  <p>Download one file into your project. Each client covers all eight operations. The examples fetch game data for Đà Nẵng.</p>
+  <p>Download one file into your project. Each client covers all nine operations. The examples fetch game data for Đà Nẵng.</p>
   <p>On your server, pass a project API key with <code>createVNciv(undefined, key)</code>, <code>VNciv(api_key=key)</code>, <code>new VNcivClient(http, apiKey: key)</code>. An invalid or rotated key returns HTTP 401.</p>
   <h3>JavaScript · <a download href="/sdk/vnciv.mjs">vnciv.mjs ↓</a></h3>
   <p>Use an ES module in a browser or Node.js 18+. Optionally pass an AbortSignal as the final argument.</p>
