@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nhà phát triển · VNciv Data Platform</title>
+  <meta name="description" content="Tích hợp API và MCP của VNciv, tra cứu địa giới từ năm 2006 và quản lý khóa của dự án.">
+  <link rel="canonical" href="https://vnciv.orangecloud.vn/developers">
+  <link rel="icon" href="/brand/favicon.png">
+  <link rel="stylesheet" href="/docs/api/docs.css">
+  <link rel="stylesheet" href="/docs/developers.css">
+  <script type="module" src="/docs/developers.js"></script>
+</head>
+<body>
+<header>
+  <a href="/" class="brand"><img src="/brand/mark.png" width="34" height="34" alt="">VNciv Data Platform</a>
+  <nav><a href="/docs/api/vi/">Tài liệu VI</a><a href="/docs/api/" lang="en">EN</a></nav>
+</header>
+<main>
+  <aside>
+    <small>Nhà phát triển</small>
+    <a href="#connect">Kết nối</a>
+    <a href="#history">Lịch sử địa giới</a>
+    <a href="#register">Đăng ký dự án</a>
+    <a href="#manage">Thống kê và khóa</a>
+  </aside>
+  <article>
+    <section id="connect">
+      <small>VNciv / Developers &nbsp; · &nbsp; v1.3</small>
+      <h1>Dữ liệu Việt Nam cho ứng dụng của bạn</h1>
+      <p class="lede">Tra cứu tỉnh, thành, danh thắng và bản đồ game. Bạn có thể gọi ngay REST hoặc MCP miễn phí. Đăng ký dự án để theo dõi số lượt gọi riêng.</p>
+      <div class="endpoints">
+        <div><small>REST · GET</small><code>https://vnciv.orangecloud.vn/api/v1/history</code><button data-copy>Chép URL</button></div>
+        <div><small>MCP · HTTP</small><code>https://vnciv.orangecloud.vn/mcp</code><button data-copy>Chép URL</button></div>
+      </div>
+      <div class="links"><a href="#register" class="primary">Nhận API key</a><a href="/docs/api/vi/#sdk">Tải SDK</a><a href="/docs/openapi.json">OpenAPI</a></div>
+    </section>
+    <section id="history">
+      <small>2006 – 2026</small>
+      <h2>Địa giới theo thời gian</h2>
+      <p>Chọn một mốc để xem danh sách đơn vị cấp tỉnh khi đó. Chọn tên để đối chiếu với địa bàn hiện nay.</p>
+      <div class="years"><button data-at="2006">2006</button><button data-at="2016">2016</button><button data-at="2026">2026</button></div>
+      <label for="event">Các mốc thay đổi</label>
+      <select id="event"><option value="">Chọn ngày</option></select>
+      <div class="result" aria-live="polite">
+        <strong id="summary">Đang tải…</strong>
+        <div id="places"></div>
+        <p id="equivalent"></p>
+        <a id="json" href="/api/v1/history">Xem JSON ↗</a>
+      </div>
+      <p>Các chỉ số năm nằm trong <code>annual</code>, luôn tính theo 34 địa bàn hiện nay. Giá trị <code>null</code> nghĩa là chưa có số liệu. <a href="/docs/api/vi/#history">Xem phạm vi dữ liệu</a></p>
+    </section>
+    <section id="register">
+      <h2>Đăng ký dự án</h2>
+      <p>Mỗi dự án có hai khóa riêng. Dùng API key trên máy chủ để ghi nhận lượt gọi. Cất khóa quản trị ở nơi an toàn để xem thống kê và đổi API key.</p>
+      <form id="create" autocomplete="off">
+        <label>Tên dự án hoặc tổ chức<input required minlength="2" maxlength="90" name="name" placeholder="Ví dụ, Game Địa lý Việt Nam"></label>
+        <label>Website hoặc trang giới thiệu dự án<input required type="url" maxlength="300" name="website" placeholder="https://"></label>
+        <label>Email liên hệ (tùy chọn)<input type="email" maxlength="254" name="email"></label>
+        <p>VNciv lưu thông tin đăng ký và tổng lượt gọi theo ngày để quản lý dự án. Bạn có thể xóa dự án và thống kê bằng khóa quản trị. Mỗi địa chỉ IP được đăng ký tối đa 10 lần mỗi ngày.</p>
+        <button type="submit">Tạo khóa miễn phí</button>
+      </form>
+      <p role="status" id="createStatus"></p>
+      <div id="keys" class="result" hidden>
+        <strong>Lưu khóa ngay. Bạn sẽ chỉ thấy các khóa mới một lần.</strong>
+        <div><label>API key<input readonly id="apiKey" type="password" autocomplete="off"></label><button data-copy>Chép khóa</button></div>
+        <div id="owner"><label>Khóa quản trị<input readonly id="adminKey" type="password" autocomplete="off"></label><button data-copy>Chép khóa</button></div>
+        <button id="reveal">Hiện khóa</button> <button id="clear">Đã lưu, đóng</button>
+      </div>
+      <p>Gửi API key trong tiêu đề HTTP của REST hoặc MCP. Không nhúng khóa vào trình duyệt hay bản game phát cho người chơi.</p>
+      <pre><code>Authorization: Bearer YOUR_API_KEY</code></pre>
+    </section>
+    <section id="manage">
+      <h2>Thống kê và khóa</h2>
+      <form id="login" autocomplete="off">
+        <label>Khóa quản trị<input id="secret" type="password" autocomplete="off" required placeholder="vna_…"></label>
+        <button type="submit">Xem thống kê</button>
+      </form>
+      <p role="status" id="message"></p>
+      <div id="panel" hidden>
+        <h3 id="project"></h3>
+        <p>30 ngày gần nhất, giờ Việt Nam. Chỉ tính GET của REST và các yêu cầu gọi công cụ MCP có API key. Lượt lỗi đã nằm trong tổng.</p>
+        <div id="totals"></div>
+        <table><thead><tr><th>Ngày</th><th>Kênh</th><th>Lượt gọi</th><th>Lỗi</th></tr></thead><tbody></tbody></table>
+        <div class="links"><button id="rotate">Đổi API key</button><button id="logout">Đóng</button><button id="remove">Xóa dự án</button></div>
+      </div>
+    </section>
+  </article>
+</main>
+<footer><a href="/">Bản đồ VNciv</a><a href="/docs/api/vi/">Hướng dẫn tiếng Việt</a><a href="/docs/api/">English integration guide</a></footer>
+</body>
+</html>

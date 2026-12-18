@@ -77,7 +77,7 @@ export function initHelp(w) {
     </details>
     <p class="help-foot">${esc(t("The link in the address bar always reopens this exact view."))}
       ${esc(t("Open the {almanac} for what every number means.")).replace("{almanac}", `<b>${esc(t("Almanac"))}</b>`)}</p>
-    <p class="help-foot"><a href="${IN_EN ? '/docs/api/' : '/docs/api/vi/'}">VNciv Data Platform ↗</a></p>`;
+    <p class="help-foot"><a href="${IN_EN ? '/docs/api/' : '/docs/api/vi/'}">VNciv Data Platform ↗</a> · <a href="/developers">Developers ↗</a></p>`;
 
   const close = () => {
     if (modal.hidden) return;

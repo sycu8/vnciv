@@ -38,3 +38,9 @@
 /sdk/VNcivClient.cs
   Content-Type: text/plain; charset=utf-8
   Content-Disposition: attachment; filename="VNcivClient.cs"
+
+/developers
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  X-Content-Type-Options: nosniff

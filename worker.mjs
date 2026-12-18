@@ -1,3 +1,4 @@
+import { serveDeveloper, withProject } from "./developers.mjs";
 import dataset from "./dist/atlas.json" with { type: "json" };
 import { tools, toolPath, toolResult } from "./web/js/agent/tools.mjs";
 
@@ -6,7 +7,7 @@ const CARD_ASSET = "/mcp/server-card.json";
 const API = "/api/v1";
 const MAX_MESSAGE_BYTES = 64 * 1024;
 const PUBLIC_HEADERS = { "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" };
-const API_HEADERS = { ...PUBLIC_HEADERS, "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS" };
+const API_HEADERS = { ...PUBLIC_HEADERS, Vary: "Authorization", "Access-Control-Allow-Headers": "Authorization", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS" };
 const TOOLS_CAPABILITY = { tools: { listChanged: false } };
 
 class HttpError extends Error {
@@ -48,10 +49,35 @@ function gameRecord(province) {
   return { code: province.code, name: province.name, ...province.game };
 }
 
+function history(date) {
+  const { through, milestones, timeline, rosters, series } = dataset.history;
+  if (date === null) {
+    return { ...publication, through, milestones, timeline: timeline.map(({ roster, ...entry }) => entry) };
+  }
+  const asOf = /^\d{4}$/.test(date) ? (date === through.slice(0, 4) ? through : date + "-12-31") : date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || asOf < timeline[0].date || asOf > through ||
+      !Number.isFinite(Date.parse(asOf)) || new Date(asOf).toISOString().slice(0, 10) !== asOf) {
+    throw new HttpError(400, "Use a year or ISO date between 2006-01-01 and " + through + ".");
+  }
+  const event = timeline.findLast((item) => item.date <= asOf);
+  const year = Number(asOf.slice(0, 4));
+  const { metrics, generationTWh } = series[year];
+  const provinces = rosters[event.roster];
+  return {
+    ...publication, asOf, count: provinces.length, provinces,
+    annual: {
+      year, geography: "VNciv-34", generationTWh,
+      regions: dataset.provinces.map(({ code, name }) => ({ code, name, ...metrics[code] })),
+    },
+  };
+}
+
 function atlas(url) {
   const path = url.pathname;
   if (path === API) return {
     name: "VNciv Data Platform",
+    developers: SITE + "/developers",
+    history: SITE + API + "/history",
     gameMap: `${SITE}${API}/game-map`,
     documentation: `${SITE}/docs/api/`,
     documentationVi: `${SITE}/docs/api/vi/`,
@@ -60,6 +86,7 @@ function atlas(url) {
     national: `${SITE}${API}/national`,
     status: `${SITE}${API}/status`,
   };
+  if (path === API + "/history") return history(url.searchParams.get("at"));
   if (path === API + "/status") return { status: "ok", provinces: dataset.provinces.length };
   if (path === API + "/national") {
     return {
@@ -144,7 +171,7 @@ const rpc = (id, result) => json({ jsonrpc: "2.0", id, result });
 const rpcError = (id, code, message, status = 200) => json({ jsonrpc: "2.0", id, error: { code, message } }, status);
 const remoteInfo = (card) => ({ name: card.name, version: card.version, title: card.title });
 
-async function serveMcp(request, url, assets) {
+async function serveMcp(request, url, assets, meter = {}) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return rpcError(null, -32600, "Origin not allowed.", 403);
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
@@ -183,10 +210,14 @@ async function serveMcp(request, url, assets) {
     case "ping": return rpc(id, {});
     case "tools/list": return rpc(id, { tools });
     case "tools/call": {
+      meter.count = true;
+      meter.error = true;
       const path = toolPath(message.params?.name, message.params?.arguments);
       if (!path) return rpcError(id, -32602, "Unknown tool or invalid arguments.");
       try {
-        return rpc(id, toolResult(atlas(new URL(path, url))));
+        const data = atlas(new URL(path, url));
+        meter.error = false;
+        return rpc(id, toolResult(data));
       } catch (error) {
         return rpc(id, toolResult({ error: error instanceof HttpError ? error.message : "Data unavailable." }, true));
       }
@@ -199,9 +230,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const { ASSETS } = env;
-    if (url.pathname.startsWith(API + "/") || url.pathname === API) return serveApi(request, url);
     try {
-      if (url.pathname === "/mcp") return await serveMcp(request, url, ASSETS);
+      if (url.pathname.startsWith("/api/developers/")) return await serveDeveloper(request, env.DEVELOPERS, readMessage);
+      if (url.pathname.startsWith(API + "/") || url.pathname === API) {
+        return await withProject(request, env.DEVELOPERS, () => serveApi(request, url));
+      }
+      if (url.pathname === "/mcp") {
+        return await withProject(request, env.DEVELOPERS, (meter) => serveMcp(request, url, ASSETS, meter));
+      }
       if (["/mcp/server-card", "/.well-known/mcp/server-card.json", "/.well-known/ard.json"].includes(url.pathname)) {
         if (!["GET", "HEAD"].includes(request.method)) {
           return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -218,6 +254,8 @@ export default {
       }
       return ASSETS.fetch(request);
     } catch (error) {
+      if (url.pathname.startsWith("/api/")) return json({ error: "Service temporarily unavailable." }, 503,
+        { "Cache-Control": "no-store" });
       return url.pathname === "/mcp" ? rpcError(null, -32603, "MCP temporarily unavailable.", 503)
         : json({ error: error instanceof HttpError ? error.message : "Discovery temporarily unavailable." }, 503);
     }

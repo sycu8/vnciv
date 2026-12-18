@@ -3,6 +3,9 @@
   "build": { "command": "node scripts/build-atlas.mjs" },
   "main": "worker.mjs",
   "compatibility_date": "2026-11-28",
+  "d1_databases": [
+    { "binding": "DEVELOPERS", "database_name": "vnciv-developers", "database_id": "cefd521e-4fa4-4c63-8786-0bf851da5197" }
+  ],
   "assets": {
     "directory": "./web",
     "not_found_handling": "404-page",

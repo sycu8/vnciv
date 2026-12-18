@@ -13,12 +13,15 @@ def _province_path(code):
 
 
 class VNciv:
-    def __init__(self, base="https://vnciv.orangecloud.vn/api/v1", timeout=20):
+    def __init__(self, base="https://vnciv.orangecloud.vn/api/v1", timeout=20, api_key=None):
+        self.api_key = api_key
         self.base = base.rstrip("/")
         self.timeout = timeout
 
     def _get(self, path):
-        request = Request(self.base + path, headers={"User-Agent": "VNciv-Python/1.2", "Accept": "application/json"})
+        request = Request(self.base + path, headers={"User-Agent": "VNciv-Python/1.3", "Accept": "application/json"})
+        if self.api_key:
+            request.add_unredirected_header("Authorization", "Bearer " + self.api_key)
         with urlopen(request, timeout=self.timeout) as response:
             return json.load(response)
 
@@ -33,6 +36,9 @@ class VNciv:
 
     def landmarks(self, code):
         return self._get(_province_path(code) + "/landmarks")
+
+    def history(self, at=None):
+        return self._get("/history" if at is None else "/history?" + urlencode({"at": at}))
 
     def national(self):
         return self._get("/national")

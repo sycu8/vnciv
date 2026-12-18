@@ -24,6 +24,7 @@
 <aside><small>Nội dung</small>
   <a href="#start">Bắt đầu</a>
   <a href="#game">Dữ liệu game</a>
+  <a href="#history">Lịch sử địa giới</a>
   <a href="#api">Tra cứu API</a>
   <a href="#sdk">SDK</a>
   <a href="#mcp">MCP</a>
@@ -34,6 +35,7 @@
   <small>REST v1 &nbsp; / &nbsp; MCP &nbsp; / &nbsp; SDK</small>
   <h1>Hướng dẫn tích hợp</h1>
   <p class="lede">Đưa dữ liệu 34 tỉnh, thành Việt Nam vào game, ứng dụng và trợ lý AI qua REST hoặc MCP. Dịch vụ chỉ đọc, không cần khóa API.</p>
+  <p><a href="/developers">Đăng ký dự án và xem thống kê ↗</a> · Tùy chọn cho máy chủ <code>Authorization: Bearer YOUR_API_KEY</code>. Dùng cho REST GET và MCP tools/call. Giữ kín khóa quản trị, không đưa khóa vào ứng dụng phát hành.</p>
   <form class="console" data-loading="Đang tải…" data-error="Chưa tải được dữ liệu. Hãy thử lại.">
     <div class="controls">
       <label for="province">Chọn tỉnh, thành</label>
@@ -56,6 +58,12 @@
     <dt><code>transport.airports · transport.stations</code></dt><dd>Mã sân bay IATA và số ga đã gán được cho tỉnh. Sân bay có thể chưa có chuyến bay theo lịch.</dd>
     <dt><code>transport.historicalFlightsTo</code></dt><dd>Mã tỉnh đến theo chiều bay lưu trữ đến tháng 6/2014. Không dùng để tra lịch bay hiện tại.</dd>
   </dl>
+</section>
+<section id="history"><h2>Lịch sử địa giới</h2>
+  <p>Bỏ at để xem dòng thời gian. Truyền năm hoặc ngày từ 01/01/2006 đến 18/12/2026. Với năm, VNciv lấy ngày cuối cùng có dữ liệu. <a href="/api/v1/history?at=2006">2006</a> · <a href="/api/v1/history?at=2016">2016</a> · <a href="/api/v1/history?at=2026">2026</a></p>
+  <p><code>provinces</code> là danh sách tại mốc đã chọn. Đối chiếu bằng currentCodes, không ghép thẳng mã cũ. partialTransfer đánh dấu trường hợp chỉ chuyển một phần địa bàn.</p>
+  <p><code>annual.regions</code> luôn theo 34 địa bàn hiện nay. Dân số có từ 2020–2025, chỉ số ánh sáng đêm trung bình theo ô từ 2014–2024. mappedPowerSites chỉ đếm cơ sở đã định vị có năm bắt đầu, trừ cơ sở đã dừng. generationTWh là sản lượng điện cả nước đến 2025. Số liệu tính cả năm, không nội suy giá trị null.</p>
+  <p>JavaScript <code>client.history("2016")</code> · Python <code>client.history("2016")</code> · C# <code>client.HistoryAsync("2016")</code></p>
 </section>
 <section id="api"><h2>Tra cứu API</h2>
   <p><code>https://vnciv.orangecloud.vn/api/v1</code> · <a href="/docs/openapi.json">OpenAPI 3.1</a></p>
@@ -81,10 +89,14 @@
   <div class="route"><strong>Chỉ tiêu cả nước và GDP</strong>
     <a href="/api/v1/national"><code>GET /national</code></a><code>get_national_profile {}</code>
   </div>
+  <div class="route"><strong>Lịch sử địa giới</strong>
+    <a href="/api/v1/history?at=2008-08-01"><code>GET /history?at=2008-08-01</code></a><code>get_history {"at":"2008-08-01"}</code>
+  </div>
   <p><a href="/api/v1/status">GET /status</a> · Kiểm tra dịch vụ. Nếu gặp lỗi, đọc trường <code>error</code>. Mã 400 khi q dài hơn 100 ký tự, 404 khi sai mã hoặc đường dẫn, 405 khi sai phương thức. Thử lại sau nếu gặp 503.</p>
 </section>
 <section id="sdk"><h2>SDK</h2>
-  <p>Tải một tệp phù hợp vào dự án. Mỗi SDK hỗ trợ cả bảy thao tác trên. Ví dụ dưới đây lấy dữ liệu game của Đà Nẵng.</p>
+  <p>Tải một tệp phù hợp vào dự án. Mỗi SDK hỗ trợ cả tám thao tác trên. Ví dụ dưới đây lấy dữ liệu game của Đà Nẵng.</p>
+  <p>Trên máy chủ, truyền API key của dự án bằng <code>createVNciv(undefined, key)</code>, <code>VNciv(api_key=key)</code>, <code>new VNcivClient(http, apiKey: key)</code>. Khóa sai hoặc đã đổi trả về HTTP 401.</p>
   <h3>JavaScript · <a download href="/sdk/vnciv.mjs">vnciv.mjs ↓</a></h3>
   <p>Dùng mô-đun ES trên trình duyệt hoặc Node.js 18 trở lên. Có thể truyền AbortSignal ở đối số cuối.</p>
   <pre tabindex="0"><code>import { createVNciv } from "./vnciv.mjs";
