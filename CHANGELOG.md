@@ -2,6 +2,13 @@
 
 Ghi lại các thay đổi của bản đồ, các mốc dữ liệu và ảnh chụp từ giao diện. [Giới thiệu VNciv](README.md) · [Mở bản đồ công khai](https://vnciv.orangecloud.vn/)
 
+## 18/12/2026 · VNciv Data Platform v1.4.0
+
+- **Số liệu theo năm.** [Cổng nhà phát triển](https://vnciv.orangecloud.vn/developers#annual) cho phép so sánh các năm từ 2006 đến 2026. Truy vấn cả nước hoặc một trong 34 địa bàn hiện nay qua `GET /api/v1/annual` và `get_annual_series`.
+- **Phạm vi dữ liệu.** Mỗi chỉ tiêu có khoảng năm riêng. Số liệu năm 2025 còn sơ bộ, năm 2026 mới có một phần. Giá trị thiếu được giữ là `null`. Với Hà Nội và Phú Thọ năm 2006–2007, xem các địa bàn cũ trong `annual.preTransfer` của API lịch sử. [Phương pháp tổng hợp](atlas/README.md)
+- **Quản trị.** Cloudflare Access bảo vệ `/admin` và các đường dẫn con. Báo cáo chỉ đọc thống kê lượt gọi REST, MCP và lỗi theo dự án trong 1, 7 hoặc 30 ngày. Các truy vấn công khai vẫn dùng được khi không có khóa.
+- **Tích hợp.** Cập nhật [SDK JavaScript, Python và C#](web/sdk/), [OpenAPI](web/docs/openapi.json), [hướng dẫn tiếng Việt](https://vnciv.orangecloud.vn/docs/api/vi/) và [hướng dẫn tiếng Anh](https://vnciv.orangecloud.vn/docs/api/).
+
 <a name="ban-xem-truoc-do-thi-va-duong-vanh-dai"></a>
 
 ## 01/12/2026 · Bản xem trước đô thị và đường vành đai
