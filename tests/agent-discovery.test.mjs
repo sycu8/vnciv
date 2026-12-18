@@ -39,7 +39,7 @@ test("catalogs advertise implemented services and the shipped skill digest", asy
   assert.ok((await read(docs.pathname + "index.html")).includes("VNciv Data Platform"));
   const spec = await parse(description.pathname);
   assert.equal(spec.openapi, "3.1.0");
-  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/game-map", "/provinces/{code}/game", "/status"]) assert.ok(spec.paths[path].get);
+  for (const path of ["/provinces", "/provinces/{code}", "/provinces/snapshot", "/provinces/{code}/landmarks", "/national", "/game-map", "/history", "/provinces/{code}/game", "/status"]) assert.ok(spec.paths[path].get);
 
   const index = await parse("/.well-known/agent-skills/index.json");
   assert.equal(index.$schema, "https://schemas.agentskills.io/discovery/0.2.0/schema.json");
@@ -91,7 +91,7 @@ test("MCP card and runtime agree and execute real read-only tools", async () => 
   const list = await send({ jsonrpc: "2.0", id: 2, method: "tools/list" }, headers);
   const names = (await list.json()).result.tools.map((tool) => tool.name);
   assert.deepEqual(names.sort(), [
-    "find_provinces", "get_game_map", "get_national_profile", "get_province",
+    "find_provinces", "get_game_map", "get_history", "get_national_profile", "get_province",
     "get_province_game", "get_province_landmarks", "get_province_snapshot",
   ]);
   const call = await send({
@@ -155,6 +155,8 @@ test("public tools and REST use only the built VNciv release, including their te
     ["get_province", { code: "01" }, "/provinces/01"],
     ["get_province_landmarks", { code: "01" }, "/provinces/01/landmarks"],
     ["get_national_profile", {}, "/national"],
+    ["get_history", { at: "2016" }, "/history?at=2016"],
+    ["get_history", {}, "/history"],
     ["get_game_map", {}, "/game-map"],
     ["get_province_game", { code: "48" }, "/provinces/48/game"],
   ];
@@ -230,4 +232,76 @@ test("both integration guides link every tool and client", async () => {
       assert.ok((await read("/sdk/" + file)).length);
     }
   }
+});
+
+test("history respects the boundary and city transition dates and separates indicator geography", async () => {
+  const readAt = async (at) => (await get("/api/v1/history?at=" + at)).json();
+  for (const [at, count, cities] of [
+    ["2006", 64, 5], ["2008-07-31", 64, 5], ["2008-08-01", 63, 5], ["2016", 63, 5],
+    ["2024-12-31", 63, 5], ["2025-01-01", 63, 6], ["2025-06-11", 63, 6], ["2025-06-12", 34, 6],
+    ["2026-04-29", 34, 6], ["2026-04-30", 34, 7], ["2026-08-31", 34, 7], ["2026-09-01", 34, 8],
+    ["2026-09-19", 34, 8], ["2026-09-20", 34, 9], ["2026", 34, 9],
+  ]) {
+    const data = await readAt(at);
+    assert.equal(data.count, count);
+    assert.equal(data.provinces.filter((p) => p.type === "city").length, cities);
+    const regions = new Set(data.annual.regions.map((r) => r.code));
+    assert.equal(regions.size, 34);
+    assert.ok(data.provinces.every((p) => p.currentCodes.every((code) => regions.has(code))));
+  }
+  const original = await readAt("2006");
+  assert.deepEqual(original.provinces.find((p) => p.name === "Hà Tây").currentCodes, ["01"]);
+  assert.equal(original.provinces.filter((p) => p.partialTransfer).length, 2);
+  assert.ok(original.annual.regions.every((p) => p.population === null && p.meanNightLight === null));
+  assert.ok((await readAt("2016")).annual.regions.every((p) => Number.isFinite(p.meanNightLight)));
+  assert.ok((await readAt("2025")).annual.regions.every((p) => p.population > 0));
+  assert.equal((await readAt("2026")).annual.generationTWh, null);
+  for (const bad of ["2005", "2027", "2026-12-19", "2025-02-29", "2018-13-25", ""]) {
+    assert.equal((await get("/api/v1/history?at=" + bad)).status, 400);
+  }
+});
+
+test("project credentials isolate usage, survive rotation and support deletion", async () => {
+  const { fixture } = await import("./d1-fixture.mjs");
+  const { db, sqlite } = fixture();
+  const call = (path, key, body, extra) => worker.fetch(new Request(site + path, {
+    headers: { "Content-Type": "application/json", ...(key && { Authorization: "Bearer " + key }), ...extra },
+    method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined,
+  }), { ...env, DEVELOPERS: db });
+  const register = "/api/developers/register", usage = "/api/developers/usage";
+  const project = { name: "My project", website: "https://example.org/demo" };
+  assert.equal((await call(register, null, project, { Origin: "https://example.org" })).status, 403);
+  assert.equal((await call(register, null, { ...project, website: "file:///tmp" })).status, 400);
+  const r = await call(register, null, project);
+  assert.equal(r.status, 201);
+  assert.match(r.headers.get("Cache-Control"), /no-store/);
+  const { adminKey, apiKey } = await r.json();
+  const other = await (await call(register, null, project)).json();
+  assert.doesNotMatch(JSON.stringify(sqlite.prepare("SELECT * FROM projects").all()), /vn[ak]_/);
+  const path = "/api/v1/history?at=2016";
+  const keyed = await call(path, apiKey);
+  assert.match((await call(path)).headers.get("Vary"), /Authorization/);
+  assert.match(keyed.headers.get("Cache-Control"), /no-store/);
+  assert.deepEqual(await keyed.json(), await (await call(path)).json());
+  assert.equal((await call(path, adminKey)).status, 401);
+  assert.equal((await call(usage, apiKey)).status, 401);
+  assert.equal((await call(usage + "?key=bad", adminKey)).status, 400);
+  await call("/api/v1/history?at=2027", apiKey);
+  for (const method of ["tools/list", "tools/call"]) {
+    await call("/mcp", apiKey, { jsonrpc: "2.0", id: 1, method, params: { name: "get_history" } });
+  }
+  await call("/mcp", apiKey, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "unknown" } });
+  const stats = await (await call(usage, adminKey)).json();
+  assert.deepEqual(stats.usage.map((p) => [p.channel, p.calls, p.errors]), [["MCP", 2, 1], ["REST", 2, 1]]);
+  assert.deepEqual((await (await call(usage, other.adminKey)).json()).usage, []);
+  const next = await (await call("/api/developers/rotate", adminKey, {})).json();
+  assert.equal((await call(path, apiKey)).status, 401);
+  assert.equal((await call(path, next.apiKey)).status, 200);
+  assert.equal((await call("/api/developers/delete", adminKey, {})).status, 200);
+  assert.equal((await call(path, next.apiKey)).status, 401);
+  assert.equal((await call(usage, adminKey)).status, 401);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM usage_daily").get().n, 0);
+  for (let i = 0; i < 8; i++) await call(register, null, project);
+  assert.equal((await call(register, null, project)).status, 429);
+  sqlite.close();
 });

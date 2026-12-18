@@ -1,4 +1,5 @@
 // Build the public VNciv release outside the static asset directory.
+import { buildHistory } from "./history.mjs";
 import { buildGameMap } from "./game-map.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -87,7 +88,9 @@ for (const place of places) {
   assert.ok(Number.isFinite(place.longitude) && Math.abs(place.longitude) <= 180);
 }
 
+const [energy, timelapse] = await Promise.all([read("data/energy.json"), read("data/timelapse.json")]);
 const release = {
+  history: buildHistory(provinces, world, energy, timelapse.nightlights),
   gameMetadata: {
     adjacency: "shared-hex-edge",
     terrainUnit: "hexes",

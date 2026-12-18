@@ -37,6 +37,15 @@ export const tools = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "get_history",
+    description: "VNciv timeline since 2006. Supply at as YYYY or YYYY-MM-DD for the administrative roster and separate annual indicators on today’s 34-region grid. Missing metrics are null.",
+    inputSchema: {
+      type: "object", properties: { at: { type: "string", pattern: "^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$" } },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "get_game_map",
     description: "Get all 34 VNciv game regions with terrain hex counts, shared-edge neighbors, mapped power capacity and transport. Edges are approximate. Flights are historical.",
     inputSchema: noArguments,
@@ -65,6 +74,13 @@ export function toolPath(name, args = {}) {
     return "/api/v1/provinces" + (args.query ? "?" + new URLSearchParams({ q: args.query }) : "");
   }
   if (name === "get_province_snapshot" && keys.length === 0) return "/api/v1/provinces/snapshot";
+  if (name === "get_history") {
+    if (!keys.length) return "/api/v1/history";
+    if (keys.length === 1 && typeof args.at === "string" && /^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$/.test(args.at)) {
+      return "/api/v1/history?at=" + args.at;
+    }
+    return null;
+  }
   if (name === "get_game_map" && keys.length === 0) return "/api/v1/game-map";
   if (["get_province", "get_province_landmarks", "get_province_game"].includes(name)) {
     if (keys.length !== 1 || typeof args.code !== "string" || !/^[0-9]{2}$/.test(args.code)) return null;

@@ -6,9 +6,10 @@ function provincePath(code) {
   return "/provinces/" + code;
 }
 
-export function createVNciv(base = "https://vnciv.orangecloud.vn/api/v1") {
+export function createVNciv(base = "https://vnciv.orangecloud.vn/api/v1", apiKey = "") {
   async function get(path, signal) {
-    const response = await fetch(base.replace(/\/$/, "") + path, { signal });
+    const headers = apiKey ? { Authorization: "Bearer " + apiKey } : {};
+    const response = await fetch(base.replace(/\/$/, "") + path, { signal, headers, redirect: "error" });
     if (!response.ok) throw new Error("VNciv HTTP " + response.status);
     return response.json();
   }
@@ -17,6 +18,7 @@ export function createVNciv(base = "https://vnciv.orangecloud.vn/api/v1") {
     province: (code, signal) => get(provincePath(code), signal),
     snapshot: (signal) => get("/provinces/snapshot", signal),
     landmarks: (code, signal) => get(provincePath(code) + "/landmarks", signal),
+    history: (at, signal) => get("/history" + (at == null ? "" : "?" + new URLSearchParams({ at })), signal),
     national: (signal) => get("/national", signal),
     gameMap: (signal) => get("/game-map", signal),
     provinceGame: (code, signal) => get(provincePath(code) + "/game", signal),

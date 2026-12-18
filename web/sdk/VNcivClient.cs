@@ -8,11 +8,13 @@ public sealed class VNcivClient
 {
     private readonly HttpClient http;
     private readonly string root;
+    private readonly string key;
 
-    public VNcivClient(HttpClient http, string baseUrl = "https://vnciv.orangecloud.vn/api/v1")
+    public VNcivClient(HttpClient http, string baseUrl = "https://vnciv.orangecloud.vn/api/v1", string apiKey = null)
     {
         if (http == null) throw new ArgumentNullException(nameof(http));
         this.http = http;
+        key = apiKey;
         root = baseUrl.TrimEnd('/');
     }
 
@@ -25,10 +27,15 @@ public sealed class VNcivClient
 
     private async Task<string> Get(string path, CancellationToken token)
     {
-        using (var response = await http.GetAsync(root + path, token).ConfigureAwait(false))
+        using (var request = new HttpRequestMessage(HttpMethod.Get, root + path))
         {
-            response.EnsureSuccessStatusCode();
-            return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(key))
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+            using (var response = await http.SendAsync(request, token).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            }
         }
     }
 
@@ -40,6 +47,8 @@ public sealed class VNcivClient
         => Get("/provinces/snapshot", token);
     public Task<string> LandmarksAsync(string code, CancellationToken token = default(CancellationToken))
         => Get(ProvincePath(code) + "/landmarks", token);
+    public Task<string> HistoryAsync(string at = null, CancellationToken token = default(CancellationToken))
+        => Get(at == null ? "/history" : "/history?at=" + Uri.EscapeDataString(at), token);
     public Task<string> NationalAsync(CancellationToken token = default(CancellationToken))
         => Get("/national", token);
     public Task<string> GameMapAsync(CancellationToken token = default(CancellationToken))
