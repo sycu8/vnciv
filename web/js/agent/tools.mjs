@@ -37,6 +37,18 @@ export const tools = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "get_game_map",
+    description: "Get all 34 VNciv game regions with terrain hex counts, shared-edge neighbors, mapped power capacity and transport. Edges are approximate. Flights are historical.",
+    inputSchema: noArguments,
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "get_province_game",
+    description: "Get game terrain, hex adjacency, mapped power sites and transport for one province. Use find_provinces for its code. Flights are historical.",
+    inputSchema: provinceCode,
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "get_national_profile",
     description: "Read Vietnam's national indicators, GDP breakdown and the published data vintage.",
     inputSchema: noArguments,
@@ -53,9 +65,11 @@ export function toolPath(name, args = {}) {
     return "/api/v1/provinces" + (args.query ? "?" + new URLSearchParams({ q: args.query }) : "");
   }
   if (name === "get_province_snapshot" && keys.length === 0) return "/api/v1/provinces/snapshot";
-  if (name === "get_province" || name === "get_province_landmarks") {
+  if (name === "get_game_map" && keys.length === 0) return "/api/v1/game-map";
+  if (["get_province", "get_province_landmarks", "get_province_game"].includes(name)) {
     if (keys.length !== 1 || typeof args.code !== "string" || !/^[0-9]{2}$/.test(args.code)) return null;
     const path = `/api/v1/provinces/${args.code}`;
+    if (name === "get_province_game") return path + "/game";
     return name === "get_province" ? path : path + "/landmarks";
   }
   return name === "get_national_profile" && keys.length === 0 ? "/api/v1/national" : null;

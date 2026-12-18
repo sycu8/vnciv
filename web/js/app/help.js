@@ -1,6 +1,6 @@
 // Step-by-step map guide and keyboard reference.
 import { icon } from "../ui/icon.js";
-import { t } from "../i18n.js";
+import { IN_EN, t } from "../i18n.js";
 import { esc } from "../format.js";
 import { FIELD_STYLES, FOREST_STYLES, LOWLAND_STYLES } from "../terrain.js";
 
@@ -76,7 +76,8 @@ export function initHelp(w) {
       </section>`).join("")}</div>
     </details>
     <p class="help-foot">${esc(t("The link in the address bar always reopens this exact view."))}
-      ${esc(t("Open the {almanac} for what every number means.")).replace("{almanac}", `<b>${esc(t("Almanac"))}</b>`)}</p>`;
+      ${esc(t("Open the {almanac} for what every number means.")).replace("{almanac}", `<b>${esc(t("Almanac"))}</b>`)}</p>
+    <p class="help-foot"><a href="${IN_EN ? '/docs/api/' : '/docs/api/vi/'}">VNciv Data Platform ↗</a></p>`;
 
   const close = () => {
     if (modal.hidden) return;

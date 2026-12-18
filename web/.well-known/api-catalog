@@ -3,7 +3,8 @@
     {
       "anchor": "https://vnciv.orangecloud.vn/api/v1",
       "service-desc": [{"href": "https://vnciv.orangecloud.vn/docs/openapi.json", "type": "application/vnd.oai.openapi+json"}],
-      "service-doc": [{"href": "https://vnciv.orangecloud.vn/docs/api/", "type": "text/html"}],
+      "service-doc": [{"href": "https://vnciv.orangecloud.vn/docs/api/", "type": "text/html", "hreflang": ["en"]},
+                      {"href": "https://vnciv.orangecloud.vn/docs/api/vi/", "type": "text/html", "hreflang": ["vi"]}],
       "status": [{"href": "https://vnciv.orangecloud.vn/api/v1/status", "type": "application/json"}]
     }
   ]

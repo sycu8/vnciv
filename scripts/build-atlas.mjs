@@ -1,4 +1,5 @@
 // Build the public VNciv release outside the static asset directory.
+import { buildGameMap } from "./game-map.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
@@ -8,6 +9,13 @@ const [states, counties, nation, national, catalog, vi] = await Promise.all([
   read("data/states.json"), read("data/counties.json"), read("data/nation.json"),
   read("data/national-indicators.json"), read("data/landmarks.json"), read("i18n/vi.json"),
 ]);
+
+const [world, infrastructure, resources, hubs, flights] = await Promise.all([
+  read("data/world.json"), read("data/infrastructure.json"), read("data/resources.json"),
+  read("data/transport-hubs.json"), read("data/transport-air-history.json"),
+]);
+const game = buildGameMap(world, infrastructure, resources, hubs, flights);
+assert.match(flights.through, /^\d{4}-\d{2}$/);
 
 // Only explicitly selected scalar values may enter the release.
 function numbers(record, keys) {
@@ -47,10 +55,12 @@ const oldCode = counties.columns.indexOf("geoid");
 const oldName = counties.columns.indexOf("name");
 const formerNames = new Map(counties.rows.map((row) => [row[oldCode], row[oldName]]));
 const provinces = states.map((state) => {
+  assert.ok(game.has(state.fips));
   assert.match(state.fips, /^\d{2}$/);
   assert.ok(["province", "city"].includes(state.type));
   return {
     code: state.fips, abbreviation: text(state.abbr), name: text(state.name), type: state.type,
+    game: game.get(state.fips),
     formerProvinces: state.former.map((code) => ({ code, name: text(formerNames.get(code)) })),
     profile: {
       ...stats(state),
@@ -78,6 +88,13 @@ for (const place of places) {
 }
 
 const release = {
+  gameMetadata: {
+    adjacency: "shared-hex-edge",
+    terrainUnit: "hexes",
+    powerCoverage: "mapped-sites",
+    transportCoverage: "mapped-connections",
+    flightsThrough: flights.through,
+  },
   populationYear: numbers(nation.years, ["population"]).population,
   provinces,
   national: {

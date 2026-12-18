@@ -44,11 +44,17 @@ function provinceSnapshot() {
   return { ...publication, populationYear: dataset.populationYear, count: provinces.length, provinces };
 }
 
+function gameRecord(province) {
+  return { code: province.code, name: province.name, ...province.game };
+}
+
 function atlas(url) {
   const path = url.pathname;
   if (path === API) return {
-    name: "VNciv public atlas",
+    name: "VNciv Data Platform",
+    gameMap: `${SITE}${API}/game-map`,
     documentation: `${SITE}/docs/api/`,
+    documentationVi: `${SITE}/docs/api/vi/`,
     provinces: `${SITE}${API}/provinces`,
     snapshot: `${SITE}${API}/provinces/snapshot`,
     national: `${SITE}${API}/national`,
@@ -61,6 +67,9 @@ function atlas(url) {
       vintage: `VNciv ${dataset.national.year}`, mapUrl: `${SITE}/#pedia=Country%20overview`,
     };
   }
+  if (path === API + "/game-map") {
+    return { ...publication, ...dataset.gameMetadata, count: dataset.provinces.length, provinces: dataset.provinces.map(gameRecord) };
+  }
   if (path === API + "/provinces/snapshot") return provinceSnapshot();
   if (path === API + "/provinces") {
     const q = url.searchParams.get("q") ?? "";
@@ -72,12 +81,13 @@ function atlas(url) {
       (state.code === "79" && ["tphcm", "hcmc", "hcm", "saigon"].includes(compact))).map(summary);
     return { ...publication, count: provinces.length, provinces };
   }
-  const match = /^\/api\/v1\/provinces\/([0-9]{2})(\/landmarks)?$/.exec(path);
+  const match = /^\/api\/v1\/provinces\/([0-9]{2})(\/landmarks|\/game)?$/.exec(path);
   if (match) {
-    const [, code, landmarks] = match;
+    const [, code, section] = match;
     const province = dataset.provinces.find((state) => state.code === code);
     if (!province) throw new HttpError(404, "Province code not found.");
-    if (landmarks) {
+    if (section === "/game") return { ...publication, ...dataset.gameMetadata, province: gameRecord(province) };
+    if (section === "/landmarks") {
       return {
         ...publication, province: summary(province), count: province.landmarks.length, landmarks: province.landmarks,
       };

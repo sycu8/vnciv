@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "VNciv public atlas API",
-    "version": "1.1.0",
+    "title": "VNciv Data Platform",
+    "version": "1.2.0",
     "description": "VNciv data release. Data responses carry a dataset label and a revision shared by MCP and REST."
   },
   "servers": [{"url": "https://vnciv.orangecloud.vn/api/v1"}],
@@ -39,7 +39,7 @@
         "parameters": [{"name": "code", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[0-9]{2}$"}}],
         "responses": {
           "200": {
-            "description": "Province with its published statistical profile and bibliography.",
+            "description": "Province with its published statistical profile and VNciv release link.",
             "content": {"application/json": {"schema": {"allOf": [
               {"$ref": "#/components/schemas/Province"},
               {"type": "object", "required": ["profile", "sourcesUrl"], "properties": {
@@ -88,6 +88,61 @@
         }
       }
     },
+    "/game-map": {
+      "get": {
+        "operationId": "getGameMap",
+        "summary": "Game terrain, approximate hex neighbors, mapped power and transport for all 34 provinces",
+        "responses": {
+          "200": {
+            "description": "Game simulation only. Coverage is partial and flight destinations are historical.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/GameMetadata"},
+                    {
+                      "type": "object",
+                      "required": ["count", "provinces"],
+                      "properties": {
+                        "count": {"type": "integer", "minimum": 0},
+                        "provinces": {"type": "array", "items": {"$ref": "#/components/schemas/GameProvince"}}
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/provinces/{code}/game": {
+      "get": {
+        "operationId": "getProvinceGame",
+        "summary": "Game terrain, approximate hex neighbors, mapped power and transport for one province",
+        "parameters": [{"name": "code", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[0-9]{2}$"}}],
+        "responses": {
+          "200": {
+            "description": "Game simulation only. Coverage is partial and flight destinations are historical.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/GameMetadata"},
+                    {
+                      "type": "object",
+                      "required": ["province"],
+                      "properties": {"province": {"$ref": "#/components/schemas/GameProvince"}}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
     "/national": {
       "get": {
         "operationId": "getNationalProfile",
@@ -122,6 +177,71 @@
   },
   "components": {
     "schemas": {
+      "GameMetadata": {
+        "type": "object",
+        "required": [
+          "dataset",
+          "revision",
+          "sourcesUrl",
+          "adjacency",
+          "terrainUnit",
+          "powerCoverage",
+          "transportCoverage",
+          "flightsThrough"
+        ],
+        "properties": {
+          "dataset": {"const": "VNciv"},
+          "revision": {"type": "string"},
+          "sourcesUrl": {"type": "string", "format": "uri"},
+          "adjacency": {"const": "shared-hex-edge"},
+          "terrainUnit": {"const": "hexes"},
+          "powerCoverage": {"const": "mapped-sites"},
+          "transportCoverage": {"const": "mapped-connections"},
+          "flightsThrough": {"type": "string"}
+        }
+      },
+      "GameProvince": {
+        "type": "object",
+        "required": ["code", "name", "terrain", "neighbors", "power", "transport"],
+        "properties": {
+          "code": {"type": "string", "pattern": "^[0-9]{2}$"},
+          "name": {"type": "string"},
+          "terrain": {
+            "type": "object",
+            "required": ["flat", "hills", "mountains", "peaks"],
+            "properties": {
+              "flat": {"type": "integer", "minimum": 0},
+              "hills": {"type": "integer", "minimum": 0},
+              "mountains": {"type": "integer", "minimum": 0},
+              "peaks": {"type": "integer", "minimum": 0}
+            }
+          },
+          "neighbors": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{2}$"}, "uniqueItems": true},
+          "power": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "sites", "capacityMW"],
+              "properties": {
+                "type": {"enum": ["hydro", "solar", "wind", "biomass", "coal_plant", "gas_plant"]},
+                "sites": {"type": "integer", "minimum": 0},
+                "capacityMW": {"type": "number", "minimum": 0}
+              }
+            }
+          },
+          "transport": {
+            "type": "object",
+            "required": ["roads", "rail", "airports", "stations", "historicalFlightsTo"],
+            "properties": {
+              "roads": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{2}$"}, "uniqueItems": true},
+              "rail": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{2}$"}, "uniqueItems": true},
+              "airports": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]{3}$"}},
+              "stations": {"type": "integer", "minimum": 0},
+              "historicalFlightsTo": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{2}$"}, "uniqueItems": true}
+            }
+          }
+        }
+      },
       "ProvinceStats": {
         "allOf": [
           {"$ref": "#/components/schemas/Province"},
