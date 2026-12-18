@@ -45,6 +45,10 @@ VNciv is a bilingual strategy-style atlas for exploring Vietnam’s provinces, l
 
 ## VNciv Data Platform
 
+**v1.4.0** · [Số liệu theo năm](https://vnciv.orangecloud.vn/developers#annual) · [OpenAPI](web/docs/openapi.json) · [MCP](web/mcp/server-card.json)
+
+Tra cứu 34 tỉnh, thành và 128 địa danh qua REST hoặc 9 công cụ MCP. Dùng `get_annual_series` để xem một địa bàn theo thời gian, hoặc `get_history` để so sánh nhiều địa bàn trong cùng năm.
+
 [Hướng dẫn tích hợp tiếng Việt](https://vnciv.orangecloud.vn/docs/api/vi/) · [English integration guide](https://vnciv.orangecloud.vn/docs/api/) · [JavaScript](web/sdk/vnciv.mjs) · [Python](web/sdk/vnciv.py) · [C# cho .NET và Unity native](web/sdk/VNcivClient.cs)
 
 Kết nối MCP qua Streamable HTTP tại `https://vnciv.orangecloud.vn/mcp`. Game trên trình duyệt có thể gọi trực tiếp API JSON tại `https://vnciv.orangecloud.vn/api/v1`. Cả hai đều chỉ đọc và không cần khóa API.
@@ -100,16 +104,18 @@ Mở [giao diện tiếng Việt](http://127.0.0.1:5975/) hoặc [giao diện ti
 
 ### Kiểm thử
 
-Cài Node.js để chạy bộ kiểm thử giao thông. Kiểm tra liên kết cần truy cập mạng.
+Dùng Node.js 24 và Python 3.11 trở lên. Dựng lại dữ liệu cho Worker trước khi kiểm thử. Lệnh build ghi `dist/atlas.json` bên ngoài thư mục web và in mã `revision` để đối chiếu với API. Kiểm tra liên kết cần truy cập mạng.
 
 ```bash
+uv lock --check
+node scripts/build-atlas.mjs
 uv run python -m unittest discover -s tests
 node --test tests/*.test.mjs
 uv run python -m pipeline check
 uv run python scripts/linkcheck.py
 ```
 
-GitHub Actions kiểm tra dữ liệu, bản dịch VI/EN, quy tắc ngôn ngữ giao diện, giới hạn tệp và liên kết nguồn. Bản công khai được phục vụ dưới dạng tài nguyên tĩnh trên Cloudflare Workers. [CI](https://github.com/sycu8/vnciv/actions/workflows/ci.yml) · [Hướng dẫn triển khai](docs/DEPLOY.md)
+GitHub Actions kiểm tra dữ liệu, bản dịch VI/EN, quy tắc ngôn ngữ giao diện, giới hạn tệp và liên kết nguồn. Cloudflare Workers phục vụ bản đồ tĩnh, REST API, MCP và trang quản trị. [CI](https://github.com/sycu8/vnciv/actions/workflows/ci.yml) · [Hướng dẫn triển khai](docs/DEPLOY.md)
 
 ## Credits
 
