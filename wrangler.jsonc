@@ -14,7 +14,7 @@
     "directory": "./web",
     "not_found_handling": "404-page",
     "binding": "ASSETS",
-    "run_worker_first": ["/admin", "/admin/*", "/api/*", "/mcp", "/mcp/server-card", "/.well-known/mcp/server-card.json", "/.well-known/ard.json"]
+    "run_worker_first": ["/", "/en/", "/docs/api/", "/docs/api/vi/", "/admin", "/admin/*", "/api/*", "/mcp", "/mcp/server-card", "/.well-known/mcp/server-card.json", "/.well-known/ard.json"]
   },
   "routes": [
     { "pattern": "vnciv.orangecloud.vn", "custom_domain": true }
