@@ -6,7 +6,9 @@
   const { signal } = controller;
   let observer;
   const timer = setTimeout(() => controller.abort(), 3500);
-  fetch('https://orangecloud.vn/api/ads/config?site=' + location.hostname, {
+  const endpoint = new URL('/api/ads/config', 'https://orangecloud.vn');
+  endpoint.searchParams.set('site', location.hostname);
+  fetch(endpoint, {
     signal, credentials: 'omit', referrerPolicy: 'no-referrer'
   }).then(res => res.ok ? res.json() : null).then(config => {
     clearTimeout(timer);
