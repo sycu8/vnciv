@@ -266,7 +266,7 @@ const publicPages = new Set(["/", "/en/", "/docs/api/", "/docs/api/vi/"]);
 async function publicPage(response) {
   if (response.status !== 200 || !response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return response;
   const nonce = crypto.randomUUID().replaceAll("-", "");
-  const ad = `<script nonce="${nonce}" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6538893349343636" crossorigin="anonymous"></script>`;
+  const ad = `<script nonce="${nonce}" async fetchpriority="low" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6538893349343636" crossorigin="anonymous"></script>`;
   const headers = new Headers(response.headers);
   // Validators from the immutable source must not outlive this response's nonce.
   for (const key of ["etag", "last-modified", "content-length"]) headers.delete(key);
