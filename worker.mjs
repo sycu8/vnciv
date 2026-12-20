@@ -261,6 +261,27 @@ async function serveMcp(request, url, assets, meter = {}) {
   }
 }
 
+const publicPages = new Set(["/", "/en/", "/docs/api/", "/docs/api/vi/"]);
+
+async function publicPage(response) {
+  if (response.status !== 200 || !response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return response;
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  const ad = `<script nonce="${nonce}" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6538893349343636" crossorigin="anonymous"></script>`;
+  const headers = new Headers(response.headers);
+  // Validators from the immutable source must not outlive this response's nonce.
+  for (const key of ["etag", "last-modified", "content-length"]) headers.delete(key);
+  headers.set("cache-control", "private, no-store");
+  const adOrigins = "https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com https://*.googleusercontent.com https://*.googleapis.com";
+  // Only trusted, packaged HTML assets pass through this transform.
+  const html = (await response.text())
+    .replace(/<script\b/g, `<script nonce="${nonce}"`)
+    .replace("script-src 'self';", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://pagead2.googlesyndication.com;`)
+    .replace("connect-src 'self';", `connect-src 'self' ${adOrigins}; frame-src 'self' ${adOrigins};`)
+    .replace("img-src 'self'", `img-src 'self' ${adOrigins}`)
+    .replace("</head>", ad + "</head>");
+  return new Response(html, { headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -287,6 +308,9 @@ export default {
           };
         }
         return getOrHead(request, json(document, 200, { ...PUBLIC_HEADERS, "Cache-Control": "public, max-age=300" }));
+      }
+      if (url.origin === SITE && request.method === "GET" && publicPages.has(url.pathname)) {
+        return await publicPage(await ASSETS.fetch(request));
       }
       return ASSETS.fetch(request);
     } catch (error) {
