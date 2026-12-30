@@ -1,10 +1,12 @@
 # VNciv
 
-**Khám phá Việt Nam trên bản đồ lục giác, theo cách bạn khám phá một bản đồ game chiến thuật.**
+[**Mở bản đồ**](https://vnciv.orangecloud.vn/) &nbsp; · &nbsp; [Bắt đầu trong 5 bước](#bắt-đầu-trong-5-bước) · [Nguồn dữ liệu và phạm vi](#nguồn-dữ-liệu-và-phạm-vi) · [VNciv Data Platform](#vnciv-data-platform)
 
-VNciv là atlas tương tác song ngữ về **34 tỉnh, thành phố**. Phóng to để nhìn địa hình và cách các đô thị kết nối. Đổi lớp bản đồ để so sánh dân số, kinh tế, môi trường và nông nghiệp. Mỗi chỉ tiêu trong hồ sơ có năm và nguồn để bạn đối chiếu hoặc dùng trong một bài học.
+Khám phá địa hình, giao thông và dữ liệu công khai của 34 tỉnh, thành phố Việt Nam trên bản đồ lục giác.
 
-[**Mở bản đồ tiếng Việt**](https://vnciv.orangecloud.vn/) · [Explore in English](https://vnciv.orangecloud.vn/en/) · [Nhật ký cập nhật](CHANGELOG.md)
+> **Bắt đầu** · Chọn hai tỉnh, bật cùng một lớp dữ liệu và kiểm tra năm thống kê trước khi so sánh.
+
+[Explore in English](https://vnciv.orangecloud.vn/en/) · [Nhật ký cập nhật](CHANGELOG.md)
 
 ![Bản đồ VNciv khi phóng to vùng Hải Phòng và vịnh Bắc Bộ, với khu dân cư, đồng ruộng, rừng và cảng](docs/screenshots/overview/hai-phong-terrain.webp)
 
